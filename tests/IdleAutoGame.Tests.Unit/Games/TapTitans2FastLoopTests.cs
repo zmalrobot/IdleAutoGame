@@ -141,7 +141,7 @@ public class TapTitans2FastLoopTests
         var r3 = strategy.EvaluateFrame(screenshot, sessionState);
         r3.Action!.Action.Should().Be(ActionType.Tap);
         r3.Action.Parameters.X.Should().Be(0.08);
-        r3.Action.Parameters.Y.Should().Be(0.96);
+        r3.Action.Parameters.Y.Should().Be(0.93);
         r3.StateAssessment.Should().Be(GameStateAssessment.Menu);
     }
 
@@ -163,7 +163,7 @@ public class TapTitans2FastLoopTests
     }
 
     [Fact]
-    public void TapTitans2FastLoopStrategy_DrawerOpenNoGold_SwitchesToHeroesThenClosesBack()
+    public void TapTitans2FastLoopStrategy_DrawerOpenNoGold_SwitchesToHeroesThenResumesCombatWithoutBack()
     {
         var strategy = new TapTitans2FastLoopStrategy();
         var sessionState = new SessionState();
@@ -174,12 +174,13 @@ public class TapTitans2FastLoopTests
         var res1 = strategy.EvaluateFrame(screenshot, sessionState);
         res1.Action!.Action.Should().Be(ActionType.Tap);
         res1.Action.Parameters.X.Should().Be(0.25);
-        res1.Action.Parameters.Y.Should().Be(0.96);
+        res1.Action.Parameters.Y.Should().Be(0.93);
         res1.Action.Parameters.Target.Should().Be("HeroesTab");
 
-        // 2nd evaluation in empty drawer: Closes via Android Back key
+        // 2nd evaluation in empty drawer: Resumes combat taps in arena without Back key
         var res2 = strategy.EvaluateFrame(screenshot, sessionState);
-        res2.Action!.Action.Should().Be(ActionType.Back);
+        res2.Action!.Action.Should().Be(ActionType.MultiTap);
+        res2.Action.Explanation.Should().Contain("Resume combat taps in arena");
         res2.StateAssessment.Should().Be(GameStateAssessment.Normal);
     }
 

@@ -17,6 +17,7 @@ public sealed class TapTitans2FastLoopStrategy : IFastLoopGameStrategy
     private int _currentTab; // 0 = Sword Master, 1 = Heroes
     private int _checkedTabsInCurrentDrawerSession;
     private bool _modalDismissAttempted;
+    private int _modalDismissCooldown;
 
     /// <summary>
     /// Gets or sets the number of combat bursts to execute before performing a periodic upgrade check.
@@ -36,6 +37,7 @@ public sealed class TapTitans2FastLoopStrategy : IFastLoopGameStrategy
         _currentTab = 0;
         _checkedTabsInCurrentDrawerSession = 0;
         _modalDismissAttempted = false;
+        _modalDismissCooldown = 0;
     }
 
     /// <inheritdoc />
@@ -52,9 +54,10 @@ public sealed class TapTitans2FastLoopStrategy : IFastLoopGameStrategy
         // 1. Handle blocking modal dialogs / windows / unknown overlays
         if (analysis.IsUnknownOrModal)
         {
-            if (!_modalDismissAttempted)
+            if (!_modalDismissAttempted && _modalDismissCooldown == 0)
             {
                 _modalDismissAttempted = true;
+                _modalDismissCooldown = 2; // Cooldown to avoid rapid back-key bounce
                 return FastLoopResult.Execute(
                     new GameAction
                     {
@@ -73,6 +76,10 @@ public sealed class TapTitans2FastLoopStrategy : IFastLoopGameStrategy
 
         // Screen is clear of modal dialogs
         _modalDismissAttempted = false;
+        if (_modalDismissCooldown > 0)
+        {
+            _modalDismissCooldown--;
+        }
 
         // 2. Drawer Open State: Shopping / Upgrade Cycle
         if (analysis.IsDrawerOpen)
@@ -105,7 +112,7 @@ public sealed class TapTitans2FastLoopStrategy : IFastLoopGameStrategy
                     new GameAction
                     {
                         Action = ActionType.Tap,
-                        Parameters = new ActionParameters { X = 0.25, Y = 0.96, Target = "HeroesTab" },
+                        Parameters = new ActionParameters { X = 0.25, Y = 0.93, Target = "HeroesTab" },
                         Explanation = "Switch to Heroes Upgrades Tab (Tab 1)",
                         GameState = GameStateAssessment.Menu,
                         Confidence = 0.95
@@ -113,14 +120,25 @@ public sealed class TapTitans2FastLoopStrategy : IFastLoopGameStrategy
                     GameStateAssessment.Menu);
             }
 
-            // Both tabs checked or gold exhausted: close drawer via Android Back key
+            // Both tabs checked or gold exhausted: return directly to Combat Arena
+            // NOTE: In Tap Titans 2, pressing Android Back does NOT close the drawer;
+            // it triggers the native "Quit Game?" modal. Transitioning back to combat
+            // is done by resuming arena combat multi-taps.
             _currentTab = 0;
             _checkedTabsInCurrentDrawerSession = 0;
             return FastLoopResult.Execute(
                 new GameAction
                 {
-                    Action = ActionType.Back,
-                    Explanation = "Close upgrade drawer via Android Back key",
+                    Action = ActionType.MultiTap,
+                    Parameters = new ActionParameters
+                    {
+                        X = 0.50,
+                        Y = 0.42,
+                        Count = 6,
+                        IntervalMs = 35,
+                        Target = "CombatTitanArena"
+                    },
+                    Explanation = "Upgrades shopping completed: Resume combat taps in arena",
                     GameState = GameStateAssessment.Normal,
                     Confidence = 0.95
                 },
@@ -156,7 +174,7 @@ public sealed class TapTitans2FastLoopStrategy : IFastLoopGameStrategy
                 new GameAction
                 {
                     Action = ActionType.Tap,
-                    Parameters = new ActionParameters { X = 0.08, Y = 0.96, Target = "SwordMasterTab" },
+                    Parameters = new ActionParameters { X = 0.08, Y = 0.93, Target = "SwordMasterTab" },
                     Explanation = "Periodic upgrade check: Open Sword Master Tab (Tab 0)",
                     GameState = GameStateAssessment.Menu,
                     Confidence = 0.95

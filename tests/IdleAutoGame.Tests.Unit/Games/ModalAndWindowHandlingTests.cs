@@ -34,16 +34,57 @@ public sealed class ModalAndWindowHandlingTests
         var detector = new TapTitans2ScreenDetector();
 
         // Measured live on Redmi Note 9 Pro with upgrade drawer open:
-        // Arena dark: R=72, G=81, B=83; Drawer stone-gray: R=49.4, G=46.5, B=38.4
+        // Arena dark: R=72, G=81, B=83; Drawer body stone-gray: R=74.8, G=79.2, B=81.4
         using var bmp = CreateSyntheticDeviceFrame(
             arenaColor: new SKColor(72, 81, 83),
-            drawerColor: new SKColor(50, 47, 38));
+            drawerColor: new SKColor(75, 78, 80));
 
         var analysis = detector.Analyze(bmp);
 
         analysis.IsValid.Should().BeTrue();
         analysis.IsUnknownOrModal.Should().BeFalse();
-        analysis.IsDrawerOpen.Should().BeTrue("drawer stone gray color matches live device calibration (R~49-50)");
+        analysis.IsDrawerOpen.Should().BeTrue("drawer body stone gray matches live open drawer measurement (R~75)");
+    }
+
+    [Fact]
+    public void Detector_IdentifiesClosedDrawerCombatArena_FromPhysicalDeviceMeasurements()
+    {
+        var detector = new TapTitans2ScreenDetector();
+
+        // Measured live on Redmi Note 9 Pro with upgrade drawer CLOSED:
+        // Arena dark: R=72, G=82, B=84; Drawer body ground dark: R=26.3, G=23.5, B=20.3
+        using var bmp = CreateSyntheticDeviceFrame(
+            arenaColor: new SKColor(72, 82, 84),
+            drawerColor: new SKColor(26, 24, 20));
+
+        var analysis = detector.Analyze(bmp);
+
+        analysis.IsValid.Should().BeTrue();
+        analysis.IsUnknownOrModal.Should().BeFalse();
+        analysis.IsDrawerOpen.Should().BeFalse("dark arena combat ground (R~26) must not trigger drawer open");
+    }
+
+    [Fact]
+    public void Strategy_WhenDrawerFinishes_ResumesCombatWithoutBackKey()
+    {
+        var strategy = new TapTitans2FastLoopStrategy();
+        var sessionState = new SessionState();
+
+        using var bmp = CreateSyntheticDeviceFrame(
+            arenaColor: new SKColor(72, 81, 83),
+            drawerColor: new SKColor(75, 78, 80));
+        var screenshot = CreateScreenshotData(bmp);
+
+        // 1. First frame in empty drawer: Switches to Tab 1
+        var res1 = strategy.EvaluateFrame(screenshot, sessionState);
+        res1.Action!.Action.Should().Be(ActionType.Tap);
+        res1.Action.Parameters.Target.Should().Be("HeroesTab");
+
+        // 2. Second frame in empty drawer: All tabs checked -> Resumes arena combat taps, NEVER emits Back
+        var res2 = strategy.EvaluateFrame(screenshot, sessionState);
+        res2.Action!.Action.Should().Be(ActionType.MultiTap);
+        res2.Action.Action.Should().NotBe(ActionType.Back, "Back key triggers Quit Game dialog in Tap Titans 2");
+        res2.Action.Parameters!.Target.Should().Be("CombatTitanArena");
     }
 
     [Fact]
@@ -125,7 +166,7 @@ public sealed class ModalAndWindowHandlingTests
         // Drawer open
         using var drawerBmp = CreateSyntheticDeviceFrame(
             arenaColor: new SKColor(70, 80, 80),
-            drawerColor: new SKColor(55, 52, 45));
+            drawerColor: new SKColor(75, 75, 75));
         var drawerScreenshot = CreateScreenshotData(drawerBmp);
 
         var drawerResult = strategy.EvaluateFrame(drawerScreenshot, sessionState);

@@ -109,24 +109,26 @@ public sealed class TapTitans2ScreenDetector
         // the average color becomes distinctly bright (Red > 115, Green > 125).
         bool isArenaModal = arenaAvg.Red > 115 && arenaAvg.Green > 125;
 
-        // 2. Analyze Drawer Region: Y in [0.55 .. 0.92], X in [0.0 .. 1.0]
-        int drawerYStart = (int)(h * 0.55);
-        int drawerYEnd = (int)(h * 0.92);
-        var drawerAvg = SampleAverageColor(bmp, 0, drawerYStart, w, drawerYEnd, step: 8);
+        // 2. Analyze Drawer Body Region: Y in [0.72 .. 0.86], X in [0.0 .. 1.0]
+        // In combat arena, the floor ground is dark (R, G, B typically < 35).
+        // When the upgrade drawer is open, this area is covered by the stone-gray drawer body (R, G, B in [55..98] with low chroma variance).
+        int drawerBodyYStart = (int)(h * 0.72);
+        int drawerBodyYEnd = (int)(h * 0.86);
+        var drawerAvg = SampleAverageColor(bmp, 0, drawerBodyYStart, w, drawerBodyYEnd, step: 8);
 
-        // In combat arena, the lower area is dark (R, G, B typically < 35).
-        // When the upgrade drawer is open, the background is stone gray (R, G, B in [38..98] with low chroma variance).
         bool isDrawerOpen = !isArenaModal &&
-                            drawerAvg.Red >= 38 && drawerAvg.Red <= 98 &&
-                            drawerAvg.Green >= 36 && drawerAvg.Green <= 95 &&
-                            drawerAvg.Blue >= 30 && drawerAvg.Blue <= 90 &&
+                            drawerAvg.Red >= 55 && drawerAvg.Red <= 98 &&
+                            drawerAvg.Green >= 50 && drawerAvg.Green <= 95 &&
+                            drawerAvg.Blue >= 45 && drawerAvg.Blue <= 90 &&
                             Math.Abs(drawerAvg.Red - drawerAvg.Green) < 20;
 
         // 3. Detect Purchasable Gold Upgrade Buttons: Column X in [0.75 .. 0.95], Y in [0.55 .. 0.92]
         var goldButtons = new List<(double X, double Y)>();
         if (isDrawerOpen)
         {
-            goldButtons.AddRange(DetectGoldUpgradeButtons(bmp, w, h, drawerYStart, drawerYEnd));
+            int buttonsYStart = (int)(h * 0.55);
+            int buttonsYEnd = (int)(h * 0.92);
+            goldButtons.AddRange(DetectGoldUpgradeButtons(bmp, w, h, buttonsYStart, buttonsYEnd));
         }
 
         // 4. Analyze Boss Battle Skull Button: X in [0.82 .. 0.96], Y in [0.06 .. 0.14]
