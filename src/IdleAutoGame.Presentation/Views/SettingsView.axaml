@@ -493,6 +493,12 @@
                             <TextBlock Text="Motore Ibrido Fast-Loop (0 Token):" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}"/>
                             <CheckBox IsChecked="{Binding EnableFastLoop}" Content="Abilita Fast-Loop Locale Deterministico (sub-secondo a 0 token)" Foreground="{DynamicResource TextPrimaryBrush}"/>
                             <TextBlock Text="Se attivo, le azioni standard (combattimento, sblocco upgrade oro, inizio boss) vengono eseguite localmente ad alta frequenza senza chiamare l'LLM, passando al VLM supervisore solo per popup, finestre sconosciute o stalli prolungati." FontSize="11" Foreground="{DynamicResource TextDisabledBrush}" TextWrapping="Wrap"/>
+
+                            <StackPanel Spacing="6">
+                                <TextBlock Text="Intervallo Cicli Supervisione Periodica VLM (GPU):" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                <TextBox Text="{Binding PeriodicSupervisorIntervalCycles}" Background="{DynamicResource Surface2Brush}" Foreground="{DynamicResource TextPrimaryBrush}" BorderBrush="{DynamicResource BorderLightBrush}"/>
+                                <TextBlock Text="Ogni N cicli di Fast-Loop, il motore cede la decisione al VLM multimodale su GPU per verificare la progressione visiva (imposta 0 per disattivare)." FontSize="11" Foreground="{DynamicResource TextDisabledBrush}" TextWrapping="Wrap"/>
+                            </StackPanel>
                             <Separator Background="{DynamicResource BorderDarkBrush}"/>
 
                             <StackPanel Spacing="6">

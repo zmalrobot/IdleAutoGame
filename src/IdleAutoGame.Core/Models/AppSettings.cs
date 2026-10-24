@@ -93,6 +93,7 @@ public sealed class AppSettings
             Automation = Automation != null ? new AutomationSettings
             {
                 EnableFastLoop = Automation.EnableFastLoop,
+                PeriodicSupervisorIntervalCycles = Automation.PeriodicSupervisorIntervalCycles,
                 ObservationIntervalSeconds = Automation.ObservationIntervalSeconds,
                 ErrorPolicy = Automation.ErrorPolicy ?? "pause",
                 AutoReconnect = Automation.AutoReconnect,
@@ -1355,6 +1356,14 @@ public sealed class AutomationSettings
     /// yielding to the VLM supervisor only for unknown dialogs, stalls, or strategic decisions.
     /// </summary>
     public bool EnableFastLoop { get; set; } = true;
+
+    /// <summary>
+    /// Cycle interval for invoking the periodic VLM supervisor on GPU during Fast-Loop gameplay.
+    /// When set to a positive integer (e.g. 30), every N cycles the engine delegates decision-making
+    /// to the multi-modal VLM model running on GPU to assess overall progression and strategic state.
+    /// Set to 0 to disable periodic checkpoints (delegating to VLM only on dialogs or stalls).
+    /// </summary>
+    public int PeriodicSupervisorIntervalCycles { get; set; } = 30;
 
     /// <summary>
     /// Post-action pause interval in seconds before the next screenshot [SETTING-AUT-001].

@@ -16,6 +16,7 @@ public sealed class TapTitans2FastLoopStrategy : IFastLoopGameStrategy
     private int _combatBurstCount;
     private int _currentTab; // 0 = Sword Master, 1 = Heroes
     private int _checkedTabsInCurrentDrawerSession;
+    private bool _modalDismissAttempted;
 
     /// <summary>
     /// Gets or sets the number of combat bursts to execute before performing a periodic upgrade check.
@@ -34,6 +35,7 @@ public sealed class TapTitans2FastLoopStrategy : IFastLoopGameStrategy
         _combatBurstCount = 0;
         _currentTab = 0;
         _checkedTabsInCurrentDrawerSession = 0;
+        _modalDismissAttempted = false;
     }
 
     /// <inheritdoc />
@@ -47,11 +49,30 @@ public sealed class TapTitans2FastLoopStrategy : IFastLoopGameStrategy
             return FastLoopResult.Yield("Failed to decode screenshot frame for deterministic CV evaluation.", GameStateAssessment.Unknown);
         }
 
-        // 1. Escalate blocking modal popups or unrecognized screens to VLM supervisor
+        // 1. Handle blocking modal dialogs / windows / unknown overlays
         if (analysis.IsUnknownOrModal)
         {
-            return FastLoopResult.Yield("Modal dialog or unrecognized overlay detected on screen.", GameStateAssessment.Dialog);
+            if (!_modalDismissAttempted)
+            {
+                _modalDismissAttempted = true;
+                return FastLoopResult.Execute(
+                    new GameAction
+                    {
+                        Action = ActionType.Back,
+                        Explanation = "Dismiss modal dialog / window overlay via Android Back key",
+                        GameState = GameStateAssessment.Dialog,
+                        Confidence = 0.95
+                    },
+                    GameStateAssessment.Dialog);
+            }
+
+            // A dismiss was already attempted, but the window persists -> Escalate immediately to VLM supervisor on GPU
+            _modalDismissAttempted = false;
+            return FastLoopResult.Yield("Modal dialog or unrecognized overlay persisted after Back dismiss attempt.", GameStateAssessment.Dialog);
         }
+
+        // Screen is clear of modal dialogs
+        _modalDismissAttempted = false;
 
         // 2. Drawer Open State: Shopping / Upgrade Cycle
         if (analysis.IsDrawerOpen)

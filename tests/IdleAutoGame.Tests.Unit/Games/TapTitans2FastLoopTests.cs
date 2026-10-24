@@ -184,7 +184,7 @@ public class TapTitans2FastLoopTests
     }
 
     [Fact]
-    public void TapTitans2FastLoopStrategy_ModalDialog_YieldsToSupervisor()
+    public void TapTitans2FastLoopStrategy_ModalDialog_FirstAttemptsBack_ThenYieldsToSupervisor()
     {
         var strategy = new TapTitans2FastLoopStrategy();
         var sessionState = new SessionState();
@@ -192,11 +192,18 @@ public class TapTitans2FastLoopTests
         using var bmp = CreateSyntheticFrame(new SKColor(140, 140, 140), new SKColor(20, 20, 20), hasGoldButton: false);
         var screenshot = CreateScreenshotData(bmp);
 
-        var result = strategy.EvaluateFrame(screenshot, sessionState);
+        // 1st attempt: emits Back to dismiss modal
+        var res1 = strategy.EvaluateFrame(screenshot, sessionState);
+        res1.ShouldYieldToSupervisor.Should().BeFalse();
+        res1.Action.Should().NotBeNull();
+        res1.Action!.Action.Should().Be(ActionType.Back);
+        res1.StateAssessment.Should().Be(GameStateAssessment.Dialog);
 
-        result.ShouldYieldToSupervisor.Should().BeTrue();
-        result.Reason.Should().Contain("Modal dialog");
-        result.StateAssessment.Should().Be(GameStateAssessment.Dialog);
+        // 2nd attempt (modal persists): yields to VLM supervisor on GPU
+        var res2 = strategy.EvaluateFrame(screenshot, sessionState);
+        res2.ShouldYieldToSupervisor.Should().BeTrue();
+        res2.Reason.Should().Contain("Modal dialog");
+        res2.StateAssessment.Should().Be(GameStateAssessment.Dialog);
     }
 
     private static SKBitmap CreateSyntheticFrame(SKColor drawerColor, SKColor bossButtonColor, bool hasGoldButton)

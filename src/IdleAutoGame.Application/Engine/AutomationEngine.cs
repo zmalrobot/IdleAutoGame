@@ -681,23 +681,33 @@ public sealed class AutomationEngine : IAutomationEngine, IDisposable
 
                     if (parsedAction == null && _settings.Automation.EnableFastLoop && fastLoopStrategy != null)
                     {
-                        SessionState stateSnapshot;
-                        lock (_sessionState)
-                        {
-                            stateSnapshot = _sessionState.Clone();
-                        }
+                        bool isPeriodicSupervisorCheckpoint = _settings.Automation.PeriodicSupervisorIntervalCycles > 0
+                            && (cycleNumber % _settings.Automation.PeriodicSupervisorIntervalCycles == 0);
 
-                        var fastResult = fastLoopStrategy.EvaluateFrame(screenshot, stateSnapshot);
-                        if (!fastResult.ShouldYieldToSupervisor && fastResult.Action != null)
+                        if (isPeriodicSupervisorCheckpoint)
                         {
-                            parsedAction = fastResult.Action;
-                            rawResponse = $"[FastLoop {fastResult.StateAssessment}] {fastResult.Action.Explanation}";
-                            llmLatencyMs = 0;
-                            decisionSource = "FastLoop";
+                            escalationReason = $"Controllo periodico di supervisione strategica VLM (Ciclo #{cycleNumber})";
                         }
                         else
                         {
-                            escalationReason = fastResult.Reason;
+                            SessionState stateSnapshot;
+                            lock (_sessionState)
+                            {
+                                stateSnapshot = _sessionState.Clone();
+                            }
+
+                            var fastResult = fastLoopStrategy.EvaluateFrame(screenshot, stateSnapshot);
+                            if (!fastResult.ShouldYieldToSupervisor && fastResult.Action != null)
+                            {
+                                parsedAction = fastResult.Action;
+                                rawResponse = $"[FastLoop {fastResult.StateAssessment}] {fastResult.Action.Explanation}";
+                                llmLatencyMs = 0;
+                                decisionSource = "FastLoop";
+                            }
+                            else
+                            {
+                                escalationReason = fastResult.Reason;
+                            }
                         }
                     }
 

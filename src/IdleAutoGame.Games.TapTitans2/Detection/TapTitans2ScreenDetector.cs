@@ -39,6 +39,11 @@ public sealed record TapTitans2ScreenAnalysis
     public SKColor DrawerAverageColor { get; init; }
 
     /// <summary>
+    /// Gets the average RGB color observed in the central arena region.
+    /// </summary>
+    public SKColor ArenaAverageColor { get; init; }
+
+    /// <summary>
     /// Gets the average RGB color observed in the boss skull button region.
     /// </summary>
     public SKColor BossAverageColor { get; init; }
@@ -92,26 +97,39 @@ public sealed class TapTitans2ScreenDetector
             return new TapTitans2ScreenAnalysis { IsValid = false };
         }
 
-        // 1. Analyze Drawer Region: Y in [0.55 .. 0.92], X in [0.0 .. 1.0]
+        // 1. Analyze Central Arena Region: Y in [0.18 .. 0.55], X in [0.10 .. 0.90]
+        int arenaXStart = (int)(w * 0.10);
+        int arenaXEnd = (int)(w * 0.90);
+        int arenaYStart = (int)(h * 0.18);
+        int arenaYEnd = (int)(h * 0.55);
+        var arenaAvg = SampleAverageColor(bmp, arenaXStart, arenaYStart, arenaXEnd, arenaYEnd, step: 8);
+
+        // In combat arena, the background is dark/medium (R, G, B typically around [60..85]).
+        // When a modal dialog, tournament popup, or achievement window appears over the arena,
+        // the average color becomes distinctly bright (Red > 115, Green > 125).
+        bool isArenaModal = arenaAvg.Red > 115 && arenaAvg.Green > 125;
+
+        // 2. Analyze Drawer Region: Y in [0.55 .. 0.92], X in [0.0 .. 1.0]
         int drawerYStart = (int)(h * 0.55);
         int drawerYEnd = (int)(h * 0.92);
         var drawerAvg = SampleAverageColor(bmp, 0, drawerYStart, w, drawerYEnd, step: 8);
 
-        // In combat arena, the ground is dark (R, G, B typically < 45).
-        // When the upgrade drawer is open, the background is stone gray (R, G, B in [55..98] with low chroma variance).
-        bool isDrawerOpen = drawerAvg.Red >= 55 && drawerAvg.Red <= 98 &&
-                            drawerAvg.Green >= 55 && drawerAvg.Green <= 95 &&
-                            drawerAvg.Blue >= 45 && drawerAvg.Blue <= 90 &&
+        // In combat arena, the lower area is dark (R, G, B typically < 35).
+        // When the upgrade drawer is open, the background is stone gray (R, G, B in [38..98] with low chroma variance).
+        bool isDrawerOpen = !isArenaModal &&
+                            drawerAvg.Red >= 38 && drawerAvg.Red <= 98 &&
+                            drawerAvg.Green >= 36 && drawerAvg.Green <= 95 &&
+                            drawerAvg.Blue >= 30 && drawerAvg.Blue <= 90 &&
                             Math.Abs(drawerAvg.Red - drawerAvg.Green) < 20;
 
-        // 2. Detect Purchasable Gold Upgrade Buttons: Column X in [0.75 .. 0.95], Y in [0.55 .. 0.92]
+        // 3. Detect Purchasable Gold Upgrade Buttons: Column X in [0.75 .. 0.95], Y in [0.55 .. 0.92]
         var goldButtons = new List<(double X, double Y)>();
         if (isDrawerOpen)
         {
             goldButtons.AddRange(DetectGoldUpgradeButtons(bmp, w, h, drawerYStart, drawerYEnd));
         }
 
-        // 3. Analyze Boss Battle Skull Button: X in [0.82 .. 0.96], Y in [0.06 .. 0.14]
+        // 4. Analyze Boss Battle Skull Button: X in [0.82 .. 0.96], Y in [0.06 .. 0.14]
         int bossXStart = (int)(w * 0.82);
         int bossXEnd = (int)(w * 0.96);
         int bossYStart = (int)(h * 0.06);
@@ -119,17 +137,14 @@ public sealed class TapTitans2ScreenDetector
         var bossAvg = SampleAverageColor(bmp, bossXStart, bossYStart, bossXEnd, bossYEnd, step: 4);
 
         // Skull button has a vibrant warm orange/gold gradient (Red > 125, 80 < Green < 165, Blue < 90)
-        bool isBossReady = bossAvg.Red > 125 && bossAvg.Green > 80 && bossAvg.Green < 165 && bossAvg.Blue < 90;
+        bool isBossReady = !isArenaModal && bossAvg.Red > 125 && bossAvg.Green > 80 && bossAvg.Green < 165 && bossAvg.Blue < 90;
 
-        // 4. Modal Dialog / Unknown Overlay Check
-        // If drawer is closed, but bottom area is unexpectedly bright, or modal dialog is present
-        bool isUnknownModal = false;
-        if (!isDrawerOpen)
+        // 5. Modal Dialog / Unknown Overlay Check
+        // Flagged if modal dialog is detected in arena or drawer area is abnormally bright
+        bool isUnknownModal = isArenaModal;
+        if (!isDrawerOpen && (drawerAvg.Red > 98 || drawerAvg.Green > 95))
         {
-            if (drawerAvg.Red > 98 || drawerAvg.Green > 95)
-            {
-                isUnknownModal = true;
-            }
+            isUnknownModal = true;
         }
 
         return new TapTitans2ScreenAnalysis
@@ -140,6 +155,7 @@ public sealed class TapTitans2ScreenDetector
             IsUnknownOrModal = isUnknownModal,
             GoldUpgradeButtons = goldButtons.AsReadOnly(),
             DrawerAverageColor = drawerAvg,
+            ArenaAverageColor = arenaAvg,
             BossAverageColor = bossAvg
         };
     }
