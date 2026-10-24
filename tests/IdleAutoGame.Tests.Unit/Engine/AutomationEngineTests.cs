@@ -27,6 +27,7 @@ public class AutomationEngineTests
         {
             Automation = new AutomationSettings
             {
+                EnableFastLoop = false, // Testing pure LLM fallback & mock responses by default
                 ObservationIntervalSeconds = 0.05, // Fast for testing
                 MaxConsecutiveUnknownStates = 2,
                 ErrorPolicy = "pause"
@@ -354,5 +355,57 @@ public class AutomationEngineTests
         recordedCycle.UserPromptSent.Should().NotBeNullOrWhiteSpace();
         recordedCycle.UserPromptSent.Should().Contain("SESSION STATE:");
         recordedCycle.UserPromptSent.Should().Contain("initialization_complete");
+    }
+
+    [Fact]
+    public async Task Engine_WithFastLoopEnabled_ExecutesDeterministicActionsWithoutLlm()
+    {
+        var settings = _settings.Clone();
+        settings.Automation.EnableFastLoop = true;
+        settings.Automation.ObservationIntervalSeconds = 0.01;
+
+        using var engine = new AutomationEngine(_deviceController, _llmProvider, _gameRegistry, _sessionRecorder, settings);
+
+        var executedActions = new List<GameAction>();
+        var cycleRecords = new List<CycleRecord>();
+
+        engine.ActionExecuted += (_, e) =>
+        {
+            if (e.Success) executedActions.Add(e.Action);
+        };
+        engine.CycleCompleted += (_, c) => cycleRecords.Add(c);
+
+        await engine.StartAsync("device-1", "tap-titans-2", "llava-7b");
+        await Task.Delay(400);
+        await engine.StopAsync();
+
+        executedActions.Should().NotBeEmpty();
+        cycleRecords.Should().NotBeEmpty();
+
+        // Fast loop cycles have LlmLatencyMs == 0 and produce FastLoop actions
+        cycleRecords.Should().Contain(c => c.RawResponse.StartsWith("[FastLoop", StringComparison.OrdinalIgnoreCase));
+        cycleRecords.Where(c => c.RawResponse.StartsWith("[FastLoop", StringComparison.OrdinalIgnoreCase))
+            .All(c => c.LlmLatencyMs == 0).Should().BeTrue();
+    }
+
+    [Fact]
+    public async Task Engine_WithDefaultAppSettings_HasFastLoopEnabledByDefault()
+    {
+        var defaultSettings = new AppSettings();
+        defaultSettings.Automation.EnableFastLoop.Should().BeTrue("FastLoop deve essere attivo di default nell'applicazione reale");
+        defaultSettings.Automation.ObservationIntervalSeconds = 0.01;
+
+        using var engine = new AutomationEngine(_deviceController, _llmProvider, _gameRegistry, _sessionRecorder, defaultSettings);
+
+        var cycleRecords = new List<CycleRecord>();
+        engine.CycleCompleted += (_, c) => cycleRecords.Add(c);
+
+        await engine.StartAsync("device-1", "tap-titans-2", "llava-7b");
+        await Task.Delay(300);
+        await engine.StopAsync();
+
+        cycleRecords.Should().NotBeEmpty();
+        cycleRecords[0].DecisionSource.Should().Be("FastLoop");
+        cycleRecords[0].LlmLatencyMs.Should().Be(0);
     }
 }

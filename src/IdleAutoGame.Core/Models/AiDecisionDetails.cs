@@ -89,6 +89,31 @@ public sealed record AiDecisionDetails
     public long LatencyMs { get; init; }
 
     /// <summary>
+    /// Gets the decision source for this cycle: 'FastLoop', 'VlmSupervisor', or 'LoopBreaker'.
+    /// </summary>
+    public string DecisionSource { get; init; } = "VlmSupervisor";
+
+    /// <summary>
+    /// Gets the visual change percentage [0.0 - 100.0] measured compared to the previous frame.
+    /// </summary>
+    public double? VisualDiffPercentage { get; init; }
+
+    /// <summary>
+    /// Gets whether the action produced a visually effective change (&gt;= 1.5%).
+    /// </summary>
+    public bool? IsActionEffective { get; init; }
+
+    /// <summary>
+    /// Gets the status of the loop breaker guard (e.g. 'OK (0/3)', 'Inefficace (2/3)', 'Fuga Attivata').
+    /// </summary>
+    public string? LoopBreakerStatus { get; init; }
+
+    /// <summary>
+    /// Gets the reason for supervisor escalation if control yielded to the VLM.
+    /// </summary>
+    public string? EscalationReason { get; init; }
+
+    /// <summary>
     /// Gets the normalized target coordinates (X, Y) if applicable.
     /// </summary>
     public double? TargetX { get; init; }

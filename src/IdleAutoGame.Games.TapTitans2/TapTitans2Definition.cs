@@ -8,8 +8,13 @@ namespace IdleAutoGame.Games.TapTitans2;
 /// Game definition module for Tap Titans 2 (Game Hive Corp).
 /// Implements core gameplay rules, safety constraints, and default configuration.
 /// </summary>
-public sealed class TapTitans2Definition : IModularGameDefinition
+public sealed class TapTitans2Definition : IModularGameDefinition, IFastLoopGameDefinition
 {
+    private readonly Lazy<IFastLoopGameStrategy> _fastLoopStrategy = new(() => new TapTitans2FastLoopStrategy());
+
+    /// <inheritdoc />
+    public IFastLoopGameStrategy CreateFastLoopStrategy() => _fastLoopStrategy.Value;
+
     /// <inheritdoc />
     public IReadOnlyDictionary<string, string> MicroPrompts => Prompts.TapTitans2MicroPrompts.All;
 
@@ -69,10 +74,10 @@ public sealed class TapTitans2Definition : IModularGameDefinition
         * boss state
         * boss health bar
         * boss timer
-        * "COMBATTI IL BOSS" / "FIGHT BOSS"
-        * bottom navigation tabs
+        * boss activation button (skull icon near top right)
+        * bottom navigation tabs (left to right: Sword Master tab with sword icon, Heroes tab with helmet icon, Equipment, Pets, Artifacts, Clan)
         * red notification badges
-        * upgrade buttons
+        * upgrade buttons (active purchasable buttons have a vibrant gold/yellow gradient; disabled buttons are dark gray)
         * hero recruit/level-up buttons
         * skill icons and whether they are ready
         * popups and dialogs
@@ -97,14 +102,14 @@ public sealed class TapTitans2Definition : IModularGameDefinition
         ad            → advertisement overlay
         unknown       → ambiguous or unrecognized screen
 
-        CRITICAL: "combat_mode", "boss_active", "boss_available", "upgrade_menu", "normal_farming"
-        are NOT valid values. Do NOT use them. Map to the canonical list above.
+        CRITICAL: "combat_mode", "boss_active", "boss_available", "upgrade_menu", "normal_farming", "popup", "upgrade_available"
+        are NOT valid values. Do NOT use them. Map strictly to the canonical list above.
 
         "normal" is valid ONLY when:
 
         * there is no popup
         * there is no active boss
-        * "COMBATTI IL BOSS" / "FIGHT BOSS" is not visible
+        * boss battle skull button is not active
         * no upgrade menu or drawer is open
         * the required upgrade-menu check has already been completed
 
@@ -118,7 +123,7 @@ public sealed class TapTitans2Definition : IModularGameDefinition
 
         If a popup or dialog is visible:
         → close it using the visible X/close button or Back.
-        → game_state = "popup"
+        → game_state = "dialog"
         → OBSERVE again.
 
         Popups always have priority over every other action.
@@ -131,10 +136,10 @@ public sealed class TapTitans2Definition : IModularGameDefinition
         * boss timer
         * active boss combat
 
-        → game_state = "boss_active"
+        → game_state = "boss_fight"
         → attack the boss in the center combat arena
         → check skills visually
-        → CRITICAL: The top-right button displays "ABBANDONA LA BATTAGLIA" (Abandon Battle). DO NOT tap it during boss combat!
+        → CRITICAL: The top-right button is the retreat/abandon control. DO NOT tap top-right during boss combat!
         → continue until the boss dies or the timer expires.
 
         Do NOT open upgrade menus during an active boss fight.
@@ -187,14 +192,14 @@ public sealed class TapTitans2Definition : IModularGameDefinition
         → inspect the menu again
         → continue while useful affordable upgrades remain.
 
-        game_state = "upgrade_available" whenever an affordable upgrade is visibly available.
+        game_state = "menu" whenever inspecting or buying upgrades in a panel.
 
         4. BOSS AVAILABLE
 
-        If the screenshot shows "COMBATTI IL BOSS" or "FIGHT BOSS":
-        → visually locate that button
+        If the boss activation skull icon is visible near top right:
+        → visually locate that skull button
         → tap it
-        → game_state = "boss_available"
+        → game_state = "boss_fight"
         → OBSERVE the resulting screen.
 
         5. FREE FAIRY
@@ -220,7 +225,7 @@ public sealed class TapTitans2Definition : IModularGameDefinition
         → attack by tapping the main combat target
         → OBSERVE after each short burst.
 
-        game_state = "normal_farming"
+        game_state = "normal"
 
         Do NOT use fixed coordinates for the combat area.
 
@@ -336,19 +341,12 @@ public sealed class TapTitans2Definition : IModularGameDefinition
 
         ============ IDENTIFYING REAL UPGRADE BUTTONS ============
 
-        An actual upgrade button is a clickable UI control associated with a cost.
+        An actual upgrade button is a clickable UI control associated with a numeric currency cost.
+        Active, purchasable upgrade buttons feature a distinct vibrant gold/yellow gradient.
+        Disabled/unaffordable buttons are dark gray or desaturated.
 
-        Examples of relevant text may include:
-        "Arruola"
-        "Livello successivo"
-        "Acquista"
-
-        Descriptive or progress text is NOT automatically a button.
-
-        For example:
-        "Master Sword livello 10! 2/10"
-
-        is informational unless a separate clickable purchase control is visible.
+        Descriptive or progress text is NOT a button.
+        Informational progress trackers (e.g. "x/10", "DPS", "+X%") are labels, not purchase controls.
 
         Always distinguish:
 

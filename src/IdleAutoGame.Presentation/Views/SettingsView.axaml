@@ -490,6 +490,11 @@
                 <TabItem Header="Giochi e Policy">
                     <ScrollViewer Margin="0,16,0,0">
                         <StackPanel Spacing="16" MaxWidth="600" HorizontalAlignment="Left">
+                            <TextBlock Text="Motore Ibrido Fast-Loop (0 Token):" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}"/>
+                            <CheckBox IsChecked="{Binding EnableFastLoop}" Content="Abilita Fast-Loop Locale Deterministico (sub-secondo a 0 token)" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                            <TextBlock Text="Se attivo, le azioni standard (combattimento, sblocco upgrade oro, inizio boss) vengono eseguite localmente ad alta frequenza senza chiamare l'LLM, passando al VLM supervisore solo per popup, finestre sconosciute o stalli prolungati." FontSize="11" Foreground="{DynamicResource TextDisabledBrush}" TextWrapping="Wrap"/>
+                            <Separator Background="{DynamicResource BorderDarkBrush}"/>
+
                             <StackPanel Spacing="6">
                                 <TextBlock Text="Intervallo di Osservazione Screenshot (Secondi):" Foreground="{DynamicResource TextSecondaryBrush}"/>
                                 <TextBox Text="{Binding ObservationIntervalSeconds}" Background="{DynamicResource Surface2Brush}" Foreground="{DynamicResource TextPrimaryBrush}" BorderBrush="{DynamicResource BorderLightBrush}"/>

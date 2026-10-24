@@ -186,6 +186,45 @@
                             </Grid>
                         </Border>
 
+                        <!-- Telemetria Ibrida & Diagnostica Loop (Fast-Loop / Diff / Loop Guard) -->
+                        <Border Background="{DynamicResource Surface2Brush}" BorderBrush="{DynamicResource BorderDarkBrush}" BorderThickness="1" CornerRadius="6" Padding="12,8">
+                            <Grid ColumnDefinitions="*,*,*">
+                                <StackPanel Grid.Column="0" Spacing="2">
+                                    <TextBlock Text="SORGENTE DECISIONALE" FontSize="9" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                    <Border Background="{DynamicResource Surface1Brush}" BorderBrush="{Binding SelectedDecisionSourceBadgeColor}"
+                                            BorderThickness="1" CornerRadius="4" Padding="6,2" HorizontalAlignment="Left" Margin="0,2,0,0">
+                                        <TextBlock Text="{Binding SelectedDecisionSourceBadgeText}" FontSize="11" FontWeight="Bold"
+                                                   Foreground="{Binding SelectedDecisionSourceBadgeColor}"/>
+                                    </Border>
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" Spacing="2">
+                                    <TextBlock Text="DIFF VISIVO ULTIMA AZIONE" FontSize="9" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                    <TextBlock Text="{Binding SelectedDecisionVisualDiffText}" FontSize="12" FontWeight="Bold"
+                                               Foreground="{Binding SelectedDecisionVisualDiffColor}" Margin="0,3,0,0"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="2" Spacing="2">
+                                    <TextBlock Text="STATO LOOP GUARD" FontSize="9" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                    <TextBlock Text="{Binding SelectedDecisionLoopBreakerStatus}" FontSize="12" FontWeight="SemiBold"
+                                               Foreground="{DynamicResource AccentBrush}" Margin="0,3,0,0"/>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+
+                        <!-- Card: Motivazione Escalation Supervisore (se presente) -->
+                        <Border IsVisible="{Binding HasSupervisorEscalation}"
+                                Background="#2A1215" BorderBrush="#F44747" BorderThickness="1" CornerRadius="6" Padding="12">
+                            <StackPanel Spacing="4">
+                                <DockPanel>
+                                    <TextBlock Text="⚠️ ESCALATION AL SUPERVISORE VLM ATTIVATA" FontSize="11" FontWeight="Bold" Foreground="#F44747"/>
+                                    <Border DockPanel.Dock="Right" Background="#F44747" CornerRadius="3" Padding="4,1">
+                                        <TextBlock Text="TRIGGER INTERVENTO" FontSize="9" FontWeight="Bold" Foreground="#FFFFFF"/>
+                                    </Border>
+                                </DockPanel>
+                                <TextBlock Text="{Binding SelectedDecision.EscalationReason}"
+                                           FontSize="12" Foreground="{DynamicResource TextPrimaryBrush}" TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </Border>
+
                         <!-- Section: Real-Time LLM Streaming Raw Output Terminal -->
                         <Border Background="{DynamicResource Surface2Brush}" BorderBrush="{DynamicResource BorderDarkBrush}" BorderThickness="1" CornerRadius="6" Padding="12">
                             <StackPanel Spacing="8">
@@ -383,13 +422,16 @@
                                     <DataTemplate x:DataType="models:AiDecisionDetails">
                                         <Border Background="{DynamicResource Surface1Brush}" BorderBrush="{DynamicResource BorderLightBrush}"
                                                 BorderThickness="1" CornerRadius="4" Padding="8,6" Margin="0,0,0,6">
-                                            <Grid ColumnDefinitions="Auto,*,Auto">
+                                            <Grid ColumnDefinitions="Auto,*,Auto,Auto">
                                                 <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="6" Margin="0,0,10,0">
                                                     <TextBlock Text="{Binding CycleNumber, StringFormat='Ciclo #{0}'}" FontWeight="Bold" FontSize="11" Foreground="{DynamicResource PrimaryLightBrush}"/>
                                                     <TextBlock Text="{Binding Timestamp, StringFormat='Ora: {0:HH:mm:ss}'}" FontSize="10" Foreground="{DynamicResource TextDisabledBrush}" VerticalAlignment="Center"/>
                                                 </StackPanel>
                                                 <TextBlock Grid.Column="1" Text="{Binding ActionType}" FontWeight="Bold" FontSize="11" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center"/>
-                                                <Border Grid.Column="2" Background="{DynamicResource Surface2Brush}" CornerRadius="3" Padding="4,1">
+                                                <Border Grid.Column="2" Background="{DynamicResource Surface2Brush}" CornerRadius="3" Padding="4,1" Margin="0,0,6,0">
+                                                    <TextBlock Text="{Binding DecisionSource, FallbackValue='VLM', TargetNullValue='VLM'}" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource SecondaryLightBrush}"/>
+                                                </Border>
+                                                <Border Grid.Column="3" Background="{DynamicResource Surface2Brush}" CornerRadius="3" Padding="4,1">
                                                     <TextBlock Text="{Binding Confidence, StringFormat='{}{0:P0}'}" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource SuccessBrush}"/>
                                                 </Border>
                                             </Grid>

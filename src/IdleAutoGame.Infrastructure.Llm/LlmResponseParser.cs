@@ -209,7 +209,10 @@ public static class LlmResponseParser
                     if (TryGetInt32(paramsProp, "duration_ms", "durationMs", out var durVal)) durationMs = durVal;
                     if (TryGetString(paramsProp, "target", "target", out var targetVal)) target = targetVal;
                     if (TryGetInt32(paramsProp, "count", "count", out var countVal)) count = countVal;
-                    if (TryGetInt32(paramsProp, "interval_ms", "intervalMs", out var intervalVal)) intervalMs = intervalVal;
+                    if (TryGetInt32(paramsProp, "interval_ms", "intervalMs", out var intervalVal))
+                    {
+                        intervalMs = (intervalVal > 0 && (actionType != ActionType.Tap || count > 1)) ? intervalVal : null;
+                    }
                     if (TryGetDouble(paramsProp, "distance", "distance", out var distVal)) distance = distVal;
                     if (TryGetString(paramsProp, "text", "text", out var textVal)) text = textVal;
 

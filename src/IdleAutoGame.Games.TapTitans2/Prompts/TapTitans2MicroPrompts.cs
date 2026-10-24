@@ -15,19 +15,19 @@ public static class TapTitans2MicroPrompts
 
         [MANDATORY STARTUP WORKFLOW]
         At session start, NORMAL FARMING IS STRICTLY FORBIDDEN until upgrade systems are verified.
-        Step 1: Check RECENT ACTIONS CHRONOLOGY. If Sword Master tab was not opened yet, tap Sword Master (bottom left, sword icon, "Maestro Spada", around x: 0.10, y: 0.92) to open it.
-        Step 2: When Sword Master is open (game_state = "menu"), buy all affordable upgrades ("Livello successivo" / "Incantesimi"). If none are affordable or you just bought one, proceed to Step 3. Do NOT tap the open tab again to reopen it.
-        Step 3: Check Heroes tab (bottom bar, helmet icon, "Eroi", around x: 0.25, y: 0.92) -> Tap to open it.
-        Step 4: When Heroes panel is open (game_state = "menu"), buy affordable recruitments ("Arruola") or level-ups ("Livello successivo").
-        Step 5: CLOSE THE MENU DRAWER. When upgrade checks are done, tap the visible close button ('X' on the drawer header) or tap the active tab icon to dismiss the menu.
+        Step 1: Check RECENT ACTIONS CHRONOLOGY. If Sword Master tab was not opened yet, tap Sword Master (bottom navigation, 1st tab from left with sword icon, around x: 0.10, y: 0.94) to open it.
+        Step 2: When Sword Master is open (game_state = "menu"), buy all affordable upgrades (buttons with vibrant gold/yellow background and currency cost). If none are affordable or you just bought one, proceed to Step 3. Do NOT tap in the upper combat arena to close a drawer.
+        Step 3: Check Heroes tab (bottom navigation, 2nd tab from left with helmet icon, around x: 0.25, y: 0.94) -> Tap to open it.
+        Step 4: When Heroes panel is open (game_state = "menu"), buy affordable recruitments or level-ups (buttons with gold/yellow background).
+        Step 5: CLOSE THE MENU DRAWER. When upgrade checks are done, tap the currently active bottom tab icon again (e.g. at x: 0.25, y: 0.94) or send 'back' to dismiss the drawer. Do NOT tap upper arena.
         Step 6: OBSERVE the screenshot and verify NO drawer/panel is visible (game_state = "normal").
         Step 7: In the action JSON that confirms the menu is closed or begins normal farming, include:
                 "session_updates": { "initialization_complete": true }
                 Only emit this AFTER confirming the menu is closed. Only now can normal combat farming begin.
 
         [ANTI-LOOP & DRAWER RULES]
-        - Consult your RECENT ACTIONS CHRONOLOGY in the prompt: if you already tapped to open a tab in the previous cycle, it is already open! Do NOT tap the same tab icon again.
-        - If a drawer/menu is open and no useful upgrades can be bought, your immediate priority is to CLOSE the drawer and return to combat.
+        - Consult your RECENT ACTIONS CHRONOLOGY in the prompt: if you already tapped to open a tab in the previous cycle, it is already open! Do NOT tap the same tab icon again to open it.
+        - If a drawer/menu is open and no useful upgrades can be bought, your immediate priority is to CLOSE the drawer (by re-tapping the active tab at the bottom or Back) and return to combat.
         """;
 
 
@@ -59,17 +59,16 @@ public static class TapTitans2MicroPrompts
         Handle the inspection and purchase of Sword Master upgrades.
 
         [RULES]
-        1. Locate the Sword Master tab (bottom left, sword icon) and verify it is open.
+        1. Locate the Sword Master tab (bottom navigation, 1st tab from left with sword icon) and verify it is open.
         2. Read current gold at top of screen.
         3. Identify visible upgrade buttons:
-           - Look for "[cost] Livello successivo +[amount] DPS".
-           - Inspect the "Incantesimi" (Spells) section for available spell unlocks/upgrades.
-           - Distinguish real purchase buttons (with gold cost) from informational labels (e.g. "Danno tocco").
+           - Look for buttons with vibrant gold/yellow background showing numeric gold cost (e.g. "Livello successivo" / "Incantesimi").
+           - Distinguish real purchase buttons (with gold cost) from informational labels or progress bars.
         4. If button cost <= current gold:
            - Tap the center of the upgrade button.
            - Observe next screenshot to confirm purchase and updated gold.
-        5. In "Vantaggi" (Perks), DO NOT tap buttons with "Guarda Un Video" or diamond costs unless authorized.
-        6. To close the panel, tap the active tab again or tap the close button ('X') on the drawer header bar.
+        5. DO NOT tap buttons showing diamond icons, filmstrip/video icons (e.g. "Guarda Un Video"), or real-money prices.
+        6. To close the panel, tap the active bottom tab icon again or send 'back'. Do NOT tap in the upper combat arena.
         7. If no affordable upgrades remain in Sword Master:
            - Transition to Heroes menu or return to combat.
         """;
@@ -82,19 +81,17 @@ public static class TapTitans2MicroPrompts
         Handle hero recruitments and level-ups in the Heroes panel.
 
         [RULES]
-        1. Visually identify the Heroes tab (bottom bar, second tab with helmet icon, "Eroi") and open it.
-        2. Verify panel is open (game_state = "menu"; header displays "DPS eroe"). Read visible hero cards.
-        3. Look for buttons with gold cost:
-           - "Arruola" (Recruit newly available hero at Lv 0).
-           - "Livello successivo" (Level up existing hero at Lv >= 1).
-        4. Buy affordable upgrades from top to bottom.
-        5. If no visible heroes can be upgraded:
+        1. Visually identify the Heroes tab (bottom navigation, 2nd tab from left with helmet icon) and open it.
+        2. Verify panel is open (game_state = "menu").
+        3. Look for recruit and level-up buttons with vibrant gold/yellow background and numeric cost (e.g. "Arruola", "Livello successivo"):
+           - Buy affordable upgrades from top to bottom.
+        4. If no visible heroes can be upgraded:
            - Perform at most ONE controlled downward scroll to inspect the next batch.
            - Inspect newly visible heroes.
            - Do NOT scroll more than 2 times total per check.
-        6. When done, close the menu (tap active tab again or tap 'X' on drawer header bar).
-        7. OBSERVE the screenshot. Verify no drawer/panel is visible (game_state = "normal").
-        8. In the closing action JSON, include:
+        5. When done, close the menu (tap active bottom tab again or send 'back').
+        6. OBSERVE the screenshot. Verify no drawer/panel is visible (game_state = "normal").
+        7. In the closing action JSON, include:
            "session_updates": { "upgrade_check_done": true }
            Only emit this AFTER confirming the menu is closed.
         """;
@@ -108,20 +105,20 @@ public static class TapTitans2MicroPrompts
         Manage boss encounters in Tap Titans 2.
 
         [RULES]
-        Case A: Boss Available ("COMBATTI IL BOSS" / "FIGHT BOSS" visible near top right with skull icon)
-        - Locate the "COMBATTI IL BOSS" button visually.
+        Case A: Boss Available (Fight Boss button visible near top right with skull icon, e.g. "COMBATTI IL BOSS" / "FIGHT BOSS")
+        - Locate the skull button near top right visually.
         - Tap it to initiate boss fight. Set game_state = "boss_fight".
 
         Case B: Active Boss Combat (Boss health bar, boss name, and countdown timer e.g. "8.9s" visible)
-        - CRITICAL: The top-right button changes to "ABBANDONA LA BATTAGLIA" (Abandon Battle).
-          DO NOT TAP "ABBANDONA LA BATTAGLIA" during boss combat! Tapping it forfeits the fight.
+        - CRITICAL: The top-right button during active boss fight is the RETREAT/ABANDON button (e.g. "ABBANDONA LA BATTAGLIA").
+          DO NOT TAP the top-right button during boss combat! Tapping it forfeits the fight.
         - DO NOT open upgrade menus during an active boss fight.
         - game_state = "boss_fight".
         - Attack the boss titan in the center combat arena using rapid multi-tap bursts (count: 10, interval: 40-50ms).
-        - Activate all visibly ready skills ("Incantesimi").
+        - Activate all visibly ready skills.
         - Observe after each burst:
           - If boss defeated → emit session_updates: { "boss_outcome": "defeated" }.
-          - If timer expires without defeat → screen returns to normal titan and "COMBATTI IL BOSS" reappears.
+          - If timer expires without defeat → screen returns to normal titan and skull button reappears.
             Emit session_updates: { "boss_outcome": "timeout" }. Do NOT immediately re-engage boss; farm gold and upgrade first.
         """;
 
@@ -133,23 +130,22 @@ public static class TapTitans2MicroPrompts
         [ROLE]
         Visually identify skill readiness and decide skill activations in Tap Titans 2.
 
-        [SKILL NAMES (ITALIAN & ENGLISH)]
-        1. "Attacco celestiale" (Heavenly Strike)
-        2. "Colpo Mortale" (Deadly Strike)
-        3. "Grido di Guerra" (War Cry)
-        4. "Mano di Mida" (Hand of Midas)
-        5. "Clone d'ombra" (Shadow Clone)
+        [SKILL IDENTIFIERS (MULTILINGUAL REFERENCE)]
+        - Heavenly Strike ("Attacco celestiale")
+        - Deadly Strike ("Colpo Mortale")
+        - War Cry ("Grido di Guerra")
+        - Hand of Midas ("Mano di Mida")
+        - Shadow Clone ("Clone d'ombra")
 
         [VISUAL RECOGNITION]
-        - READY: Skill icon is brightly colored and vibrant on the HUD or in "Incantesimi".
-        - NOT READY: Skill icon is darkened, grayed out, or displays a cooldown animation/timer.
+        - READY: Skill icon is brightly colored and vibrant on the lower HUD.
+        - NOT READY: Skill icon is darkened, grayed out, or displays a cooldown timer/animation.
 
         [USAGE STRATEGY]
         1. During Active Boss Combat:
            - Activate ALL ready skills immediately.
         2. During Normal Farming:
-           - Prioritize "Mano di Mida" (Hand of Midas - gold skill) whenever ready.
-           - Activate "Clone d'ombra" (Shadow Clone) whenever ready.
+           - Prioritize gold-producing and clone skills (Hand of Midas, Shadow Clone) whenever ready.
            - Hold heavy attack skills if boss fight is imminent.
         3. NEVER repeatedly tap a darkened/cooldown skill.
         """;
@@ -165,8 +161,8 @@ public static class TapTitans2MicroPrompts
         1. Identify flying fairy icons drifting across the upper/middle screen.
         2. Tap the fairy to open its reward popup.
         3. Inspect the resulting popup:
-           - If reward is 100% FREE gold/mana (Collect button / "Raccogli" with no ad/diamond icon): Tap Collect.
-           - If reward requires Diamonds, Ads ("Guarda Un Video" / "Guarda Video"), or purchase: Tap Close ('X') or decline.
+           - If reward is 100% FREE gold/mana without diamond or filmstrip/video icons: Tap the confirm button.
+           - If reward requires Diamonds, Ads (video filmstrip icon), or real-money payment: Tap Close ('X') or decline.
         """;
 
     /// <summary>
@@ -195,23 +191,22 @@ public static class TapTitans2MicroPrompts
     /// </summary>
     public const string UiRules = """
         [ROLE]
-        Differentiate true clickable controls from informational text and decorative UI in Tap Titans 2 (Italian v8.2+).
+        Differentiate true clickable controls from informational text and decorative UI in Tap Titans 2.
 
         [DISTINCTION RULES]
         1. Real Buttons:
-           - Enclosed rounded boxes with distinct background color and explicit price.
-           - Keywords: "Arruola", "Livello successivo", "Acquista", "COMBATTI IL BOSS", "Raccogli!", "Raccogli".
-           - Panel dismissal: Tap the active bottom tab or tap 'X' on top right of drawer header.
+           - Enclosed rounded boxes with distinct background color and explicit numeric currency price.
+           - Active purchasable buttons have a vibrant gold/yellow gradient (examples in Western locales: "Arruola", "Livello successivo", "COMBATTI IL BOSS", "Raccogli!").
+           - Panel dismissal: Tap the active bottom navigation tab again or send 'back'.
         2. Critical Buttons to Avoid / Dangerous Controls:
-           - "ABBANDONA LA BATTAGLIA" (top right during boss fight): DO NOT TAP during boss fight (retreats).
-           - "Guarda Un Video" (Perks / Fairies): Video ad button. DO NOT TAP unless ads are explicitly permitted.
-           - Diamond purchase buttons (e.g. "[Diamond] 100 Usa"): DO NOT TAP unless premium currency is enabled.
+           - Top-right button during boss fight: Retreat control (e.g. "ABBANDONA LA BATTAGLIA"). DO NOT TAP during boss combat.
+           - Video/filmstrip icons (e.g. "Guarda Un Video"): Video ad buttons. DO NOT TAP unless ads are explicitly permitted.
+           - Diamond purchase buttons: DO NOT TAP unless premium currency is enabled.
         3. Informational / Progress Text (DO NOT TAP):
-           - "Master Sword livello 10! 2/10" -> Progress tracker, not a purchase button.
-           - "DPS eroe: 1.95K", "Danno tocco: 40" -> Status indicators.
-           - "Fase 8" / Stage indicators.
+           - Level progress trackers and status indicators.
+           - Damage numbers and stage headers.
         4. Badges:
-           - Small red circles with white numbers/exclamation points indicate pending items.
+           - Small red circles with numbers or exclamation marks indicate pending upgrades.
         """;
 
     /// <summary>

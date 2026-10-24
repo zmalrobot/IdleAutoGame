@@ -153,13 +153,35 @@ public partial class DashboardViewModel : ViewModelBase
     public AiDecisionDetailsViewModel AiDecisionDetails => _aiDecisionDetailsVm;
 
     [ObservableProperty]
-    private int _currentPipelineStep = 0; // 0=Idle, 1=Screenshot, 2=LLM, 3=Validation, 4=ADB, 5=Cooldown
+    private int _currentPipelineStep = 0; // 0=Idle, 1=Cattura, 2=Diff & Guard, 3=Decisione, 4=Validazione, 5=Esecuzione, 6=Cooldown
 
     public bool IsStep1Active => CurrentPipelineStep == 1;
     public bool IsStep2Active => CurrentPipelineStep == 2;
     public bool IsStep3Active => CurrentPipelineStep == 3;
     public bool IsStep4Active => CurrentPipelineStep == 4;
     public bool IsStep5Active => CurrentPipelineStep == 5;
+    public bool IsStep6Active => CurrentPipelineStep == 6;
+
+    [ObservableProperty]
+    private double? _lastVisualDiffPercentage;
+
+    [ObservableProperty]
+    private string _lastVisualDiffText = "-";
+
+    [ObservableProperty]
+    private string _loopBreakerStatusText = "OK (0/3)";
+
+    [ObservableProperty]
+    private string _loopBreakerStatusColor = "#4EC9B0";
+
+    [ObservableProperty]
+    private string _decisionSource = "VlmSupervisor";
+
+    [ObservableProperty]
+    private string _decisionSourceBadgeText = "⚡ FAST-LOOP [0 TOKEN]";
+
+    [ObservableProperty]
+    private string _decisionSourceBadgeColor = "#4EC9B0";
 
     [ObservableProperty]
     private string _llmStatusDetail = "Pronto";
@@ -178,6 +200,9 @@ public partial class DashboardViewModel : ViewModelBase
 
     [ObservableProperty]
     private bool _isGpuActive;
+
+    [ObservableProperty]
+    private bool _enableFastLoop = true;
 
     public bool CanStart => State is AutomationState.Idle or AutomationState.Stopped or AutomationState.Error;
     public bool CanPause => State is not (AutomationState.Idle or AutomationState.Stopped or AutomationState.Error or AutomationState.Paused or AutomationState.ActivityLost or AutomationState.PolicyBlocked or AutomationState.Stopping);
@@ -272,9 +297,20 @@ public partial class DashboardViewModel : ViewModelBase
         var policy = _policyService.GetEffectivePolicy(defaultId);
         _allowPremiumCurrency = policy.AllowPremiumCurrency;
         _allowCreditPurchases = policy.AllowCreditPurchases;
+        _enableFastLoop = _configService.Current.Automation.EnableFastLoop;
 
         UpdateCommandStates();
         SyncFromActiveContext();
+    }
+
+    partial void OnEnableFastLoopChanged(bool value)
+    {
+        var current = _configService.Current;
+        if (current.Automation.EnableFastLoop != value)
+        {
+            current.Automation.EnableFastLoop = value;
+            _ = _configService.UpdateSettingsAsync(current);
+        }
     }
 
     private void UpdateBackendBadge()
@@ -501,10 +537,11 @@ public partial class DashboardViewModel : ViewModelBase
             CurrentPipelineStep = e.CurrentState switch
             {
                 AutomationState.Observing => 1,
-                AutomationState.Analyzing or AutomationState.Deciding => 2,
-                AutomationState.Validating => 3,
-                AutomationState.Executing => 4,
-                AutomationState.Waiting => 5,
+                AutomationState.Deciding => 2,
+                AutomationState.Analyzing => 3,
+                AutomationState.Validating => 4,
+                AutomationState.Executing => 5,
+                AutomationState.Waiting => 6,
                 _ => 0
             };
 
@@ -513,6 +550,7 @@ public partial class DashboardViewModel : ViewModelBase
             OnPropertyChanged(nameof(IsStep3Active));
             OnPropertyChanged(nameof(IsStep4Active));
             OnPropertyChanged(nameof(IsStep5Active));
+            OnPropertyChanged(nameof(IsStep6Active));
 
             UpdateCommandStates();
             OnPropertyChanged(nameof(IsPausedOrAlert));
@@ -529,6 +567,45 @@ public partial class DashboardViewModel : ViewModelBase
             LastUserPrompt = cycle.UserPromptSent;
             OnPropertyChanged(nameof(SelectedCycleSystemPrompt));
             OnPropertyChanged(nameof(SelectedCycleUserPrompt));
+
+            LastVisualDiffPercentage = cycle.VisualDiffPercentage;
+            if (cycle.VisualDiffPercentage.HasValue)
+            {
+                bool isEff = cycle.IsActionEffective ?? (cycle.VisualDiffPercentage.Value >= 1.5);
+                LastVisualDiffText = $"{cycle.VisualDiffPercentage.Value:F1}% ({(isEff ? "Efficace" : "Inefficace")})";
+            }
+            else
+            {
+                LastVisualDiffText = "-";
+            }
+
+            LoopBreakerStatusText = cycle.LoopBreakerStatus ?? "OK (0/3)";
+            if (LoopBreakerStatusText.Contains("Fuga", StringComparison.OrdinalIgnoreCase))
+            {
+                LoopBreakerStatusColor = "#F44747";
+            }
+            else if (LoopBreakerStatusText.Contains("Inefficace", StringComparison.OrdinalIgnoreCase))
+            {
+                LoopBreakerStatusColor = "#CE9178";
+            }
+            else
+            {
+                LoopBreakerStatusColor = "#4EC9B0";
+            }
+
+            DecisionSource = cycle.DecisionSource;
+            DecisionSourceBadgeText = cycle.DecisionSource switch
+            {
+                "FastLoop" => "⚡ FAST-LOOP [0 TOKEN]",
+                "LoopBreaker" => "🛡️ LOOP BREAKER",
+                _ => "🧠 VLM SUPERVISORE"
+            };
+            DecisionSourceBadgeColor = cycle.DecisionSource switch
+            {
+                "FastLoop" => "#4EC9B0",
+                "LoopBreaker" => "#F44747",
+                _ => "#58A6FF"
+            };
 
             if (cycle.Action != null)
             {
@@ -622,28 +699,52 @@ public partial class DashboardViewModel : ViewModelBase
             var filePath = _modelManager.GetModelFilePath(modelId);
             if (File.Exists(filePath) && (!_localProvider.IsModelLoaded || !_localProvider.IsWarmedUp))
             {
-                AgentStateText = "WARMUP LLM";
-                AgentDetailText = $"Caricamento e pre-riscaldamento del modello locale '{modelId}' in corso...";
-                IsLlmWarmingUp = true;
-                try
+                if (!EnableFastLoop)
                 {
-                    if (!_localProvider.IsModelLoaded)
+                    // Blocking warmup required when FastLoop is disabled (every cycle needs LLM)
+                    AgentStateText = "WARMUP LLM";
+                    AgentDetailText = $"Caricamento e pre-riscaldamento del modello locale '{modelId}' in corso...";
+                    IsLlmWarmingUp = true;
+                    try
                     {
-                        await _localProvider.LoadModelAsync(filePath, settings.Llm);
+                        if (!_localProvider.IsModelLoaded)
+                        {
+                            await _localProvider.LoadModelAsync(filePath, settings.Llm);
+                        }
+                        await _localProvider.WarmupAsync();
+                        _modelManager.MarkModelInUse(modelId, true);
                     }
-                    await _localProvider.WarmupAsync();
-                    _modelManager.MarkModelInUse(modelId, true);
+                    catch (Exception ex)
+                    {
+                        PauseReason = $"Caricamento/Warmup modello fallito: {ex.Message}";
+                        State = AutomationState.Error;
+                        UpdateAgentDisplayState();
+                        return;
+                    }
+                    finally
+                    {
+                        IsLlmWarmingUp = false;
+                    }
                 }
-                catch (Exception ex)
+                else
                 {
-                    PauseReason = $"Caricamento/Warmup modello fallito: {ex.Message}";
-                    State = AutomationState.Error;
-                    UpdateAgentDisplayState();
-                    return;
-                }
-                finally
-                {
-                    IsLlmWarmingUp = false;
+                    // Non-blocking background warmup when FastLoop is active: game starts immediately
+                    _ = Task.Run(async () =>
+                    {
+                        try
+                        {
+                            if (!_localProvider.IsModelLoaded)
+                            {
+                                await _localProvider.LoadModelAsync(filePath, settings.Llm).ConfigureAwait(false);
+                            }
+                            await _localProvider.WarmupAsync().ConfigureAwait(false);
+                            _modelManager.MarkModelInUse(modelId, true);
+                        }
+                        catch
+                        {
+                            // Background warmup is best-effort; supervisor will report if needed
+                        }
+                    });
                 }
             }
         }

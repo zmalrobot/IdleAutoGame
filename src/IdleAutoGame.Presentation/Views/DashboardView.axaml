@@ -9,6 +9,9 @@
         <Border Grid.Row="0" Background="{DynamicResource Surface1Brush}" BorderBrush="{DynamicResource BorderLightBrush}" BorderThickness="1" CornerRadius="8" Padding="16,12" Margin="0,0,0,16">
             <DockPanel>
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8">
+                    <CheckBox IsChecked="{Binding EnableFastLoop}" Content="⚡ Fast-Loop (0 token)"
+                              ToolTip.Tip="Abilita il ciclo di gioco veloce deterministico locale (sub-secondo a 0 token). Cede il controllo al VLM supervisore per dialoghi o stalli."
+                              Foreground="{DynamicResource TextPrimaryBrush}" FontWeight="SemiBold" FontSize="11" VerticalAlignment="Center" Margin="0,0,8,0"/>
                     <Button Content="▶ Avvia" Command="{Binding StartAutomationCommand}" IsEnabled="{Binding CanStart}"
                             Background="{DynamicResource PrimaryMainBrush}" Foreground="#091015" FontWeight="Bold" Padding="14,8"/>
                     <Button Content="⏸ Pausa" Command="{Binding PauseAutomationCommand}" IsEnabled="{Binding CanPause}"
@@ -152,52 +155,64 @@
                 </Style>
             </Border.Styles>
             <DockPanel>
-                <StackPanel DockPanel.Dock="Left" VerticalAlignment="Center" Margin="0,0,16,0">
+                <StackPanel DockPanel.Dock="Left" VerticalAlignment="Center" Margin="0,0,16,0" Spacing="2">
                     <TextBlock Text="PIPELINE ATTIVA" FontWeight="Bold" FontSize="11" Foreground="{DynamicResource AccentBrush}"/>
-                    <TextBlock Text="{Binding LlmStatusDetail}" FontSize="10" Foreground="{DynamicResource TextDisabledBrush}" MaxWidth="160" TextTrimming="CharacterEllipsis"/>
+                    <Border Background="{DynamicResource Surface2Brush}" CornerRadius="4" Padding="5,2" HorizontalAlignment="Left">
+                        <TextBlock Text="{Binding DecisionSourceBadgeText}" FontSize="9" FontWeight="Bold" Foreground="{Binding DecisionSourceBadgeColor}"/>
+                    </Border>
+                    <TextBlock Text="{Binding LastVisualDiffText, StringFormat='Δ Frame: {0}'}" FontSize="9" Foreground="{DynamicResource TextDisabledBrush}"/>
                 </StackPanel>
-                <Grid ColumnDefinitions="*,Auto,*,Auto,*,Auto,*,Auto,*">
+                <Grid ColumnDefinitions="*,Auto,*,Auto,*,Auto,*,Auto,*,Auto,*">
                     <!-- Step 1: Screenshot -->
                     <Border Grid.Column="0" Classes="step-card" Classes.active="{Binding IsStep1Active}">
                         <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="2">
-                            <TextBlock Text="📸 1. Screenshot" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" HorizontalAlignment="Center"/>
-                            <TextBlock Text="Cattura frame ADB" FontSize="9" Foreground="{DynamicResource TextSecondaryBrush}" HorizontalAlignment="Center"/>
+                            <TextBlock Text="📸 1. Cattura" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" HorizontalAlignment="Center"/>
+                            <TextBlock Text="Frame ADB" FontSize="9" Foreground="{DynamicResource TextSecondaryBrush}" HorizontalAlignment="Center"/>
                         </StackPanel>
                     </Border>
-                    <TextBlock Grid.Column="1" Text="➔" Foreground="{DynamicResource TextDisabledBrush}" VerticalAlignment="Center" Margin="6,0"/>
+                    <TextBlock Grid.Column="1" Text="➔" Foreground="{DynamicResource TextDisabledBrush}" VerticalAlignment="Center" Margin="4,0"/>
 
-                    <!-- Step 2: LLM Inference / Warmup -->
+                    <!-- Step 2: Diff & Loop Guard -->
                     <Border Grid.Column="2" Classes="step-card" Classes.active="{Binding IsStep2Active}">
                         <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="2">
-                            <TextBlock Text="🧠 2. Analisi LLM" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" HorizontalAlignment="Center"/>
+                            <TextBlock Text="🔍 2. Diff &amp; Guard" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" HorizontalAlignment="Center"/>
+                            <TextBlock Text="{Binding LoopBreakerStatusText}" FontSize="9" Foreground="{Binding LoopBreakerStatusColor}" HorizontalAlignment="Center"/>
+                        </StackPanel>
+                    </Border>
+                    <TextBlock Grid.Column="3" Text="➔" Foreground="{DynamicResource TextDisabledBrush}" VerticalAlignment="Center" Margin="4,0"/>
+
+                    <!-- Step 3: Decisione (Fast-Loop o VLM) -->
+                    <Border Grid.Column="4" Classes="step-card" Classes.active="{Binding IsStep3Active}">
+                        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="2">
+                            <TextBlock Text="⚡ 3. Decisione" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" HorizontalAlignment="Center"/>
                             <TextBlock Text="{Binding LlmPhaseText}" FontSize="9" Foreground="{DynamicResource SecondaryLightBrush}" HorizontalAlignment="Center"/>
                         </StackPanel>
                     </Border>
-                    <TextBlock Grid.Column="3" Text="➔" Foreground="{DynamicResource TextDisabledBrush}" VerticalAlignment="Center" Margin="6,0"/>
+                    <TextBlock Grid.Column="5" Text="➔" Foreground="{DynamicResource TextDisabledBrush}" VerticalAlignment="Center" Margin="4,0"/>
 
-                    <!-- Step 3: Validazione Policy -->
-                    <Border Grid.Column="4" Classes="step-card" Classes.active="{Binding IsStep3Active}">
-                        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="2">
-                            <TextBlock Text="🛡️ 3. Validazione" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" HorizontalAlignment="Center"/>
-                            <TextBlock Text="Security &amp; Bounds" FontSize="9" Foreground="{DynamicResource TextSecondaryBrush}" HorizontalAlignment="Center"/>
-                        </StackPanel>
-                    </Border>
-                    <TextBlock Grid.Column="5" Text="➔" Foreground="{DynamicResource TextDisabledBrush}" VerticalAlignment="Center" Margin="6,0"/>
-
-                    <!-- Step 4: Esecuzione ADB -->
+                    <!-- Step 4: Validazione Policy -->
                     <Border Grid.Column="6" Classes="step-card" Classes.active="{Binding IsStep4Active}">
                         <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="2">
-                            <TextBlock Text="👆 4. Esecuzione" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" HorizontalAlignment="Center"/>
-                            <TextBlock Text="Gesture Touch ADB" FontSize="9" Foreground="{DynamicResource TextSecondaryBrush}" HorizontalAlignment="Center"/>
+                            <TextBlock Text="🛡️ 4. Validazione" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" HorizontalAlignment="Center"/>
+                            <TextBlock Text="Policy &amp; Bounds" FontSize="9" Foreground="{DynamicResource TextSecondaryBrush}" HorizontalAlignment="Center"/>
                         </StackPanel>
                     </Border>
-                    <TextBlock Grid.Column="7" Text="➔" Foreground="{DynamicResource TextDisabledBrush}" VerticalAlignment="Center" Margin="6,0"/>
+                    <TextBlock Grid.Column="7" Text="➔" Foreground="{DynamicResource TextDisabledBrush}" VerticalAlignment="Center" Margin="4,0"/>
 
-                    <!-- Step 5: Cooldown -->
+                    <!-- Step 5: Esecuzione ADB -->
                     <Border Grid.Column="8" Classes="step-card" Classes.active="{Binding IsStep5Active}">
                         <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="2">
-                            <TextBlock Text="⏱️ 5. Cooldown" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" HorizontalAlignment="Center"/>
-                            <TextBlock Text="Pausa intervallo" FontSize="9" Foreground="{DynamicResource TextSecondaryBrush}" HorizontalAlignment="Center"/>
+                            <TextBlock Text="👆 5. Esecuzione" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" HorizontalAlignment="Center"/>
+                            <TextBlock Text="Touch / Key ADB" FontSize="9" Foreground="{DynamicResource TextSecondaryBrush}" HorizontalAlignment="Center"/>
+                        </StackPanel>
+                    </Border>
+                    <TextBlock Grid.Column="9" Text="➔" Foreground="{DynamicResource TextDisabledBrush}" VerticalAlignment="Center" Margin="4,0"/>
+
+                    <!-- Step 6: Cooldown -->
+                    <Border Grid.Column="10" Classes="step-card" Classes.active="{Binding IsStep6Active}">
+                        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="2">
+                            <TextBlock Text="⏱️ 6. Cooldown" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" HorizontalAlignment="Center"/>
+                            <TextBlock Text="Intervallo / Sub-s" FontSize="9" Foreground="{DynamicResource TextSecondaryBrush}" HorizontalAlignment="Center"/>
                         </StackPanel>
                     </Border>
                 </Grid>
@@ -236,8 +251,15 @@
                         </Grid>
 
                         <Grid ColumnDefinitions="Auto,*">
+                            <TextBlock Grid.Column="0" Text="Sorgente:" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,8,0"/>
+                            <TextBlock Grid.Column="1" Text="{Binding DecisionSourceBadgeText}" FontWeight="Bold" Foreground="{Binding DecisionSourceBadgeColor}"/>
+                        </Grid>
+
+                        <Grid ColumnDefinitions="Auto,*,Auto,*">
                             <TextBlock Grid.Column="0" Text="Stato Gioco:" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,8,0"/>
                             <TextBlock Grid.Column="1" Text="{Binding LastGameState}" Foreground="{DynamicResource WarningBrush}"/>
+                            <TextBlock Grid.Column="2" Text="Diff Visivo:" Foreground="{DynamicResource TextSecondaryBrush}" Margin="8,0,8,0"/>
+                            <TextBlock Grid.Column="3" Text="{Binding LastVisualDiffText}" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}"/>
                         </Grid>
 
                         <TextBlock Text="Spiegazione LLM:" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}"/>

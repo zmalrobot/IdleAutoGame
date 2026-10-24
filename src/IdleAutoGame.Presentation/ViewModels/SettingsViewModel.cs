@@ -167,6 +167,9 @@ public partial class SettingsViewModel : ViewModelBase
     }
 
     [ObservableProperty]
+    private bool _enableFastLoop = true;
+
+    [ObservableProperty]
     private double _observationIntervalSeconds = 2.0;
 
     [ObservableProperty]
@@ -428,6 +431,7 @@ public partial class SettingsViewModel : ViewModelBase
 
         _ = RefreshGpuDevicesAsync();
 
+        EnableFastLoop = s.Automation.EnableFastLoop;
         ObservationIntervalSeconds = s.Automation.ObservationIntervalSeconds;
         ErrorPolicy = s.Automation.ErrorPolicy;
         AutoReconnect = s.Automation.AutoReconnect;
@@ -787,6 +791,7 @@ public partial class SettingsViewModel : ViewModelBase
         s.Llm.Gpu.FallbackToCpu = FallbackToCpu;
         s.Llm.Gpu.FallbackToGpu = FallbackToGpu;
 
+        s.Automation.EnableFastLoop = EnableFastLoop;
         s.Automation.ObservationIntervalSeconds = ObservationIntervalSeconds;
         s.Automation.ErrorPolicy = ErrorPolicy;
         s.Automation.AutoReconnect = AutoReconnect;

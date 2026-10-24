@@ -241,10 +241,42 @@ public partial class AiDecisionDetailsViewModel : ViewModelBase, IDisposable
         OnPropertyChanged(nameof(DisplayUserPrompt));
     }
 
+    public string SelectedDecisionSourceBadgeText => SelectedDecision?.DecisionSource switch
+    {
+        "FastLoop" => "⚡ FAST-LOOP [0 TOKEN]",
+        "LoopBreaker" => "🛡️ LOOP BREAKER",
+        _ => "🧠 VLM SUPERVISORE"
+    };
+
+    public string SelectedDecisionSourceBadgeColor => SelectedDecision?.DecisionSource switch
+    {
+        "FastLoop" => "#4EC9B0",
+        "LoopBreaker" => "#F44747",
+        _ => "#58A6FF"
+    };
+
+    public string SelectedDecisionVisualDiffText => SelectedDecision?.VisualDiffPercentage.HasValue == true
+        ? $"{SelectedDecision.VisualDiffPercentage.Value:F1}% ({(SelectedDecision.IsActionEffective == true ? "Efficace ≥1.5%" : "Inefficace <1.5%")})"
+        : "-";
+
+    public string SelectedDecisionVisualDiffColor => SelectedDecision?.IsActionEffective == true
+        ? "#4EC9B0"
+        : (SelectedDecision?.VisualDiffPercentage.HasValue == true ? "#CE9178" : "#8B949E");
+
+    public bool HasSupervisorEscalation => !string.IsNullOrWhiteSpace(SelectedDecision?.EscalationReason);
+
+    public string SelectedDecisionLoopBreakerStatus => SelectedDecision?.LoopBreakerStatus ?? "OK (0/3)";
+
     partial void OnSelectedDecisionChanged(AiDecisionDetails? value)
     {
         UpdateGestureHud(value);
         IsViewingHistoricalRaw = value != null && !AutoFollowLatest;
+        OnPropertyChanged(nameof(SelectedDecisionSourceBadgeText));
+        OnPropertyChanged(nameof(SelectedDecisionSourceBadgeColor));
+        OnPropertyChanged(nameof(SelectedDecisionVisualDiffText));
+        OnPropertyChanged(nameof(SelectedDecisionVisualDiffColor));
+        OnPropertyChanged(nameof(HasSupervisorEscalation));
+        OnPropertyChanged(nameof(SelectedDecisionLoopBreakerStatus));
         OnPropertyChanged(nameof(DisplayedRawOutput));
         OnPropertyChanged(nameof(DisplaySystemPrompt));
         OnPropertyChanged(nameof(DisplayUserPrompt));
@@ -543,7 +575,12 @@ public partial class AiDecisionDetailsViewModel : ViewModelBase, IDisposable
             ScreenshotBase64 = null,
             RawResponse = cycle.RawResponse,
             SystemPrompt = cycle.SystemPromptSent,
-            UserPrompt = cycle.UserPromptSent
+            UserPrompt = cycle.UserPromptSent,
+            DecisionSource = cycle.DecisionSource,
+            VisualDiffPercentage = cycle.VisualDiffPercentage,
+            IsActionEffective = cycle.IsActionEffective,
+            LoopBreakerStatus = cycle.LoopBreakerStatus,
+            EscalationReason = cycle.EscalationReason
         };
 
         RunOnUi(() => AddDecision(detail));

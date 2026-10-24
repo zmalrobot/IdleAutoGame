@@ -102,7 +102,7 @@ public partial class App : Avalonia.Application
         base.OnFrameworkInitializationCompleted();
     }
 
-    private static void ConfigureServices(IServiceCollection services)
+    internal static void ConfigureServices(IServiceCollection services)
     {
         // Persistence
         services.AddSingleton<ISettingsRepository, JsonSettingsRepository>();

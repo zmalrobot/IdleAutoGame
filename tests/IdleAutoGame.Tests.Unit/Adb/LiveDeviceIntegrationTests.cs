@@ -44,11 +44,11 @@ public class LiveDeviceIntegrationTests
 
         var foreground = await controller.GetForegroundAppAsync(targetDevice.Serial);
         _output.WriteLine($"App in primo piano: {foreground.PackageName} / {foreground.ActivityName}");
-        if (!foreground.PackageName.Contains("taptitans2"))
+        if (string.IsNullOrEmpty(foreground.PackageName) || !foreground.PackageName.Contains("taptitans2"))
         {
             var deviceData = new AdvancedSharpAdbClient.Models.DeviceData { Serial = targetDevice.Serial };
             var receiver = new AdvancedSharpAdbClient.Receivers.ConsoleOutputReceiver();
-            await adbClient.ExecuteRemoteCommandAsync("monkey -p com.gamehivecorp.taptitans2 -c android.intent.category.LAUNCHER 1", deviceData, receiver, default);
+            await adbClient.ExecuteRemoteCommandAsync("monkey -p com.gamehivecorp.taptitans2 -c android.intent.category.LAUNCHER 1", deviceData, receiver, CancellationToken.None);
             await Task.Delay(3000);
             foreground = await controller.GetForegroundAppAsync(targetDevice.Serial);
         }
@@ -231,5 +231,70 @@ public class LiveDeviceIntegrationTests
         _output.WriteLine($"Cycle 2 finished in {response2.LatencyMs}ms. IsSuccess: {response2.IsSuccess}");
         _output.WriteLine($"RawContent 2:\n{response2.RawContent}");
         response2.IsSuccess.Should().BeTrue($"Ciclo 2 deve avere successo: {response2.Error}");
+    }
+
+    [Fact]
+    public async Task LiveDevice_RunDeterministicFastLoopOnLiveDevice()
+    {
+        var adbClient = new AdbClient();
+        var devices = adbClient.GetDevices().ToList();
+        if (devices.Count == 0)
+        {
+            _output.WriteLine("No live device attached, skipping live fast loop test.");
+            return;
+        }
+
+        var device = devices.FirstOrDefault(d => d.Serial == TargetSerial) ?? devices.First();
+        var controller = new AdbDeviceController(adbClient);
+        var sessionRecorder = new IdleAutoGame.Application.Services.SessionRecorder();
+        var gameRegistry = new IdleAutoGame.Application.Registry.GameRegistry([new TapTitans2Definition()]);
+
+        var settings = new AppSettings
+        {
+            Automation = new AutomationSettings
+            {
+                EnableFastLoop = true,
+                ObservationIntervalSeconds = 0.2, // Fast sub-second cadence
+                EnableActivityGuard = true
+            }
+        };
+
+        // We use FakeLlmProvider for supervisor in this test to ensure 0 tokens and verify fast loop execution
+        var fakeLlm = new IdleAutoGame.Tests.Unit.Fakes.FakeLlmProvider();
+        using var engine = new AutomationEngine(controller, (ILlmProvider)fakeLlm, gameRegistry, sessionRecorder, settings);
+
+        var executedActions = new List<GameAction>();
+        var cycleRecords = new List<CycleRecord>();
+
+        engine.ActionExecuted += (_, e) =>
+        {
+            if (e.Success)
+            {
+                executedActions.Add(e.Action);
+                _output.WriteLine($"[Action #{executedActions.Count}] {e.Action.Action} - {e.Action.Explanation}");
+            }
+        };
+
+        engine.CycleCompleted += (_, c) =>
+        {
+            cycleRecords.Add(c);
+            _output.WriteLine($"[Cycle #{c.CycleNumber}] {c.RawResponse} (Duration: {c.Duration.TotalMilliseconds:F0}ms, LLM Latency: {c.LlmLatencyMs}ms)");
+        };
+
+        _output.WriteLine("Starting live engine with FastLoop enabled for 8 seconds...");
+        await engine.StartAsync(device.Serial, "tap-titans-2", "mock-model");
+
+        await Task.Delay(8000);
+
+        await engine.StopAsync();
+        _output.WriteLine($"Engine stopped. Executed {executedActions.Count} actions across {cycleRecords.Count} cycles.");
+
+        cycleRecords.Should().NotBeEmpty("Live engine must execute cycles");
+        executedActions.Should().NotBeEmpty("Live engine must execute actions");
+
+        // Verify that fast loop actions were executed without LLM tokens
+        cycleRecords.Should().Contain(c => c.RawResponse.StartsWith("[FastLoop", StringComparison.OrdinalIgnoreCase));
+        cycleRecords.Where(c => c.RawResponse.StartsWith("[FastLoop", StringComparison.OrdinalIgnoreCase))
+            .All(c => c.LlmLatencyMs == 0).Should().BeTrue("Fast loop cycles must have 0 LLM latency");
     }
 }

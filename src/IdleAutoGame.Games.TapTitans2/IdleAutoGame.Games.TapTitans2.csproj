@@ -8,6 +8,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\IdleAutoGame.Core\IdleAutoGame.Core.csproj" />
+    <PackageReference Include="SkiaSharp" Version="2.88.9" />
   </ItemGroup>
 
 </Project>

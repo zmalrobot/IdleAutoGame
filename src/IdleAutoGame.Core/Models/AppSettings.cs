@@ -92,6 +92,7 @@ public sealed class AppSettings
             } : new LlmSettings(),
             Automation = Automation != null ? new AutomationSettings
             {
+                EnableFastLoop = Automation.EnableFastLoop,
                 ObservationIntervalSeconds = Automation.ObservationIntervalSeconds,
                 ErrorPolicy = Automation.ErrorPolicy ?? "pause",
                 AutoReconnect = Automation.AutoReconnect,
@@ -1348,6 +1349,13 @@ public sealed class LlmSettings
 /// </summary>
 public sealed class AutomationSettings
 {
+    /// <summary>
+    /// Whether the deterministic fast-loop engine is enabled for supported games.
+    /// When enabled, standard combat, upgrade buying, and boss battles are executed with 0 LLM tokens,
+    /// yielding to the VLM supervisor only for unknown dialogs, stalls, or strategic decisions.
+    /// </summary>
+    public bool EnableFastLoop { get; set; } = true;
+
     /// <summary>
     /// Post-action pause interval in seconds before the next screenshot [SETTING-AUT-001].
     /// </summary>

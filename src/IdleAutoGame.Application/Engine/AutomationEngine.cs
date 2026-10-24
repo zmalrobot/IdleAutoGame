@@ -28,6 +28,7 @@ public sealed class AutomationEngine : IAutomationEngine, IDisposable
     private readonly IGameActivityGuard _activityGuard;
     private readonly IActionExecutor _actionExecutor;
     private readonly IExecutionStateGuard? _executionGuard;
+    private readonly ILoopBreakerGuard _loopBreakerGuard;
 
     private AppSettings _settings => _configurationService.Current;
 
@@ -115,7 +116,8 @@ public sealed class AutomationEngine : IAutomationEngine, IDisposable
         IGamePolicyService? policyService = null,
         IGameActivityGuard? activityGuard = null,
         IActionExecutor? actionExecutor = null,
-        IExecutionStateGuard? executionGuard = null)
+        IExecutionStateGuard? executionGuard = null,
+        ILoopBreakerGuard? loopBreakerGuard = null)
     {
         _deviceController = deviceController ?? throw new ArgumentNullException(nameof(deviceController));
         _llmProviderFactory = llmProviderFactory ?? throw new ArgumentNullException(nameof(llmProviderFactory));
@@ -126,6 +128,7 @@ public sealed class AutomationEngine : IAutomationEngine, IDisposable
         _activityGuard = activityGuard ?? new GameActivityGuard(_deviceController);
         _actionExecutor = actionExecutor ?? CreateDefaultActionExecutor();
         _executionGuard = executionGuard;
+        _loopBreakerGuard = loopBreakerGuard ?? new LoopBreakerGuard();
     }
 
     /// <summary>
@@ -140,7 +143,8 @@ public sealed class AutomationEngine : IAutomationEngine, IDisposable
         IGamePolicyService? policyService = null,
         IGameActivityGuard? activityGuard = null,
         IActionExecutor? actionExecutor = null,
-        IExecutionStateGuard? executionGuard = null)
+        IExecutionStateGuard? executionGuard = null,
+        ILoopBreakerGuard? loopBreakerGuard = null)
         : this(
             deviceController,
             () => llmProvider,
@@ -150,7 +154,8 @@ public sealed class AutomationEngine : IAutomationEngine, IDisposable
             policyService,
             activityGuard,
             actionExecutor,
-            executionGuard)
+            executionGuard,
+            loopBreakerGuard)
     {
     }
 
@@ -401,6 +406,7 @@ public sealed class AutomationEngine : IAutomationEngine, IDisposable
 
         lock (_stateLock)
         {
+            _loopBreakerGuard.Reset();
             _pauseReason = "Automazione arrestata dall'utente.";
             State = AutomationState.Stopped;
         }
@@ -459,6 +465,7 @@ public sealed class AutomationEngine : IAutomationEngine, IDisposable
 
         lock (_stateLock)
         {
+            _loopBreakerGuard.Reset();
             _consecutiveErrors = 0;
             _consecutiveUnknownStates = 0;
             _pauseReason = "Arresto di emergenza completato. Sistema in sicurezza.";
@@ -508,6 +515,16 @@ public sealed class AutomationEngine : IAutomationEngine, IDisposable
     {
         int cycleNumber = 0;
         GameAction? previousAction = null;
+        ScreenshotData? previousScreenshot = null;
+        _loopBreakerGuard.Reset();
+
+        IFastLoopGameStrategy? fastLoopStrategy = null;
+        if (game is IFastLoopGameDefinition fastLoopGame)
+        {
+            fastLoopStrategy = fastLoopGame.CreateFastLoopStrategy();
+            fastLoopStrategy.Reset();
+        }
+
         var sessionStopwatch = Stopwatch.StartNew();
 
         // Dynamic policy change handler: invalidates pending in-flight decisions if policy becomes more restrictive
@@ -581,6 +598,11 @@ public sealed class AutomationEngine : IAutomationEngine, IDisposable
                 long llmLatencyMs = 0;
                 string? systemPromptSent = null;
                 string? userPromptSent = null;
+                double? currentVisualDiff = null;
+                bool? currentIsEffective = null;
+                string decisionSource = "VlmSupervisor";
+                string loopBreakerStatus = $"OK ({_loopBreakerGuard.ConsecutiveIneffectiveActions}/{_loopBreakerGuard.IneffectiveThreshold})";
+                string? escalationReason = null;
 
                 // Create per-cycle linked cancellation token source for dynamic invalidation
                 using var cycleCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
@@ -609,72 +631,140 @@ public sealed class AutomationEngine : IAutomationEngine, IDisposable
                     }
                     ScreenshotCaptured?.Invoke(this, screenshot);
 
-                    // 2. Analyzing: Multi-modal LLM Inference
-                    if (!TrySetOperationalState(AutomationState.Analyzing)) continue;
                     IReadOnlyList<UserOverride> currentOverrides;
                     lock (_userOverrides)
                     {
                         currentOverrides = _userOverrides.ToList();
                     }
 
-                    // System prompt incorporates current active GamePolicy and configurable generic system prompt
-                    var activePolicy = _policyService.CurrentPolicy;
-                    SessionState stateSnapshot;
-                    lock (_sessionState)
+                    // 1.1 Verify Visual Outcome of Previous Action & Evaluate Loop Breaker
+                    if (!TrySetOperationalState(AutomationState.Deciding)) continue;
+
+                    if (previousScreenshot != null && previousAction != null)
                     {
-                        stateSnapshot = _sessionState.Clone();
-                    }
+                        double visualDiff = VisualDifferenceDetector.ComputeDifferencePercentage(previousScreenshot, screenshot);
+                        bool isEffective = visualDiff >= 1.5;
+                        currentVisualDiff = visualDiff;
+                        currentIsEffective = isEffective;
 
-                    var systemPrompt = PromptBuilder.BuildModularSystemPrompt(
-                        game,
-                        stateSnapshot,
-                        game.DefaultSettings,
-                        persistentInstructions: null,
-                        userOverrides: currentOverrides,
-                        policy: activePolicy,
-                        genericSystemPrompt: _settings.Llm.GenericSystemPrompt,
-                        customPrompts: _settings.Llm.CustomMicroPrompts);
-                    systemPromptSent = systemPrompt;
-
-                    var userPrompt = PromptBuilder.BuildUserPrompt(
-                        cycleNumber,
-                        sessionStopwatch.Elapsed,
-                        previousAction,
-                        currentOverrides,
-                        stateSnapshot,
-                        activePolicy.AllowPremiumCurrency,
-                        activePolicy.AllowCreditPurchases);
-                    userPromptSent = userPrompt;
-                    var llmRequest = new LlmRequest
-                    {
-                        ScreenshotBase64 = base64Image,
-                        SystemPrompt = systemPrompt,
-                        UserPrompt = userPrompt,
-                        Temperature = _settings.Llm.Temperature,
-                        MaxTokens = _settings.Llm.MaxTokens
-                    };
-
-                    var llmResponse = await AnalyzeWithRetryAsync(llmRequest, cycleCt).ConfigureAwait(false);
-                    rawResponse = llmResponse.RawContent;
-                    llmLatencyMs = llmResponse.LatencyMs;
-
-                    if (!llmResponse.IsSuccess || llmResponse.ParsedAction == null)
-                    {
-                        var errorDetail = llmResponse.Error ?? "LLM analysis failed to produce a valid action.";
-                        errors.Add(errorDetail);
-                        // Include raw content preview if present and not already in error message
-                        if (!string.IsNullOrWhiteSpace(llmResponse.RawContent) && !errorDetail.Contains("Output raw"))
+                        lock (_sessionState)
                         {
-                            var snippet = llmResponse.RawContent.Length > 120
-                                ? llmResponse.RawContent[..120] + "…"
-                                : llmResponse.RawContent;
-                            errors.Add($"Output LLM grezzo: {snippet}");
+                            _sessionState.RecordActionResult(isEffective);
+                            if (!isEffective && _sessionState.RecentActions.Count > 0)
+                            {
+                                var lastEntry = _sessionState.RecentActions[^1];
+                                lastEntry.Success = false;
+                                if (lastEntry.Summary != null && !lastEntry.Summary.Contains("INEFFECTIVE", StringComparison.OrdinalIgnoreCase))
+                                {
+                                    lastEntry.Summary += $" [INEFFECTIVE: diff {visualDiff:F2}% < 1.5%]";
+                                }
+                            }
                         }
-                        await HandleErrorPolicyAsync($"LLM inference failure — {errorDetail}", cycleCt).ConfigureAwait(false);
-                        continue;
+
+                        if (_loopBreakerGuard.EvaluateOutcome(previousAction, visualDiff, out var escapeAction) && escapeAction != null)
+                        {
+                            parsedAction = escapeAction;
+                            rawResponse = $"[LoopBreakerGuard Intercept] {escapeAction.Explanation}";
+                            decisionSource = "LoopBreaker";
+                            loopBreakerStatus = $"Fuga Attivata: {escapeAction.Explanation}";
+                        }
+                        else
+                        {
+                            loopBreakerStatus = isEffective
+                                ? "OK (0/3)"
+                                : $"Inefficace ({_loopBreakerGuard.ConsecutiveIneffectiveActions}/{_loopBreakerGuard.IneffectiveThreshold})";
+                        }
                     }
 
-                    parsedAction = llmResponse.ParsedAction;
+                    // 1.2 Decision Step (Fast-Loop or Supervisor)
+                    if (!TrySetOperationalState(AutomationState.Analyzing)) continue;
+
+                    if (parsedAction == null && _settings.Automation.EnableFastLoop && fastLoopStrategy != null)
+                    {
+                        SessionState stateSnapshot;
+                        lock (_sessionState)
+                        {
+                            stateSnapshot = _sessionState.Clone();
+                        }
+
+                        var fastResult = fastLoopStrategy.EvaluateFrame(screenshot, stateSnapshot);
+                        if (!fastResult.ShouldYieldToSupervisor && fastResult.Action != null)
+                        {
+                            parsedAction = fastResult.Action;
+                            rawResponse = $"[FastLoop {fastResult.StateAssessment}] {fastResult.Action.Explanation}";
+                            llmLatencyMs = 0;
+                            decisionSource = "FastLoop";
+                        }
+                        else
+                        {
+                            escalationReason = fastResult.Reason;
+                        }
+                    }
+
+                    // 2. Analyzing: Multi-modal LLM Inference (Skipped if LoopBreaker triggered an escape action or FastLoop produced an action)
+                    if (parsedAction == null)
+                    {
+                        decisionSource = "VlmSupervisor";
+
+                        // System prompt incorporates current active GamePolicy and configurable generic system prompt
+                        var activePolicy = _policyService.CurrentPolicy;
+                        SessionState stateSnapshot;
+                        lock (_sessionState)
+                        {
+                            stateSnapshot = _sessionState.Clone();
+                        }
+
+                        var systemPrompt = PromptBuilder.BuildModularSystemPrompt(
+                            game,
+                            stateSnapshot,
+                            game.DefaultSettings,
+                            persistentInstructions: null,
+                            userOverrides: currentOverrides,
+                            policy: activePolicy,
+                            genericSystemPrompt: _settings.Llm.GenericSystemPrompt,
+                            customPrompts: _settings.Llm.CustomMicroPrompts);
+                        systemPromptSent = systemPrompt;
+
+                        var userPrompt = PromptBuilder.BuildUserPrompt(
+                            cycleNumber,
+                            sessionStopwatch.Elapsed,
+                            previousAction,
+                            currentOverrides,
+                            stateSnapshot,
+                            activePolicy.AllowPremiumCurrency,
+                            activePolicy.AllowCreditPurchases);
+                        userPromptSent = userPrompt;
+                        var llmRequest = new LlmRequest
+                        {
+                            ScreenshotBase64 = base64Image,
+                            SystemPrompt = systemPrompt,
+                            UserPrompt = userPrompt,
+                            Temperature = _settings.Llm.Temperature,
+                            MaxTokens = _settings.Llm.MaxTokens
+                        };
+
+                        var llmResponse = await AnalyzeWithRetryAsync(llmRequest, cycleCt).ConfigureAwait(false);
+                        rawResponse = llmResponse.RawContent;
+                        llmLatencyMs = llmResponse.LatencyMs;
+
+                        if (!llmResponse.IsSuccess || llmResponse.ParsedAction == null)
+                        {
+                            var errorDetail = llmResponse.Error ?? "LLM analysis failed to produce a valid action.";
+                            errors.Add(errorDetail);
+                            // Include raw content preview if present and not already in error message
+                            if (!string.IsNullOrWhiteSpace(llmResponse.RawContent) && !errorDetail.Contains("Output raw"))
+                            {
+                                var snippet = llmResponse.RawContent.Length > 120
+                                    ? llmResponse.RawContent[..120] + "…"
+                                    : llmResponse.RawContent;
+                                errors.Add($"Output LLM grezzo: {snippet}");
+                            }
+                            await HandleErrorPolicyAsync($"LLM inference failure — {errorDetail}", cycleCt).ConfigureAwait(false);
+                            continue;
+                        }
+
+                        parsedAction = llmResponse.ParsedAction;
+                    }
 
                     // 3. Validating: Multi-stage Pipeline (Schema, Semantic, Policy, Bounds)
                     if (!TrySetOperationalState(AutomationState.Validating)) continue;
@@ -732,6 +822,7 @@ public sealed class AutomationEngine : IAutomationEngine, IDisposable
 
                         ActionExecuted?.Invoke(this, new ActionExecutedEvent(cycleNumber, parsedAction!, actionExecuted, executionResult));
                         previousAction = parsedAction;
+                        previousScreenshot = screenshot;
 
                         lock (_sessionState)
                         {
@@ -862,7 +953,12 @@ public sealed class AutomationEngine : IAutomationEngine, IDisposable
                             ExecutionResult = executionResult ?? (isStoppingOrStopped ? "Completato prima dell'arresto" : null),
                             Duration = cycleStopwatch.Elapsed,
                             Errors = isStoppingOrStopped ? new List<string>() : errors,
-                            LlmLatencyMs = llmLatencyMs
+                            LlmLatencyMs = llmLatencyMs,
+                            VisualDiffPercentage = currentVisualDiff,
+                            IsActionEffective = currentIsEffective,
+                            DecisionSource = decisionSource,
+                            LoopBreakerStatus = loopBreakerStatus,
+                            EscalationReason = escalationReason
                         };
 
                         try
@@ -881,7 +977,10 @@ public sealed class AutomationEngine : IAutomationEngine, IDisposable
                 if (!ct.IsCancellationRequested && State != AutomationState.Paused && State != AutomationState.ActivityLost && State != AutomationState.PolicyBlocked && State != AutomationState.Stopping && State != AutomationState.Stopped)
                 {
                     TrySetOperationalState(AutomationState.Waiting);
-                    var baseDelayMs = (int)(_settings.Automation.ObservationIntervalSeconds * 1000);
+                    var isFastLoopAction = rawResponse.StartsWith("[FastLoop", StringComparison.OrdinalIgnoreCase);
+                    var baseDelayMs = isFastLoopAction
+                        ? Math.Min(300, (int)(_settings.Automation.ObservationIntervalSeconds * 1000))
+                        : (int)(_settings.Automation.ObservationIntervalSeconds * 1000);
                     var waitAfterMs = parsedAction?.WaitAfterMs ?? 0;
                     var delayMs = Math.Max(baseDelayMs, waitAfterMs);
 

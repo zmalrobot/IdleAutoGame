@@ -34,7 +34,9 @@ public static class ActionValidator
                 {
                     result.AddError($"Tap count ({p.Count}) exceeds maximum allowed limit (50).");
                 }
-                if (p.IntervalMs.HasValue && (p.IntervalMs.Value < 10 || p.IntervalMs.Value > 5000))
+                // For a single tap (Count <= 1), interval is irrelevant (0 ms or null is perfectly valid).
+                // For repeated taps (Count > 1), interval is validated only if a positive custom value is supplied.
+                if (p.Count > 1 && p.IntervalMs.HasValue && p.IntervalMs.Value > 0 && (p.IntervalMs.Value < 10 || p.IntervalMs.Value > 5000))
                 {
                     result.AddError($"Tap interval ({p.IntervalMs.Value} ms) must be between 10 ms and 5000 ms.");
                 }
@@ -50,7 +52,7 @@ public static class ActionValidator
                 {
                     result.AddError($"MultiTap count ({p.Count}) exceeds maximum allowed limit (50).");
                 }
-                if (p.IntervalMs.HasValue && (p.IntervalMs.Value < 10 || p.IntervalMs.Value > 5000))
+                if (p.IntervalMs.HasValue && p.IntervalMs.Value > 0 && (p.IntervalMs.Value < 10 || p.IntervalMs.Value > 5000))
                 {
                     result.AddError($"MultiTap interval ({p.IntervalMs.Value} ms) must be between 10 ms and 5000 ms.");
                 }
@@ -58,7 +60,7 @@ public static class ActionValidator
 
             case ActionType.DoubleTap:
                 ValidatePoint(p.X, p.Y, "DoubleTap", result);
-                if (p.IntervalMs.HasValue && (p.IntervalMs.Value < 40 || p.IntervalMs.Value > 500))
+                if (p.IntervalMs.HasValue && p.IntervalMs.Value > 0 && (p.IntervalMs.Value < 40 || p.IntervalMs.Value > 500))
                 {
                     result.AddError($"DoubleTap interval ({p.IntervalMs.Value} ms) must be between 40 ms and 500 ms.");
                 }
