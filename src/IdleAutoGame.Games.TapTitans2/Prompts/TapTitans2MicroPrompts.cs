@@ -19,7 +19,7 @@ public static class TapTitans2MicroPrompts
         Step 2: When Sword Master is open (game_state = "menu"), buy all affordable upgrades (buttons with vibrant gold/yellow background and currency cost). If none are affordable or you just bought one, proceed to Step 3. Do NOT tap in the upper combat arena to close a drawer.
         Step 3: Check Heroes tab (bottom navigation, 2nd tab from left with helmet icon, around x: 0.25, y: 0.94) -> Tap to open it.
         Step 4: When Heroes panel is open (game_state = "menu"), buy affordable recruitments or level-ups (buttons with gold/yellow background).
-        Step 5: CLOSE THE MENU DRAWER. When upgrade checks are done, tap the currently active bottom tab icon again (e.g. at x: 0.25, y: 0.94) or send 'back' to dismiss the drawer. Do NOT tap upper arena.
+        Step 5: CLOSE THE MENU DRAWER. When upgrade checks are done, tap the currently active bottom tab icon again (e.g. at x: 0.25, y: 0.94) or tap the 'X' button to dismiss the drawer. NEVER send 'back' (which triggers the Quit Game dialog) and do NOT tap upper arena.
         Step 6: OBSERVE the screenshot and verify NO drawer/panel is visible (game_state = "normal").
         Step 7: In the action JSON that confirms the menu is closed or begins normal farming, include:
                 "session_updates": { "initialization_complete": true }
@@ -27,7 +27,7 @@ public static class TapTitans2MicroPrompts
 
         [ANTI-LOOP & DRAWER RULES]
         - Consult your RECENT ACTIONS CHRONOLOGY in the prompt: if you already tapped to open a tab in the previous cycle, it is already open! Do NOT tap the same tab icon again to open it.
-        - If a drawer/menu is open and no useful upgrades can be bought, your immediate priority is to CLOSE the drawer (by re-tapping the active tab at the bottom or Back) and return to combat.
+        - If a drawer/menu is open and no useful upgrades can be bought, your immediate priority is to CLOSE the drawer (by re-tapping the active tab at the bottom or 'X' button) and return to combat. NEVER send 'back'.
         """;
 
 
@@ -68,7 +68,7 @@ public static class TapTitans2MicroPrompts
            - Tap the center of the upgrade button.
            - Observe next screenshot to confirm purchase and updated gold.
         5. DO NOT tap buttons showing diamond icons, filmstrip/video icons (e.g. "Guarda Un Video"), or real-money prices.
-        6. To close the panel, tap the active bottom tab icon again or send 'back'. Do NOT tap in the upper combat arena.
+        6. To close the panel, tap the active bottom tab icon again or tap the 'X' button. NEVER send 'back' (which triggers the Quit Game dialog). Do NOT tap in the upper combat arena.
         7. If no affordable upgrades remain in Sword Master:
            - Transition to Heroes menu or return to combat.
         """;
@@ -89,7 +89,7 @@ public static class TapTitans2MicroPrompts
            - Perform at most ONE controlled downward scroll to inspect the next batch.
            - Inspect newly visible heroes.
            - Do NOT scroll more than 2 times total per check.
-        5. When done, close the menu (tap active bottom tab again or send 'back').
+        5. When done, close the menu (tap active bottom tab again or tap the 'X' button; NEVER send 'back').
         6. OBSERVE the screenshot. Verify no drawer/panel is visible (game_state = "normal").
         7. In the closing action JSON, include:
            "session_updates": { "upgrade_check_done": true }
@@ -197,7 +197,7 @@ public static class TapTitans2MicroPrompts
         1. Real Buttons:
            - Enclosed rounded boxes with distinct background color and explicit numeric currency price.
            - Active purchasable buttons have a vibrant gold/yellow gradient (examples in Western locales: "Arruola", "Livello successivo", "COMBATTI IL BOSS", "Raccogli!").
-           - Panel dismissal: Tap the active bottom navigation tab again or send 'back'.
+           - Panel dismissal: Tap the active bottom navigation tab again or tap the 'X' button. NEVER send 'back'.
         2. Critical Buttons to Avoid / Dangerous Controls:
            - Top-right button during boss fight: Retreat control (e.g. "ABBANDONA LA BATTAGLIA"). DO NOT TAP during boss combat.
            - Video/filmstrip icons (e.g. "Guarda Un Video"): Video ad buttons. DO NOT TAP unless ads are explicitly permitted.

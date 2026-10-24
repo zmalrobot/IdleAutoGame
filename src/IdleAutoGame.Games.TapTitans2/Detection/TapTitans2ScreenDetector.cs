@@ -14,6 +14,11 @@ public sealed record TapTitans2ScreenAnalysis
     public bool IsValid { get; init; }
 
     /// <summary>
+    /// Gets a value indicating whether the native "Quit Game?" confirmation popup is visible.
+    /// </summary>
+    public bool IsQuitConfirmationDialog { get; init; }
+
+    /// <summary>
     /// Gets a value indicating whether the bottom upgrade drawer (Sword Master, Heroes, Artifacts) is open.
     /// </summary>
     public bool IsDrawerOpen { get; init; }
@@ -104,25 +109,23 @@ public sealed class TapTitans2ScreenDetector
         int arenaYEnd = (int)(h * 0.55);
         var arenaAvg = SampleAverageColor(bmp, arenaXStart, arenaYStart, arenaXEnd, arenaYEnd, step: 8);
 
-        // In combat arena, the background is dark/medium (R, G, B typically around [60..85]).
-        // When a modal dialog, tournament popup, or achievement window appears over the arena,
-        // the average color becomes distinctly bright (Red > 115, Green > 125).
-        bool isArenaModal = arenaAvg.Red > 115 && arenaAvg.Green > 125;
+        // 2. Detect Native "Quit Game?" Dialog (Orange 'No' button on left, Cyan 'Yes' button on right)
+        bool isQuitDialog = DetectQuitConfirmationDialog(bmp, w, h);
 
-        // 2. Analyze Drawer Body Region: Y in [0.72 .. 0.86], X in [0.0 .. 1.0]
-        // In combat arena, the floor ground is dark (R, G, B typically < 35).
+        // 3. Analyze Drawer Body Region: Y in [0.72 .. 0.86], X in [0.0 .. 1.0]
+        // In combat arena, the floor ground is dark (R, G, B typically < 55).
         // When the upgrade drawer is open, this area is covered by the stone-gray drawer body (R, G, B in [55..98] with low chroma variance).
         int drawerBodyYStart = (int)(h * 0.72);
         int drawerBodyYEnd = (int)(h * 0.86);
         var drawerAvg = SampleAverageColor(bmp, 0, drawerBodyYStart, w, drawerBodyYEnd, step: 8);
 
-        bool isDrawerOpen = !isArenaModal &&
+        bool isDrawerOpen = !isQuitDialog &&
                             drawerAvg.Red >= 55 && drawerAvg.Red <= 98 &&
                             drawerAvg.Green >= 50 && drawerAvg.Green <= 95 &&
                             drawerAvg.Blue >= 45 && drawerAvg.Blue <= 90 &&
                             Math.Abs(drawerAvg.Red - drawerAvg.Green) < 20;
 
-        // 3. Detect Purchasable Gold Upgrade Buttons: Column X in [0.75 .. 0.95], Y in [0.55 .. 0.92]
+        // 4. Detect Purchasable Gold Upgrade Buttons: Column X in [0.75 .. 0.95], Y in [0.55 .. 0.92]
         var goldButtons = new List<(double X, double Y)>();
         if (isDrawerOpen)
         {
@@ -131,7 +134,7 @@ public sealed class TapTitans2ScreenDetector
             goldButtons.AddRange(DetectGoldUpgradeButtons(bmp, w, h, buttonsYStart, buttonsYEnd));
         }
 
-        // 4. Analyze Boss Battle Skull Button: X in [0.82 .. 0.96], Y in [0.06 .. 0.14]
+        // 5. Analyze Boss Battle Skull Button: X in [0.82 .. 0.96], Y in [0.06 .. 0.14]
         int bossXStart = (int)(w * 0.82);
         int bossXEnd = (int)(w * 0.96);
         int bossYStart = (int)(h * 0.06);
@@ -139,19 +142,16 @@ public sealed class TapTitans2ScreenDetector
         var bossAvg = SampleAverageColor(bmp, bossXStart, bossYStart, bossXEnd, bossYEnd, step: 4);
 
         // Skull button has a vibrant warm orange/gold gradient (Red > 125, 80 < Green < 165, Blue < 90)
-        bool isBossReady = !isArenaModal && bossAvg.Red > 125 && bossAvg.Green > 80 && bossAvg.Green < 165 && bossAvg.Blue < 90;
+        bool isBossReady = !isQuitDialog && bossAvg.Red > 125 && bossAvg.Green > 80 && bossAvg.Green < 165 && bossAvg.Blue < 90;
 
-        // 5. Modal Dialog / Unknown Overlay Check
-        // Flagged if modal dialog is detected in arena or drawer area is abnormally bright
-        bool isUnknownModal = isArenaModal;
-        if (!isDrawerOpen && (drawerAvg.Red > 98 || drawerAvg.Green > 95))
-        {
-            isUnknownModal = true;
-        }
+        // 6. Unknown Overlay / Modal Dialog Check
+        // Flagged if an unrecognized bright overlay covers the drawer region while neither drawer nor quit dialog is active
+        bool isUnknownModal = !isQuitDialog && !isDrawerOpen && (drawerAvg.Red > 110 && drawerAvg.Green > 110);
 
         return new TapTitans2ScreenAnalysis
         {
             IsValid = true,
+            IsQuitConfirmationDialog = isQuitDialog,
             IsDrawerOpen = isDrawerOpen,
             IsBossReady = isBossReady,
             IsUnknownOrModal = isUnknownModal,
@@ -160,6 +160,43 @@ public sealed class TapTitans2ScreenDetector
             ArenaAverageColor = arenaAvg,
             BossAverageColor = bossAvg
         };
+    }
+
+    private static bool DetectQuitConfirmationDialog(SKBitmap bmp, int w, int h)
+    {
+        int yStart = (int)(h * 0.63);
+        int yEnd = (int)(h * 0.68);
+        int orangeXStart = (int)(w * 0.12);
+        int orangeXEnd = (int)(w * 0.48);
+        int cyanXStart = (int)(w * 0.53);
+        int cyanXEnd = (int)(w * 0.88);
+
+        int orangeCount = 0;
+        int cyanCount = 0;
+        int step = Math.Max(2, w / 250);
+
+        for (int y = yStart; y <= yEnd; y += step)
+        {
+            for (int x = orangeXStart; x <= orangeXEnd; x += step)
+            {
+                var px = bmp.GetPixel(x, y);
+                if (px.Red > 180 && px.Green > 90 && px.Green < 175 && px.Blue < 75)
+                {
+                    orangeCount++;
+                }
+            }
+
+            for (int x = cyanXStart; x <= cyanXEnd; x += step)
+            {
+                var px = bmp.GetPixel(x, y);
+                if (px.Red < 75 && px.Green > 135 && px.Blue > 175)
+                {
+                    cyanCount++;
+                }
+            }
+        }
+
+        return orangeCount >= 15 && cyanCount >= 15;
     }
 
     private static IReadOnlyList<(double X, double Y)> DetectGoldUpgradeButtons(SKBitmap bmp, int w, int h, int yStart, int yEnd)

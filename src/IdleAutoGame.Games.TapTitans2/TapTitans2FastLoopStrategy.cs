@@ -16,8 +16,6 @@ public sealed class TapTitans2FastLoopStrategy : IFastLoopGameStrategy
     private int _combatBurstCount;
     private int _currentTab; // 0 = Sword Master, 1 = Heroes
     private int _checkedTabsInCurrentDrawerSession;
-    private bool _modalDismissAttempted;
-    private int _modalDismissCooldown;
 
     /// <summary>
     /// Gets or sets the number of combat bursts to execute before performing a periodic upgrade check.
@@ -36,8 +34,6 @@ public sealed class TapTitans2FastLoopStrategy : IFastLoopGameStrategy
         _combatBurstCount = 0;
         _currentTab = 0;
         _checkedTabsInCurrentDrawerSession = 0;
-        _modalDismissAttempted = false;
-        _modalDismissCooldown = 0;
     }
 
     /// <inheritdoc />
@@ -51,37 +47,34 @@ public sealed class TapTitans2FastLoopStrategy : IFastLoopGameStrategy
             return FastLoopResult.Yield("Failed to decode screenshot frame for deterministic CV evaluation.", GameStateAssessment.Unknown);
         }
 
-        // 1. Handle blocking modal dialogs / windows / unknown overlays
+        // 1. Handle native "Quit Game?" confirmation dialog: Tap "No" button at (0.295, 0.656) to safely dismiss it
+        if (analysis.IsQuitConfirmationDialog)
+        {
+            return FastLoopResult.Execute(
+                new GameAction
+                {
+                    Action = ActionType.Tap,
+                    Parameters = new ActionParameters
+                    {
+                        X = 0.295,
+                        Y = 0.656,
+                        Target = "DismissQuitDialogNoButton"
+                    },
+                    Explanation = "Dismiss Quit Game popup by tapping orange 'No' button",
+                    GameState = GameStateAssessment.Dialog,
+                    Confidence = 0.99
+                },
+                GameStateAssessment.Dialog);
+        }
+
+        // 2. Handle unrecognized modal dialogs / windows / unknown overlays
         if (analysis.IsUnknownOrModal)
         {
-            if (!_modalDismissAttempted && _modalDismissCooldown == 0)
-            {
-                _modalDismissAttempted = true;
-                _modalDismissCooldown = 2; // Cooldown to avoid rapid back-key bounce
-                return FastLoopResult.Execute(
-                    new GameAction
-                    {
-                        Action = ActionType.Back,
-                        Explanation = "Dismiss modal dialog / window overlay via Android Back key",
-                        GameState = GameStateAssessment.Dialog,
-                        Confidence = 0.95
-                    },
-                    GameStateAssessment.Dialog);
-            }
-
-            // A dismiss was already attempted, but the window persists -> Escalate immediately to VLM supervisor on GPU
-            _modalDismissAttempted = false;
-            return FastLoopResult.Yield("Modal dialog or unrecognized overlay persisted after Back dismiss attempt.", GameStateAssessment.Dialog);
+            // Escalate immediately to VLM supervisor on GPU without sending blind Back keys that open Quit Game
+            return FastLoopResult.Yield("Unrecognized overlay or modal window detected: Yielding to VLM supervisor on GPU.", GameStateAssessment.Dialog);
         }
 
-        // Screen is clear of modal dialogs
-        _modalDismissAttempted = false;
-        if (_modalDismissCooldown > 0)
-        {
-            _modalDismissCooldown--;
-        }
-
-        // 2. Drawer Open State: Shopping / Upgrade Cycle
+        // 3. Drawer Open State: Shopping / Upgrade Cycle
         if (analysis.IsDrawerOpen)
         {
             _combatBurstCount = 0;
@@ -120,32 +113,29 @@ public sealed class TapTitans2FastLoopStrategy : IFastLoopGameStrategy
                     GameStateAssessment.Menu);
             }
 
-            // Both tabs checked or gold exhausted: return directly to Combat Arena
-            // NOTE: In Tap Titans 2, pressing Android Back does NOT close the drawer;
-            // it triggers the native "Quit Game?" modal. Transitioning back to combat
-            // is done by resuming arena combat multi-taps.
+            // Both tabs checked or gold exhausted: close drawer by re-tapping active tab
+            double activeTabX = _currentTab == 1 ? 0.25 : 0.08;
+            string activeTabName = _currentTab == 1 ? "HeroesTab" : "SwordMasterTab";
             _currentTab = 0;
             _checkedTabsInCurrentDrawerSession = 0;
             return FastLoopResult.Execute(
                 new GameAction
                 {
-                    Action = ActionType.MultiTap,
+                    Action = ActionType.Tap,
                     Parameters = new ActionParameters
                     {
-                        X = 0.50,
-                        Y = 0.42,
-                        Count = 6,
-                        IntervalMs = 35,
-                        Target = "CombatTitanArena"
+                        X = activeTabX,
+                        Y = 0.95,
+                        Target = activeTabName
                     },
-                    Explanation = "Upgrades shopping completed: Resume combat taps in arena",
-                    GameState = GameStateAssessment.Normal,
+                    Explanation = $"Upgrades shopping completed: Close drawer by re-tapping active {activeTabName}",
+                    GameState = GameStateAssessment.Menu,
                     Confidence = 0.95
                 },
-                GameStateAssessment.Normal);
+                GameStateAssessment.Menu);
         }
 
-        // 3. Combat Arena State (Drawer is closed)
+        // 4. Combat Arena State (Drawer is closed)
         _checkedTabsInCurrentDrawerSession = 0;
 
         // If boss fight skull button is visible in top right, trigger it immediately

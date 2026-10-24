@@ -163,7 +163,7 @@ public class TapTitans2FastLoopTests
     }
 
     [Fact]
-    public void TapTitans2FastLoopStrategy_DrawerOpenNoGold_SwitchesToHeroesThenResumesCombatWithoutBack()
+    public void TapTitans2FastLoopStrategy_DrawerOpenNoGold_SwitchesToHeroesThenClosesDrawerWithoutBack()
     {
         var strategy = new TapTitans2FastLoopStrategy();
         var sessionState = new SessionState();
@@ -177,34 +177,48 @@ public class TapTitans2FastLoopTests
         res1.Action.Parameters.Y.Should().Be(0.93);
         res1.Action.Parameters.Target.Should().Be("HeroesTab");
 
-        // 2nd evaluation in empty drawer: Resumes combat taps in arena without Back key
+        // 2nd evaluation in empty drawer: Closes drawer by re-tapping active HeroesTab without Back key
         var res2 = strategy.EvaluateFrame(screenshot, sessionState);
-        res2.Action!.Action.Should().Be(ActionType.MultiTap);
-        res2.Action.Explanation.Should().Contain("Resume combat taps in arena");
-        res2.StateAssessment.Should().Be(GameStateAssessment.Normal);
+        res2.Action!.Action.Should().Be(ActionType.Tap);
+        res2.Action.Action.Should().NotBe(ActionType.Back, "Back key triggers Quit Game dialog in Tap Titans 2");
+        res2.Action.Parameters.Target.Should().Be("HeroesTab");
+        res2.Action.Parameters.Y.Should().Be(0.95);
+        res2.Action.Explanation.Should().Contain("Close drawer by re-tapping active HeroesTab");
+        res2.StateAssessment.Should().Be(GameStateAssessment.Menu);
     }
 
     [Fact]
-    public void TapTitans2FastLoopStrategy_ModalDialog_FirstAttemptsBack_ThenYieldsToSupervisor()
+    public void TapTitans2FastLoopStrategy_UnknownOverlay_YieldsToSupervisorWithoutBackKey()
     {
         var strategy = new TapTitans2FastLoopStrategy();
         var sessionState = new SessionState();
-        // Abnormally bright background with drawer closed indicates dialog / tournament popup
+        // Abnormally bright background with drawer closed indicates unknown overlay
         using var bmp = CreateSyntheticFrame(new SKColor(140, 140, 140), new SKColor(20, 20, 20), hasGoldButton: false);
         var screenshot = CreateScreenshotData(bmp);
 
-        // 1st attempt: emits Back to dismiss modal
-        var res1 = strategy.EvaluateFrame(screenshot, sessionState);
-        res1.ShouldYieldToSupervisor.Should().BeFalse();
-        res1.Action.Should().NotBeNull();
-        res1.Action!.Action.Should().Be(ActionType.Back);
-        res1.StateAssessment.Should().Be(GameStateAssessment.Dialog);
+        var res = strategy.EvaluateFrame(screenshot, sessionState);
+        res.ShouldYieldToSupervisor.Should().BeTrue();
+        res.Reason.Should().Contain("Yielding to VLM supervisor on GPU");
+        res.StateAssessment.Should().Be(GameStateAssessment.Dialog);
+    }
 
-        // 2nd attempt (modal persists): yields to VLM supervisor on GPU
-        var res2 = strategy.EvaluateFrame(screenshot, sessionState);
-        res2.ShouldYieldToSupervisor.Should().BeTrue();
-        res2.Reason.Should().Contain("Modal dialog");
-        res2.StateAssessment.Should().Be(GameStateAssessment.Dialog);
+    [Fact]
+    public void TapTitans2FastLoopStrategy_QuitConfirmationDialog_DismissesViaOrangeNoButton()
+    {
+        var strategy = new TapTitans2FastLoopStrategy();
+        var sessionState = new SessionState();
+        using var bmp = CreateSyntheticQuitDialog();
+        var screenshot = CreateScreenshotData(bmp);
+
+        var res = strategy.EvaluateFrame(screenshot, sessionState);
+        res.ShouldYieldToSupervisor.Should().BeFalse();
+        res.Action.Should().NotBeNull();
+        res.Action!.Action.Should().Be(ActionType.Tap);
+        res.Action.Action.Should().NotBe(ActionType.Back);
+        res.Action.Parameters.X.Should().Be(0.295);
+        res.Action.Parameters.Y.Should().Be(0.656);
+        res.Action.Parameters.Target.Should().Be("DismissQuitDialogNoButton");
+        res.StateAssessment.Should().Be(GameStateAssessment.Dialog);
     }
 
     private static SKBitmap CreateSyntheticFrame(SKColor drawerColor, SKColor bossButtonColor, bool hasGoldButton)
@@ -229,6 +243,26 @@ public class TapTitans2FastLoopTests
             using var goldPaint = new SKPaint { Color = new SKColor(220, 170, 40) }; // Gold gradient signature
             canvas.DrawRect(new SKRect(w * 0.76f, h * 0.65f, w * 0.94f, h * 0.72f), goldPaint);
         }
+
+        canvas.Flush();
+        return bmp;
+    }
+
+    private static SKBitmap CreateSyntheticQuitDialog()
+    {
+        int w = 200;
+        int h = 400;
+        var bmp = new SKBitmap(w, h, SKColorType.Bgra8888, SKAlphaType.Premul);
+        using var canvas = new SKCanvas(bmp);
+        canvas.Clear(new SKColor(40, 40, 40));
+
+        // Orange No button: X in [0.12..0.48], Y in [0.63..0.68]
+        using var orangePaint = new SKPaint { Color = new SKColor(220, 130, 30) };
+        canvas.DrawRect(new SKRect(w * 0.15f, h * 0.635f, w * 0.45f, h * 0.675f), orangePaint);
+
+        // Cyan Yes button: X in [0.53..0.88], Y in [0.63..0.68]
+        using var cyanPaint = new SKPaint { Color = new SKColor(30, 180, 220) };
+        canvas.DrawRect(new SKRect(w * 0.55f, h * 0.635f, w * 0.85f, h * 0.675f), cyanPaint);
 
         canvas.Flush();
         return bmp;
