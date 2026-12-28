@@ -1,86 +1,83 @@
 <ResourceDictionary xmlns="https://github.com/avaloniaui"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
-    <!-- ===================================================================== -->
-    <!-- IDLEAUTOGAME CENTRALIZED DESIGN SYSTEM & PALETTE TOKENS               -->
-    <!-- ===================================================================== -->
+  <!-- ============================================================
+       Material Design 3 dark palette — IdleAutoGame
+       Single source of truth for color. Change hues HERE only.
+       ============================================================ -->
 
-    <!-- 1. Background & Surfaces -->
-    <Color x:Key="AppBackgroundColor">#091015</Color>
-    <SolidColorBrush x:Key="AppBackgroundBrush" Color="{StaticResource AppBackgroundColor}" />
+  <!-- M3 color roles (dark) -->
+  <Color x:Key="AccentColor">#63A6A2</Color>
+  <Color x:Key="OnAccentColor">#0E1F1E</Color>
+  <Color x:Key="AccentContainerColor">#1E3A38</Color>
+  <Color x:Key="SurfaceColor">#19191C</Color>
+  <Color x:Key="SurfaceVariantColor">#222226</Color>
+  <Color x:Key="OnSurfaceColor">#E6E6EA</Color>
+  <Color x:Key="OnSurfaceVariantColor">#B8B8BE</Color>
+  <Color x:Key="OutlineColor">#565660</Color>
+  <Color x:Key="OutlineVariantColor">#3A3A42</Color>
+  <Color x:Key="AppBackgroundColor">#121215</Color>
 
-    <Color x:Key="Surface1Color">#121C25</Color>
-    <SolidColorBrush x:Key="Surface1Brush" Color="{StaticResource Surface1Color}" />
+  <!-- Semantic status colors (muted, meaning-bearing only) -->
+  <Color x:Key="SuccessColor">#74B88C</Color>
+  <Color x:Key="WarningColor">#C9A063</Color>
+  <Color x:Key="DangerColor">#B85C5C</Color>
 
-    <Color x:Key="Surface2Color">#1A2835</Color>
-    <SolidColorBrush x:Key="Surface2Brush" Color="{StaticResource Surface2Color}" />
+  <!-- Brushes -->
+  <SolidColorBrush x:Key="SystemAccentBrush" Color="{DynamicResource AccentColor}" />
+  <SolidColorBrush x:Key="OnAccentBrush" Color="{DynamicResource OnAccentColor}" />
+  <SolidColorBrush x:Key="AccentContainerBrush" Color="{DynamicResource AccentContainerColor}" />
+  <SolidColorBrush x:Key="SurfaceBrush" Color="{DynamicResource SurfaceColor}" />
+  <SolidColorBrush x:Key="SurfaceVariantBrush" Color="{DynamicResource SurfaceVariantColor}" />
+  <SolidColorBrush x:Key="OnSurfaceBrush" Color="{DynamicResource OnSurfaceColor}" />
+  <SolidColorBrush x:Key="OnSurfaceVariantBrush" Color="{DynamicResource OnSurfaceVariantColor}" />
+  <SolidColorBrush x:Key="OutlineBrush" Color="{DynamicResource OutlineColor}" />
+  <SolidColorBrush x:Key="OutlineVariantBrush" Color="{DynamicResource OutlineVariantColor}" />
+  <SolidColorBrush x:Key="AppBackgroundBrush" Color="{DynamicResource AppBackgroundColor}" />
+  <SolidColorBrush x:Key="SuccessBrush" Color="{DynamicResource SuccessColor}" />
+  <SolidColorBrush x:Key="WarningBrush" Color="{DynamicResource WarningColor}" />
+  <SolidColorBrush x:Key="DangerBrush" Color="{DynamicResource DangerColor}" />
 
-    <Color x:Key="SurfaceHoverColor">#233545</Color>
-    <SolidColorBrush x:Key="SurfaceHoverBrush" Color="{StaticResource SurfaceHoverColor}" />
+  <!-- ============================================================
+       LEGACY ALIASES — every pre-existing brush key still resolves.
+       Mapping by name semantics (single-accent M3 palette):
+         *Accent* / Primary* / Secondary*  -> teal accent family
+         Surface1* -> SurfaceBrush         Surface2* -> SurfaceVariantBrush
+         BorderDark* -> OutlineVariantBrush  BorderLight* -> OutlineBrush
+         TextPrimary* -> OnSurfaceBrush    TextSecondary* -> OnSurfaceVariantBrush
+         TextDisabled* -> OutlineBrush (dim)   Error* -> DangerBrush
+       ============================================================ -->
+  <SolidColorBrush x:Key="AccentBrush" Color="{DynamicResource AccentColor}" />
+  <SolidColorBrush x:Key="PrimaryMainBrush" Color="{DynamicResource AccentColor}" />
+  <SolidColorBrush x:Key="PrimaryLightBrush" Color="{DynamicResource AccentColor}" />
+  <SolidColorBrush x:Key="PrimaryDarkBrush" Color="{DynamicResource AccentContainerColor}" />
+  <SolidColorBrush x:Key="PrimaryMutedBrush" Color="{DynamicResource AccentContainerColor}" />
+  <SolidColorBrush x:Key="SecondaryMainBrush" Color="{DynamicResource AccentContainerColor}" />
+  <SolidColorBrush x:Key="SecondaryLightBrush" Color="{DynamicResource AccentColor}" />
+  <SolidColorBrush x:Key="SecondaryDarkBrush" Color="{DynamicResource AccentContainerColor}" />
+  <SolidColorBrush x:Key="SecondaryMutedBrush" Color="{DynamicResource AccentContainerColor}" />
+  <SolidColorBrush x:Key="Surface1Brush" Color="{DynamicResource SurfaceColor}" />
+  <SolidColorBrush x:Key="Surface2Brush" Color="{DynamicResource SurfaceVariantColor}" />
+  <SolidColorBrush x:Key="SurfaceHoverBrush" Color="{DynamicResource SurfaceVariantColor}" />
+  <SolidColorBrush x:Key="BorderDarkBrush" Color="{DynamicResource OutlineVariantColor}" />
+  <SolidColorBrush x:Key="BorderLightBrush" Color="{DynamicResource OutlineColor}" />
+  <SolidColorBrush x:Key="TextPrimaryBrush" Color="{DynamicResource OnSurfaceColor}" />
+  <SolidColorBrush x:Key="TextSecondaryBrush" Color="{DynamicResource OnSurfaceVariantColor}" />
+  <SolidColorBrush x:Key="TextDisabledBrush" Color="{DynamicResource OutlineColor}" />
+  <SolidColorBrush x:Key="ErrorBrush" Color="{DynamicResource DangerColor}" />
+  <!-- SuccessBrush, WarningBrush, AppBackgroundBrush defined above with new muted values -->
 
-    <!-- 2. Primary — Verde Android -->
-    <Color x:Key="PrimaryMainColor">#8BD925</Color>
-    <SolidColorBrush x:Key="PrimaryMainBrush" Color="{StaticResource PrimaryMainColor}" />
-
-    <Color x:Key="PrimaryLightColor">#A4F246</Color>
-    <SolidColorBrush x:Key="PrimaryLightBrush" Color="{StaticResource PrimaryLightColor}" />
-
-    <Color x:Key="PrimaryDarkColor">#63A616</Color>
-    <SolidColorBrush x:Key="PrimaryDarkBrush" Color="{StaticResource PrimaryDarkColor}" />
-
-    <Color x:Key="PrimaryMutedColor">#2C4D11</Color>
-    <SolidColorBrush x:Key="PrimaryMutedBrush" Color="{StaticResource PrimaryMutedColor}" />
-
-    <!-- 3. Secondary — Blu/Ciano -->
-    <Color x:Key="SecondaryMainColor">#1792C9</Color>
-    <SolidColorBrush x:Key="SecondaryMainBrush" Color="{StaticResource SecondaryMainColor}" />
-
-    <Color x:Key="SecondaryLightColor">#34B3ED</Color>
-    <SolidColorBrush x:Key="SecondaryLightBrush" Color="{StaticResource SecondaryLightColor}" />
-
-    <Color x:Key="SecondaryDarkColor">#106790</Color>
-    <SolidColorBrush x:Key="SecondaryDarkBrush" Color="{StaticResource SecondaryDarkColor}" />
-
-    <Color x:Key="SecondaryMutedColor">#0D3346</Color>
-    <SolidColorBrush x:Key="SecondaryMutedBrush" Color="{StaticResource SecondaryMutedColor}" />
-
-    <!-- 4. Accent / Status -->
-    <Color x:Key="AccentColor">#00F0FF</Color>
-    <SolidColorBrush x:Key="AccentBrush" Color="{StaticResource AccentColor}" />
-
-    <Color x:Key="SuccessColor">#8BD925</Color>
-    <SolidColorBrush x:Key="SuccessBrush" Color="{StaticResource SuccessColor}" />
-
-    <Color x:Key="WarningColor">#FFC107</Color>
-    <SolidColorBrush x:Key="WarningBrush" Color="{StaticResource WarningColor}" />
-
-    <Color x:Key="ErrorColor">#FF4C4C</Color>
-    <SolidColorBrush x:Key="ErrorBrush" Color="{StaticResource ErrorColor}" />
-
-    <!-- 5. Typography -->
-    <Color x:Key="TextPrimaryColor">#F0F4F8</Color>
-    <SolidColorBrush x:Key="TextPrimaryBrush" Color="{StaticResource TextPrimaryColor}" />
-
-    <Color x:Key="TextSecondaryColor">#98A9B8</Color>
-    <SolidColorBrush x:Key="TextSecondaryBrush" Color="{StaticResource TextSecondaryColor}" />
-
-    <Color x:Key="TextDisabledColor">#536575</Color>
-    <SolidColorBrush x:Key="TextDisabledBrush" Color="{StaticResource TextDisabledColor}" />
-
-    <!-- 6. Borders -->
-    <Color x:Key="BorderLightColor">#283C4F</Color>
-    <SolidColorBrush x:Key="BorderLightBrush" Color="{StaticResource BorderLightColor}" />
-
-    <Color x:Key="BorderDarkColor">#16232F</Color>
-    <SolidColorBrush x:Key="BorderDarkBrush" Color="{StaticResource BorderDarkColor}" />
-
-    <!-- 7. FluentTheme System Overrides (Native Controls Color Harmonization) -->
-    <Color x:Key="SystemAccentColor">#8BD925</Color>
-    <Color x:Key="SystemAccentColorDark1">#63A616</Color>
-    <Color x:Key="SystemAccentColorDark2">#2C4D11</Color>
-    <Color x:Key="SystemAccentColorDark3">#121C25</Color>
-    <Color x:Key="SystemAccentColorLight1">#A4F246</Color>
-    <Color x:Key="SystemAccentColorLight2">#A4F246</Color>
-    <Color x:Key="SystemAccentColorLight3">#F0F4F8</Color>
+  <!-- ============================================================
+       FluentTheme system accent harmonization (native controls:
+       focus rings, CheckBox, ComboBox, selected items).
+       Same keys as the old palette, hue shifted green -> muted teal.
+       ============================================================ -->
+  <Color x:Key="SystemAccentColor">#63A6A2</Color>
+  <Color x:Key="SystemAccentColorDark1">#4F8C88</Color>
+  <Color x:Key="SystemAccentColorDark2">#36625F</Color>
+  <Color x:Key="SystemAccentColorDark3">#1E3A38</Color>
+  <Color x:Key="SystemAccentColorLight1">#7DB8B5</Color>
+  <Color x:Key="SystemAccentColorLight2">#9CC8C6</Color>
+  <Color x:Key="SystemAccentColorLight3">#B8D8D7</Color>
 
 </ResourceDictionary>
