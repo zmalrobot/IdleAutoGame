@@ -1,0 +1,11 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Border>
+    <TextBlock Text="Stato agente" />
+    <TextBlock Text="Emergenza" />
+    <TextBlock Text="Stato gioco" />
+    <Button Content="Revoca" />
+    <Expander Header="Prompt inviati all'LLM (contesto inferenza)" />
+    <TextBlock Text="{Binding StatusColor, Converter={StaticResource X}}" Foreground="{Binding StatusColor}" />
+  </Border>
+</UserControl>

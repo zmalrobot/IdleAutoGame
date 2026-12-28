@@ -1,0 +1,16 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Border Background="#1A3333" BorderBrush="#2A3237" BorderThickness="1" CornerRadius="8">
+    <Border.Styles>
+      <Style Selector="Border">
+        <Setter Property="Background" Value="#1A3333" />
+      </Style>
+    </Border.Styles>
+    <TextBlock Text="STATO AGENTE:" FontSize="12" FontWeight="SemiBold" Foreground="#8BD925" />
+    <TextBlock Text="🚨 EMERGENZA" />
+    <TextBlock Text="Stato Gioco:" />
+    <Button Content="✕ Revoca" Background="#DB6A6A" />
+    <Expander Header="📝 PROMPT INVIATI ALL'LLM (CONTESTO INFERENZA)" />
+    <TextBlock Text="{Binding StatusColor, Converter={StaticResource X}}" Foreground="{Binding StatusColor}" />
+  </Border>
+</UserControl>
