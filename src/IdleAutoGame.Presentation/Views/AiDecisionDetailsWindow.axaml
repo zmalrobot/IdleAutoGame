@@ -11,23 +11,23 @@
 
     <Grid RowDefinitions="Auto,*" Margin="16">
         <!-- Top Global Toolbar Header -->
-        <Border Grid.Row="0" Padding="16,12" Margin="0,0,0,14">
+        <Border Classes="card" Grid.Row="0" Padding="16,12" Margin="0,0,0,14">
             <DockPanel>
                 <!-- Right Controls: Auto-follow toggle & Clear history button -->
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
                     <CheckBox IsChecked="{Binding AutoFollowLatest}" Content="Segui ultima decisione live" VerticalAlignment="Center"/>
-                    <Button Content="Svuota Cronologia" Command="{Binding ClearHistoryCommand}" Padding="10,5"/>
+                    <Button Classes="tonal" Content="Svuota Cronologia" Command="{Binding ClearHistoryCommand}" Padding="10,5"/>
                 </StackPanel>
 
                 <!-- Left Title & Subtitle -->
                 <StackPanel Orientation="Vertical" Spacing="2">
                     <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
-                        <TextBlock Text="Dettaglio esecuzione in tempo reale"/>
-                        <Border Padding="6,2" VerticalAlignment="Center">
-                            <TextBlock Text="{Binding TotalDecisionsCount, StringFormat='Decisioni totali: {0}'}"/>
+                        <TextBlock Classes="section-title" Text="Dettaglio esecuzione in tempo reale"/>
+                        <Border Classes="chip" Padding="6,2" VerticalAlignment="Center">
+                            <TextBlock Classes="chip-text" Text="{Binding TotalDecisionsCount, StringFormat='Decisioni totali: {0}'}"/>
                         </Border>
                     </StackPanel>
-                    <TextBlock Text="Monitoraggio live dello screenshot del dispositivo, streaming raw token-per-token del modello e diagnostica decisionale trasparente."/>
+                    <TextBlock Classes="body" Text="Monitoraggio live dello screenshot del dispositivo, streaming raw token-per-token del modello e diagnostica decisionale trasparente."/>
                 </StackPanel>
             </DockPanel>
         </Border>
@@ -36,32 +36,31 @@
         <Grid Grid.Row="1" ColumnDefinitions="480,*">
 
             <!-- LEFT COLUMN: LATEST DEVICE SCREENSHOT (LIVE) -->
-            <Border Grid.Column="0" Padding="14" Margin="0,0,14,0">
+            <Border Classes="card" Grid.Column="0" Padding="14" Margin="0,0,14,0">
                 <Grid RowDefinitions="Auto,*,Auto">
                     <!-- Top Toolbar for Screenshot -->
                     <StackPanel Grid.Row="0" Spacing="8" Margin="0,0,0,10">
                         <DockPanel>
-                            <Border DockPanel.Dock="Right" Padding="6,2" VerticalAlignment="Center">
-                                <TextBlock Text="{Binding LatestScreenshotStatus}" Foreground="{Binding ScreenshotStatusBadgeColor}"/>
+                            <Border Classes="chip" DockPanel.Dock="Right" Padding="6,2" VerticalAlignment="Center">
+                                <TextBlock Classes="chip-text" Text="{Binding LatestScreenshotStatus}" Foreground="{Binding ScreenshotStatusBadgeColor}"/>
                             </Border>
-                            <TextBlock Text="Screenshot dispositivo" VerticalAlignment="Center"/>
+                            <TextBlock Classes="section-title" Text="Screenshot dispositivo" VerticalAlignment="Center"/>
                         </DockPanel>
 
                         <!-- Controls Bar -->
                         <Grid ColumnDefinitions="*,Auto,Auto">
-                            <Button Grid.Column="0" Command="{Binding ToggleZoomModeCommand}"
+                            <Button Classes="tonal" Grid.Column="0" Command="{Binding ToggleZoomModeCommand}"
                                     ToolTip.Tip="{Binding ZoomButtonToolTip}" Padding="8,4" Margin="0,0,6,0">
                                 <StackPanel Orientation="Horizontal" Spacing="4" HorizontalAlignment="Center">
-                                    <TextBlock Text=""/>
                                     <TextBlock Text="{Binding ZoomButtonText}"/>
                                 </StackPanel>
                             </Button>
-                            <Button Grid.Column="1" Command="{Binding CopyScreenshotCommand}"
+                            <Button Classes="tonal" Grid.Column="1" Command="{Binding CopyScreenshotCommand}"
                                     ToolTip.Tip="Copia lo screenshot corrente negli appunti di sistema"
                                     IsEnabled="{Binding HasScreenshot}" Padding="10,4" Margin="0,0,6,0">
                                 <TextBlock Text="Copia"/>
                             </Button>
-                            <Button Grid.Column="2" Command="{Binding SaveScreenshotAsCommand}"
+                            <Button Classes="tonal" Grid.Column="2" Command="{Binding SaveScreenshotAsCommand}"
                                     ToolTip.Tip="Salva lo screenshot corrente come file PNG sul disco"
                                     IsEnabled="{Binding HasScreenshot}" Padding="10,4">
                                 <TextBlock Text="Salva PNG"/>
@@ -70,7 +69,7 @@
                     </StackPanel>
 
                     <!-- Center Viewport Container -->
-                    <Border Grid.Row="1" ClipToBounds="True">
+                    <Border Classes="card-alt" Grid.Row="1" ClipToBounds="True">
                         <Grid>
                             <!-- State 1: Active Screenshot Rendered -->
                             <ScrollViewer IsVisible="{Binding HasScreenshot}"
@@ -85,23 +84,23 @@
                                             VerticalAlignment="Top" HorizontalAlignment="Left"
                                             IsVisible="{Binding HasVisualGesture}">
                                         <StackPanel Orientation="Horizontal" Spacing="6">
-                                            <Border Padding="5,2" VerticalAlignment="Center">
-                                                <TextBlock Text="{Binding GestureHudTitle}"/>
+                                            <Border Classes="chip" Padding="5,2" VerticalAlignment="Center">
+                                                <TextBlock Classes="chip-text" Text="{Binding GestureHudTitle}"/>
                                             </Border>
-                                            <TextBlock Text="{Binding GestureHudDetails}" FontFamily="Consolas, monospace" VerticalAlignment="Center"/>
+                                            <TextBlock Classes="mono" Text="{Binding GestureHudDetails}" FontFamily="Consolas, monospace" VerticalAlignment="Center"/>
                                         </StackPanel>
                                     </Border>
                                 </Grid>
                             </ScrollViewer>
 
                             <!-- State 2: Placeholder (No Screenshot Available) -->
-                            <Border IsVisible="{Binding !HasScreenshot}" Padding="20">
+                            <Border Classes="card-alt" IsVisible="{Binding !HasScreenshot}" Padding="20">
                                 <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="10">
                                     <Border Width="56" Height="56" HorizontalAlignment="Center">
                                         <TextBlock Text="" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                     </Border>
-                                    <TextBlock Text="Nessuno screenshot disponibile" HorizontalAlignment="Center"/>
-                                    <TextBlock Text="In attesa che l'agente catturi il primo frame da ADB durante il ciclo di osservazione attivo."
+                                    <TextBlock Classes="body" Text="Nessuno screenshot disponibile" HorizontalAlignment="Center"/>
+                                    <TextBlock Classes="body" Text="In attesa che l'agente catturi il primo frame da ADB durante il ciclo di osservazione attivo."
                                                TextWrapping="Wrap" TextAlignment="Center" MaxWidth="320"/>
                                 </StackPanel>
                             </Border>
@@ -109,29 +108,29 @@
                     </Border>
 
                     <!-- Bottom Metadata Strip -->
-                    <Border Grid.Row="2" Padding="10,8" Margin="0,10,0,0">
+                    <Border Classes="card-alt" Grid.Row="2" Padding="10,8" Margin="0,10,0,0">
                         <StackPanel Spacing="6">
                             <Grid ColumnDefinitions="*,*,*">
                                 <StackPanel Grid.Column="0" Spacing="2">
-                                    <TextBlock Text="Acquisito"/>
-                                    <TextBlock Text="{Binding LatestScreenshotTimestamp}" FontFamily="Consolas, monospace"/>
+                                    <TextBlock Classes="caption" Text="Acquisito"/>
+                                    <TextBlock Classes="mono" Text="{Binding LatestScreenshotTimestamp}" FontFamily="Consolas, monospace"/>
                                 </StackPanel>
                                 <StackPanel Grid.Column="1" Spacing="2">
-                                    <TextBlock Text="Risoluzione"/>
-                                    <TextBlock Text="{Binding LatestScreenshotResolution}" FontFamily="Consolas, monospace"/>
+                                    <TextBlock Classes="caption" Text="Risoluzione"/>
+                                    <TextBlock Classes="mono" Text="{Binding LatestScreenshotResolution}" FontFamily="Consolas, monospace"/>
                                 </StackPanel>
                                 <StackPanel Grid.Column="2" Spacing="2">
-                                    <TextBlock Text="Ciclo assoc."/>
-                                    <TextBlock Text="{Binding LatestScreenshotCycle}" FontFamily="Consolas, monospace"/>
+                                    <TextBlock Classes="caption" Text="Ciclo assoc."/>
+                                    <TextBlock Classes="mono" Text="{Binding LatestScreenshotCycle}" FontFamily="Consolas, monospace"/>
                                 </StackPanel>
                             </Grid>
                             <Grid ColumnDefinitions="*,Auto">
                                 <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="4">
-                                    <TextBlock Text="Dispositivo"/>
+                                    <TextBlock Classes="caption" Text="Dispositivo"/>
                                     <TextBlock Text="{Binding LatestScreenshotDevice}" TextTrimming="CharacterEllipsis"/>
                                 </StackPanel>
                                 <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4">
-                                    <TextBlock Text="Memoria"/>
+                                    <TextBlock Classes="caption" Text="Memoria"/>
                                     <TextBlock Text="1 frame attivo (0 cronologia)"/>
                                 </StackPanel>
                             </Grid>
@@ -141,60 +140,60 @@
             </Border>
 
             <!-- RIGHT COLUMN: STREAMING RAW OUTPUT & STRUCTURED DECISION DEEP DIVE -->
-            <Border Grid.Column="1" Padding="14">
+            <Border Classes="card" Grid.Column="1" Padding="14">
                 <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
                     <StackPanel Spacing="12">
                         <!-- Top Selected Cycle Summary Strip -->
-                        <Border Padding="12,8">
+                        <Border Classes="card" Padding="12,8">
                             <Grid ColumnDefinitions="*,*,*,*">
                                 <StackPanel Grid.Column="0" Spacing="2">
-                                    <TextBlock Text="Ciclo selezionato"/>
+                                    <TextBlock Classes="caption" Text="Ciclo selezionato"/>
                                     <TextBlock Text="{Binding SelectedDecision.CycleNumber, FallbackValue='-', TargetNullValue='-', StringFormat='Ciclo #{0}'}"/>
                                 </StackPanel>
                                 <StackPanel Grid.Column="1" Spacing="2">
-                                    <TextBlock Text="Stato gioco"/>
+                                    <TextBlock Classes="caption" Text="Stato gioco"/>
                                     <TextBlock Text="{Binding SelectedDecision.GameState, FallbackValue='-', TargetNullValue='-'}"/>
                                 </StackPanel>
                                 <StackPanel Grid.Column="2" Spacing="2">
-                                    <TextBlock Text="Latenza inferenza"/>
+                                    <TextBlock Classes="caption" Text="Latenza inferenza"/>
                                     <TextBlock Text="{Binding SelectedDecision.LatencyMs, FallbackValue='-', TargetNullValue='-', StringFormat='{}{0} ms'}"/>
                                 </StackPanel>
                                 <StackPanel Grid.Column="3" Spacing="2">
-                                    <TextBlock Text="Confidenza"/>
+                                    <TextBlock Classes="caption" Text="Confidenza"/>
                                     <TextBlock Text="{Binding SelectedDecision.Confidence, FallbackValue='-', TargetNullValue='-', StringFormat='{}{0:P0}'}"/>
                                 </StackPanel>
                             </Grid>
                         </Border>
 
                         <!-- Telemetria Ibrida & Diagnostica Loop (Fast-Loop / Diff / Loop Guard) -->
-                        <Border Padding="12,8">
+                        <Border Classes="card" Padding="12,8">
                             <Grid ColumnDefinitions="*,*,*">
                                 <StackPanel Grid.Column="0" Spacing="2">
-                                    <TextBlock Text="Sorgente decisionale"/>
-                                    <Border BorderBrush="{Binding SelectedDecisionSourceBadgeColor}" Padding="6,2" HorizontalAlignment="Left" Margin="0,2,0,0">
-                                        <TextBlock Text="{Binding SelectedDecisionSourceBadgeText}"
+                                    <TextBlock Classes="caption" Text="Sorgente decisionale"/>
+                                    <Border Classes="chip" BorderBrush="{Binding SelectedDecisionSourceBadgeColor}" Padding="6,2" HorizontalAlignment="Left" Margin="0,2,0,0">
+                                        <TextBlock Classes="chip-text" Text="{Binding SelectedDecisionSourceBadgeText}"
                                                    Foreground="{Binding SelectedDecisionSourceBadgeColor}"/>
                                     </Border>
                                 </StackPanel>
                                 <StackPanel Grid.Column="1" Spacing="2">
-                                    <TextBlock Text="Diff visivo ultima azione"/>
+                                    <TextBlock Classes="caption" Text="Diff visivo ultima azione"/>
                                     <TextBlock Text="{Binding SelectedDecisionVisualDiffText}"
                                                Foreground="{Binding SelectedDecisionVisualDiffColor}" Margin="0,3,0,0"/>
                                 </StackPanel>
                                 <StackPanel Grid.Column="2" Spacing="2">
-                                    <TextBlock Text="Stato loop guard"/>
+                                    <TextBlock Classes="caption" Text="Stato loop guard"/>
                                     <TextBlock Text="{Binding SelectedDecisionLoopBreakerStatus}" Margin="0,3,0,0"/>
                                 </StackPanel>
                             </Grid>
                         </Border>
 
                         <!-- Card: Motivazione Escalation Supervisore (se presente) -->
-                        <Border IsVisible="{Binding HasSupervisorEscalation}" Padding="12">
+                        <Border Classes="alert" IsVisible="{Binding HasSupervisorEscalation}" Padding="12">
                             <StackPanel Spacing="4">
                                 <DockPanel>
-                                    <TextBlock Text="Escalation al supervisore VLM attivata"/>
-                                    <Border DockPanel.Dock="Right" Padding="4,1">
-                                        <TextBlock Text="Trigger intervento"/>
+                                    <TextBlock Classes="warning-text" Text="Escalation al supervisore VLM attivata"/>
+                                    <Border Classes="chip" DockPanel.Dock="Right" Padding="4,1">
+                                        <TextBlock Classes="chip-text" Text="Trigger intervento"/>
                                     </Border>
                                 </DockPanel>
                                 <TextBlock Text="{Binding SelectedDecision.EscalationReason}" TextWrapping="Wrap"/>
@@ -202,39 +201,39 @@
                         </Border>
 
                         <!-- Section: Real-Time LLM Streaming Raw Output Terminal -->
-                        <Border Padding="12">
+                        <Border Classes="card" Padding="12">
                             <StackPanel Spacing="8">
                                 <DockPanel>
                                     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                                        <Button Content="Torna al Live" Command="{Binding ViewLiveStreamCommand}"
+                                        <Button Classes="tonal" Content="Torna al Live" Command="{Binding ViewLiveStreamCommand}"
                                                 IsVisible="{Binding IsViewingHistoricalRaw}" Padding="8,3"/>
                                         <CheckBox IsChecked="{Binding AutoScrollEnabled}" Content="Auto-scroll" VerticalAlignment="Center"/>
-                                        <Button Content="Copia" Command="{Binding CopyRawOutputCommand}" Padding="8,3"/>
-                                        <Button Content="Pulisci" Command="{Binding ClearRawOutputCommand}" Padding="8,3"/>
+                                        <Button Classes="tonal" Content="Copia" Command="{Binding CopyRawOutputCommand}" Padding="8,3"/>
+                                        <Button Classes="tonal" Content="Pulisci" Command="{Binding ClearRawOutputCommand}" Padding="8,3"/>
                                     </StackPanel>
 
                                     <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                                        <TextBlock Text="Raw output modello LLM"/>
-                                        <Border Padding="6,2" VerticalAlignment="Center">
-                                            <TextBlock Text="{Binding StreamStateBadge}" Foreground="{Binding StreamStateColor}"/>
+                                        <TextBlock Classes="section-title" Text="Raw output modello LLM"/>
+                                        <Border Classes="chip" Padding="6,2" VerticalAlignment="Center">
+                                            <TextBlock Classes="chip-text" Text="{Binding StreamStateBadge}" Foreground="{Binding StreamStateColor}"/>
                                         </Border>
                                     </StackPanel>
                                 </DockPanel>
 
                                 <!-- Live Telemetry / Provider Banner -->
-                                <Border Padding="8,4">
+                                <Border Classes="card-alt" Padding="8,4">
                                     <DockPanel>
                                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="10">
-                                            <TextBlock Text="{Binding StreamTokensCount, StringFormat='Tokens: {0}'}" FontFamily="Consolas, monospace"/>
-                                            <TextBlock Text="{Binding StreamTokensPerSecond, StringFormat='Velocità: {0:F1} t/s'}" FontFamily="Consolas, monospace"/>
-                                            <TextBlock Text="{Binding StreamElapsedMs, StringFormat='Latenza: {0} ms'}" FontFamily="Consolas, monospace"/>
+                                            <TextBlock Classes="mono" Text="{Binding StreamTokensCount, StringFormat='Tokens: {0}'}" FontFamily="Consolas, monospace"/>
+                                            <TextBlock Classes="mono" Text="{Binding StreamTokensPerSecond, StringFormat='Velocità: {0:F1} t/s'}" FontFamily="Consolas, monospace"/>
+                                            <TextBlock Classes="mono" Text="{Binding StreamElapsedMs, StringFormat='Latenza: {0} ms'}" FontFamily="Consolas, monospace"/>
                                         </StackPanel>
-                                        <TextBlock Text="{Binding ActiveStreamProviderBanner}" TextTrimming="CharacterEllipsis"/>
+                                        <TextBlock Classes="caption" Text="{Binding ActiveStreamProviderBanner}" TextTrimming="CharacterEllipsis"/>
                                     </DockPanel>
                                 </Border>
 
                                 <!-- Monospace Output Console -->
-                                <Border>
+                                <Border Classes="code-panel">
                                     <TextBox x:Name="RawOutputTextBox"
                                              Text="{Binding DisplayedRawOutput}"
                                              FontFamily="Consolas, 'Cascadia Code', monospace"
@@ -249,67 +248,67 @@
                         </Border>
 
                         <!-- Card 1: Visual Screen Interpretation -->
-                        <Border Padding="12">
+                        <Border Classes="card" Padding="12">
                             <StackPanel Spacing="4">
-                                <TextBlock Text="Cosa vede il modello a schermo (osservazione)"/>
+                                <TextBlock Classes="section-title" Text="Cosa vede il modello a schermo (osservazione)"/>
                                 <TextBlock Text="{Binding SelectedDecision.ObservationSummary, FallbackValue='In attesa di dati...', TargetNullValue='In attesa di dati...'}" TextWrapping="Wrap"/>
                             </StackPanel>
                         </Border>
 
                         <!-- Card 2: Tactical Objective -->
-                        <Border Padding="12">
+                        <Border Classes="code-panel" Padding="12">
                             <StackPanel Spacing="4">
-                                <TextBlock Text="Obiettivo tattico dell'agente"/>
+                                <TextBlock Classes="section-title" Text="Obiettivo tattico dell'agente"/>
                                 <TextBlock Text="{Binding SelectedDecision.Objective, FallbackValue='In attesa di dati...', TargetNullValue='In attesa di dati...'}" TextWrapping="Wrap"/>
                             </StackPanel>
                         </Border>
 
                         <!-- Card 3: Action & Physical Parameters -->
-                        <Border Padding="12">
+                        <Border Classes="code-panel" Padding="12">
                             <StackPanel Spacing="6">
                                 <DockPanel>
-                                    <TextBlock Text="Azione scelta e parametri fisici"/>
-                                    <Border DockPanel.Dock="Right" Padding="6,2">
-                                        <TextBlock Text="{Binding SelectedDecision.ActionType, FallbackValue='-', TargetNullValue='-'}"/>
+                                    <TextBlock Classes="section-title" Text="Azione scelta e parametri fisici"/>
+                                    <Border Classes="chip" DockPanel.Dock="Right" Padding="6,2">
+                                        <TextBlock Classes="chip-text" Text="{Binding SelectedDecision.ActionType, FallbackValue='-', TargetNullValue='-'}"/>
                                     </Border>
                                 </DockPanel>
                                 <Grid ColumnDefinitions="Auto,*">
-                                    <TextBlock Grid.Column="0" Text="Parametri gesture" Margin="0,0,10,0"/>
-                                    <TextBlock Grid.Column="1" Text="{Binding SelectedDecision.ParametersSummary, FallbackValue='-', TargetNullValue='-'}" FontFamily="Consolas, monospace"/>
+                                    <TextBlock Classes="caption" Grid.Column="0" Text="Parametri gesture" Margin="0,0,10,0"/>
+                                    <TextBlock Classes="mono" Grid.Column="1" Text="{Binding SelectedDecision.ParametersSummary, FallbackValue='-', TargetNullValue='-'}" FontFamily="Consolas, monospace"/>
                                 </Grid>
                                 <Grid ColumnDefinitions="Auto,*">
-                                    <TextBlock Grid.Column="0" Text="Motivazione" Margin="0,0,10,0"/>
+                                    <TextBlock Classes="caption" Grid.Column="0" Text="Motivazione" Margin="0,0,10,0"/>
                                     <TextBlock Grid.Column="1" Text="{Binding SelectedDecision.DecisionSummary, FallbackValue='-', TargetNullValue='-'}" TextWrapping="Wrap"/>
                                 </Grid>
                             </StackPanel>
                         </Border>
 
                         <!-- Card 4: Controlled Synthetic Explanation -->
-                        <Border Padding="12">
+                        <Border Classes="code-panel" Padding="12">
                             <StackPanel Spacing="4">
                                 <DockPanel>
-                                    <TextBlock Text="Spiegazione sintetica dell'AI (no hidden COT)"/>
-                                    <TextBlock DockPanel.Dock="Right" Text="Audit di sicurezza: conforme"/>
+                                    <TextBlock Classes="section-title" Text="Spiegazione sintetica dell'AI (no hidden COT)"/>
+                                    <TextBlock Classes="chip-text success-text" DockPanel.Dock="Right" Text="Audit di sicurezza: conforme"/>
                                 </DockPanel>
                                 <TextBlock Text="{Binding SelectedDecision.SyntheticExplanation, FallbackValue='In attesa di dati...', TargetNullValue='In attesa di dati...'}" TextWrapping="Wrap"/>
                             </StackPanel>
                         </Border>
 
                         <!-- Card 5: Safety Policy & Validation Status -->
-                        <Border Padding="12">
+                        <Border Classes="card" Padding="12">
                             <StackPanel Spacing="6">
-                                <TextBlock Text="Politica di sicurezza e pipeline validazione"/>
+                                <TextBlock Classes="section-title" Text="Politica di sicurezza e pipeline validazione"/>
                                 <Grid ColumnDefinitions="Auto,*">
-                                    <TextBlock Grid.Column="0" Text="Conformità Policy" Margin="0,0,10,0"/>
+                                    <TextBlock Classes="caption" Grid.Column="0" Text="Conformità Policy" Margin="0,0,10,0"/>
                                     <TextBlock Grid.Column="1" Text="{Binding SelectedDecision.PolicyStatus, FallbackValue='-', TargetNullValue='-'}"/>
                                 </Grid>
                                 <Grid ColumnDefinitions="Auto,*">
-                                    <TextBlock Grid.Column="0" Text="Esito Validazione" Margin="0,0,10,0"/>
+                                    <TextBlock Classes="caption" Grid.Column="0" Text="Esito Validazione" Margin="0,0,10,0"/>
                                     <TextBlock Grid.Column="1" Text="{Binding SelectedDecision.ValidationPassed, FallbackValue='-', TargetNullValue='-', StringFormat='Passata: {0}'}"/>
                                 </Grid>
                                 <Grid ColumnDefinitions="Auto,*" IsVisible="{Binding SelectedDecision.ActionExecuted}">
-                                    <TextBlock Grid.Column="0" Text="Esito ADB" Margin="0,0,10,0"/>
-                                    <TextBlock Grid.Column="1" Text="{Binding SelectedDecision.ExecutionResult, FallbackValue='-', TargetNullValue='-'}" FontFamily="Consolas, monospace"/>
+                                    <TextBlock Classes="caption" Grid.Column="0" Text="Esito ADB" Margin="0,0,10,0"/>
+                                    <TextBlock Classes="mono" Grid.Column="1" Text="{Binding SelectedDecision.ExecutionResult, FallbackValue='-', TargetNullValue='-'}" FontFamily="Consolas, monospace"/>
                                 </Grid>
                             </StackPanel>
                         </Border>
@@ -318,17 +317,17 @@
                         <Expander IsExpanded="False" Padding="10">
                             <Expander.Header>
                                 <DockPanel>
-                                    <TextBlock Text="Prompt inviati all'LLM (contesto inferenza)"/>
-                                    <TextBlock DockPanel.Dock="Right" Text="System &amp; User Payload" Margin="10,0,0,0"/>
+                                    <TextBlock Classes="section-title" Text="Prompt inviati all'LLM (contesto inferenza)"/>
+                                    <TextBlock Classes="caption" DockPanel.Dock="Right" Text="System &amp; User Payload" Margin="10,0,0,0"/>
                                 </DockPanel>
                             </Expander.Header>
                             <StackPanel Spacing="10" Margin="0,8,0,0">
                                 <!-- System Prompt -->
-                                <Border Padding="10">
+                                <Border Classes="code-panel" Padding="10">
                                     <StackPanel Spacing="6">
                                         <DockPanel>
-                                            <TextBlock Text="System prompt modulare"/>
-                                            <Button DockPanel.Dock="Right" Content="Copia System Prompt" Command="{Binding CopySystemPromptCommand}" Padding="8,3"/>
+                                            <TextBlock Classes="section-title" Text="System prompt modulare"/>
+                                            <Button Classes="tonal" DockPanel.Dock="Right" Content="Copia System Prompt" Command="{Binding CopySystemPromptCommand}" Padding="8,3"/>
                                         </DockPanel>
                                         <TextBox Text="{Binding DisplaySystemPrompt, FallbackValue='(Nessun system prompt registrato)', TargetNullValue='(Nessun system prompt registrato)'}"
                                                  IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap"
@@ -339,11 +338,11 @@
                                 </Border>
 
                                 <!-- User Prompt -->
-                                <Border Padding="10">
+                                <Border Classes="code-panel" Padding="10">
                                     <StackPanel Spacing="6">
                                         <DockPanel>
-                                            <TextBlock Text="User prompt (payload ciclo &amp; stato)"/>
-                                            <Button DockPanel.Dock="Right" Content="Copia User Prompt" Command="{Binding CopyUserPromptCommand}" Padding="8,3"/>
+                                            <TextBlock Classes="section-title" Text="User prompt (payload ciclo &amp; stato)"/>
+                                            <Button Classes="tonal" DockPanel.Dock="Right" Content="Copia User Prompt" Command="{Binding CopyUserPromptCommand}" Padding="8,3"/>
                                         </DockPanel>
                                         <TextBox Text="{Binding DisplayUserPrompt, FallbackValue='(Nessun user prompt registrato)', TargetNullValue='(Nessun user prompt registrato)'}"
                                                  IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap"
@@ -359,26 +358,26 @@
                         <Expander IsExpanded="False" Padding="10">
                             <Expander.Header>
                                 <DockPanel>
-                                    <TextBlock Text="Cronologia decisioni recenti (max 10)"/>
-                                    <TextBlock DockPanel.Dock="Right" Text="{Binding Decisions.Count, StringFormat='Elementi: {0}'}" Margin="10,0,0,0"/>
+                                    <TextBlock Classes="section-title" Text="Cronologia decisioni recenti (max 10)"/>
+                                    <TextBlock Classes="caption" DockPanel.Dock="Right" Text="{Binding Decisions.Count, StringFormat='Elementi: {0}'}" Margin="10,0,0,0"/>
                                 </DockPanel>
                             </Expander.Header>
 
                             <ListBox ItemsSource="{Binding Decisions}" SelectedItem="{Binding SelectedDecision}" MaxHeight="220" Margin="0,8,0,0">
                                 <ListBox.ItemTemplate>
                                     <DataTemplate x:DataType="models:AiDecisionDetails">
-                                        <Border Padding="8,6" Margin="0,0,0,6">
+                                        <Border Classes="card" Padding="8,6" Margin="0,0,0,6">
                                             <Grid ColumnDefinitions="Auto,*,Auto,Auto">
                                                 <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="6" Margin="0,0,10,0">
-                                                    <TextBlock Text="{Binding CycleNumber, StringFormat='Ciclo #{0}'}"/>
-                                                    <TextBlock Text="{Binding Timestamp, StringFormat='Ora: {0:HH:mm:ss}'}" VerticalAlignment="Center"/>
+                                                    <TextBlock Classes="caption" Text="{Binding CycleNumber, StringFormat='Ciclo #{0}'}"/>
+                                                    <TextBlock Classes="caption" Text="{Binding Timestamp, StringFormat='Ora: {0:HH:mm:ss}'}" VerticalAlignment="Center"/>
                                                 </StackPanel>
                                                 <TextBlock Grid.Column="1" Text="{Binding ActionType}" VerticalAlignment="Center"/>
-                                                <Border Grid.Column="2" Padding="4,1" Margin="0,0,6,0">
-                                                    <TextBlock Text="{Binding DecisionSource, FallbackValue='VLM', TargetNullValue='VLM'}"/>
+                                                <Border Classes="chip" Grid.Column="2" Padding="4,1" Margin="0,0,6,0">
+                                                    <TextBlock Classes="chip-text" Text="{Binding DecisionSource, FallbackValue='VLM', TargetNullValue='VLM'}"/>
                                                 </Border>
-                                                <Border Grid.Column="3" Padding="4,1">
-                                                    <TextBlock Text="{Binding Confidence, StringFormat='{}{0:P0}'}"/>
+                                                <Border Classes="chip" Grid.Column="3" Padding="4,1">
+                                                    <TextBlock Classes="chip-text" Text="{Binding Confidence, StringFormat='{}{0:P0}'}"/>
                                                 </Border>
                                             </Grid>
                                         </Border>

@@ -92,7 +92,6 @@
                             <TextBlock Text="{Binding ActiveDeviceDisplayName}" TextTrimming="CharacterEllipsis"/>
                             <StackPanel Orientation="Horizontal" Spacing="6">
                                 <TextBlock Text="{Binding ActiveDeviceSerial, StringFormat='Seriale: {0}'}"/>
-                                <TextBlock Text=""/>
                                 <TextBlock Text="{Binding ActiveDeviceConnectionType}"/>
                             </StackPanel>
                         </StackPanel>
@@ -281,7 +280,6 @@
                                     <TextBlock Classes="chip-text" Text="{Binding AiDecisionDetails.StreamTokensCount, StringFormat='Tokens: {0}'}"/>
                                 </Border>
                                 <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
-                                    <TextBlock Text=""/>
                                     <TextBlock Text="Streaming token live in corso..."/>
                                 </StackPanel>
                             </DockPanel>
@@ -295,7 +293,6 @@
                                     <TextBlock Classes="mono" Text="{Binding AiDecisionDetails.LatestScreenshotResolution}" FontFamily="Consolas, monospace"/>
                                 </Border>
                                 <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
-                                    <TextBlock Text=""/>
                                     <TextBlock Text="Ultimo frame acquisito"/>
                                 </StackPanel>
                             </DockPanel>
