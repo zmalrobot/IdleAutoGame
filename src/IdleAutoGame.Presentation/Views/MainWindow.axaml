@@ -36,9 +36,6 @@
                     <Border Classes="chip-warning" IsVisible="{Binding IsExecutionLocked}">
                         <TextBlock Classes="warning-text" Text="{Binding LockSummary}" VerticalAlignment="Center"/>
                     </Border>
-                    <Border Classes="chip" VerticalAlignment="Center">
-                        <TextBlock Classes="success-text" Text="Native Desktop"/>
-                    </Border>
                 </StackPanel>
             </Grid>
         </Border>
