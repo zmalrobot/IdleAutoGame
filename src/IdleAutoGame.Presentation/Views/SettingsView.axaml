@@ -6,11 +6,11 @@
 
     <Grid RowDefinitions="Auto,*,Auto" Margin="24">
         <StackPanel Grid.Row="0" Spacing="8" Margin="0,0,0,16">
-            <TextBlock Text="Application Settings"/>
-            <TextBlock Text="Manage global configuration, inference timeouts, automation policies, and logging."/>
+            <TextBlock Classes="section-title" Text="Application Settings"/>
+            <TextBlock Classes="body" Text="Manage global configuration, inference timeouts, automation policies, and logging."/>
         </StackPanel>
 
-        <Border Grid.Row="1" Padding="16" Margin="0,0,0,16">
+        <Border Classes="card" Grid.Row="1" Padding="16" Margin="0,0,0,16">
             <TabControl SelectedIndex="{Binding SelectedTabIndex}">
 
                 <!-- Tab 1: Generale -->
@@ -18,13 +18,13 @@
                     <ScrollViewer Margin="0,16,0,0">
                         <StackPanel Spacing="16" MaxWidth="600" HorizontalAlignment="Left">
                             <StackPanel Spacing="6">
-                                <TextBlock Text="Locale / Lingua dell'interfaccia"/>
+                                <TextBlock Classes="caption" Text="Locale / Lingua dell'interfaccia"/>
                                 <ComboBox ItemsSource="{Binding AvailableLocales}"
                                           SelectedItem="{Binding Locale}"
                                           HorizontalAlignment="Stretch"/>
                             </StackPanel>
                             <StackPanel Spacing="6">
-                                <TextBlock Text="Politica di errore ('pause', 'stop', 'ignore')"/>
+                                <TextBlock Classes="caption" Text="Politica di errore ('pause', 'stop', 'ignore')"/>
                                 <ComboBox ItemsSource="{Binding AvailableErrorPolicies}"
                                           SelectedItem="{Binding ErrorPolicy}"
                                           HorizontalAlignment="Stretch"/>
@@ -39,34 +39,34 @@
                     <ScrollViewer Margin="0,16,0,0">
                         <StackPanel Spacing="16">
                             <!-- Cloud & Remote Provider -->
-                            <Border Padding="14">
+                            <Border Classes="card" Padding="14">
                                 <StackPanel Spacing="12">
-                                    <TextBlock Text="Configurazione Provider LLM (Cloud / OpenAI / Local)"/>
+                                    <TextBlock Classes="section-title" Text="Configurazione Provider LLM (Cloud / OpenAI / Local)"/>
                                     <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto" Margin="0,4,0,0">
                                         <StackPanel Grid.Row="0" Grid.Column="0" Spacing="4" Margin="0,0,8,8">
-                                            <TextBlock Text="Provider (LLamaSharp, openai, llama.cpp)"/>
+                                            <TextBlock Classes="caption" Text="Provider (LLamaSharp, openai, llama.cpp)"/>
                                             <ComboBox ItemsSource="{Binding AvailableLlmProviders}"
                                                       SelectedItem="{Binding LlmProvider}"
                                                       HorizontalAlignment="Stretch"/>
                                         </StackPanel>
                                         <StackPanel Grid.Row="0" Grid.Column="1" Spacing="4" Margin="0,0,0,8">
-                                            <TextBlock Text="Endpoint URL"/>
+                                            <TextBlock Classes="caption" Text="Endpoint URL"/>
                                             <TextBox Text="{Binding LlmEndpoint}"/>
                                         </StackPanel>
                                         <StackPanel Grid.Row="1" Grid.Column="0" Spacing="4" Margin="0,0,8,8">
-                                            <TextBlock Text="API Key (Opzionale)"/>
+                                            <TextBlock Classes="caption" Text="API Key (Opzionale)"/>
                                             <TextBox Text="{Binding LlmApiKey}" PasswordChar="*"/>
                                         </StackPanel>
                                         <StackPanel Grid.Row="1" Grid.Column="1" Spacing="4" Margin="0,0,0,8">
-                                            <TextBlock Text="Temperature (0.0 - 2.0)"/>
+                                            <TextBlock Classes="caption" Text="Temperature (0.0 - 2.0)"/>
                                             <TextBox Text="{Binding LlmTemperature}"/>
                                         </StackPanel>
                                         <StackPanel Grid.Row="2" Grid.Column="0" Spacing="4" Margin="0,0,8,0">
-                                            <TextBlock Text="Max Token Generazione"/>
+                                            <TextBlock Classes="caption" Text="Max Token Generazione"/>
                                             <TextBox Text="{Binding LlmMaxTokens}"/>
                                         </StackPanel>
                                         <StackPanel Grid.Row="2" Grid.Column="1" Spacing="4" Margin="0,0,0,0">
-                                            <TextBlock Text="Timeout Inferenza (Secondi)"/>
+                                            <TextBlock Classes="caption" Text="Timeout Inferenza (Secondi)"/>
                                             <TextBox Text="{Binding LlmTimeoutSeconds}"/>
                                         </StackPanel>
                                     </Grid>
@@ -74,24 +74,24 @@
                             </Border>
 
                             <!-- Accelerazione GPU & Vulkan -->
-                            <Border Padding="14">
+                            <Border Classes="card" Padding="14">
                                 <StackPanel Spacing="12">
                                     <DockPanel>
-                                        <Button DockPanel.Dock="Right" Content="Rileva GPU"
+                                        <Button Classes="tonal" DockPanel.Dock="Right" Content="Rileva GPU"
                                                 Command="{Binding RefreshGpuDevicesCommand}"
                                                 IsEnabled="{Binding !IsExecutionLocked}" Padding="10,4"/>
-                                        <TextBlock Text="Accelerazione GPU Vulkan" VerticalAlignment="Center"/>
+                                        <TextBlock Classes="section-title" Text="Accelerazione GPU Vulkan" VerticalAlignment="Center"/>
                                     </DockPanel>
 
                                     <!-- Status / Profile Banner -->
-                                    <Border Padding="10,8">
+                                    <Border Classes="card-alt" Padding="10,8">
                                         <Grid ColumnDefinitions="*,Auto">
                                             <StackPanel Grid.Column="0" Spacing="2">
                                                 <TextBlock Text="{Binding DetectedGpuSummary}"/>
                                                 <TextBlock Text="{Binding ActiveVramProfile, StringFormat='Profilo VRAM: {0}'}"/>
                                             </StackPanel>
-                                            <Border Grid.Column="1" Padding="6,2" VerticalAlignment="Center" IsVisible="{Binding IsVulkanAvailable}">
-                                                <TextBlock Text="Vulkan disponibile"/>
+                                            <Border Classes="chip" Grid.Column="1" Padding="6,2" VerticalAlignment="Center" IsVisible="{Binding IsVulkanAvailable}">
+                                                <TextBlock Classes="chip-text success-text" Text="Vulkan disponibile"/>
                                             </Border>
                                         </Grid>
                                     </Border>
@@ -101,7 +101,7 @@
                                         <StackPanel Grid.Row="0" Grid.Column="0" Spacing="6" Margin="0,0,8,8">
                                             <CheckBox IsChecked="{Binding UseGpu}" Content="Usa GPU (Accelerazione Vulkan)"
                                                       IsEnabled="{Binding !IsExecutionLocked}"/>
-                                            <TextBlock Text="Dispositivo GPU"/>
+                                            <TextBlock Classes="caption" Text="Dispositivo GPU"/>
                                             <ComboBox ItemsSource="{Binding AvailableGpuDevices}"
                                                       SelectedItem="{Binding SelectedGpuDevice}"
                                                       IsEnabled="{Binding !IsExecutionLocked}"
@@ -116,21 +116,21 @@
 
                                         <!-- Modalita Offload -->
                                         <StackPanel Grid.Row="0" Grid.Column="1" Spacing="6" Margin="0,0,0,8">
-                                            <TextBlock Text="Modalità Offload GPU" Margin="0,4,0,0"/>
+                                            <TextBlock Classes="caption" Text="Modalità Offload GPU" Margin="0,4,0,0"/>
                                             <ComboBox ItemsSource="{Binding AvailableOffloadModes}"
                                                       SelectedItem="{Binding GpuOffloadMode}"
                                                       IsEnabled="{Binding !IsExecutionLocked}"
                                                       HorizontalAlignment="Stretch"/>
-                                            <TextBlock Text="Auto calcola dinamicamente i layer ottimali in base a modello e VRAM."/>
+                                            <TextBlock Classes="hint" Text="Auto calcola dinamicamente i layer ottimali in base a modello e VRAM."/>
                                         </StackPanel>
 
                                         <!-- VRAM Riservata & Minima Libera -->
                                         <StackPanel Grid.Row="1" Grid.Column="0" Spacing="4" Margin="0,0,8,0">
-                                            <TextBlock Text="VRAM Riservata SO / Display (MB)"/>
+                                            <TextBlock Classes="caption" Text="VRAM Riservata SO / Display (MB)"/>
                                             <TextBox Text="{Binding GpuMemoryReserveMb}" IsEnabled="{Binding !IsExecutionLocked}"/>
                                         </StackPanel>
                                         <StackPanel Grid.Row="1" Grid.Column="1" Spacing="4" Margin="0,0,0,0">
-                                            <TextBlock Text="VRAM Minima Libera Richiesta (MB)"/>
+                                            <TextBlock Classes="caption" Text="VRAM Minima Libera Richiesta (MB)"/>
                                             <TextBox Text="{Binding GpuMinFreeMemoryMb}" IsEnabled="{Binding !IsExecutionLocked}"/>
                                         </StackPanel>
                                     </Grid>
@@ -148,47 +148,47 @@
                             </Border>
 
                             <!-- Hardware Auto-Config & Storage -->
-                            <Border Padding="14">
+                            <Border Classes="card" Padding="14">
                                 <StackPanel Spacing="12">
                                     <DockPanel>
-                                        <Button DockPanel.Dock="Right" Content="Auto-Configura per il mio Hardware"
+                                        <Button Classes="primary" DockPanel.Dock="Right" Content="Auto-Configura per il mio Hardware"
                                                 Command="{Binding AutoConfigureLlmCommand}" Padding="12,6"/>
-                                        <TextBlock Text="Accelerazione Hardware &amp; Parametri llama.cpp" VerticalAlignment="Center"/>
+                                        <TextBlock Classes="section-title" Text="Accelerazione Hardware &amp; Parametri llama.cpp" VerticalAlignment="Center"/>
                                     </DockPanel>
 
                                     <StackPanel Spacing="6">
-                                        <TextBlock Text="Cartella Modelli GGUF"/>
+                                        <TextBlock Classes="caption" Text="Cartella Modelli GGUF"/>
                                         <TextBox Text="{Binding ModelStorageDirectory}"/>
                                     </StackPanel>
 
                                     <Grid ColumnDefinitions="*,*,*,*" RowDefinitions="Auto,Auto" Margin="0,4,0,0">
                                         <StackPanel Grid.Row="0" Grid.Column="0" Spacing="4" Margin="0,0,8,8">
-                                            <TextBlock Text="Context Window (tokens)"/>
+                                            <TextBlock Classes="caption" Text="Context Window (tokens)"/>
                                             <TextBox Text="{Binding ContextSize}"/>
                                         </StackPanel>
                                         <StackPanel Grid.Row="0" Grid.Column="1" Spacing="4" Margin="0,0,8,8">
-                                            <TextBlock Text="Thread CPU"/>
+                                            <TextBlock Classes="caption" Text="Thread CPU"/>
                                             <TextBox Text="{Binding ThreadCount}"/>
                                         </StackPanel>
                                         <StackPanel Grid.Row="0" Grid.Column="2" Spacing="4" Margin="0,0,8,8">
-                                            <TextBlock Text="Layer GPU in VRAM"/>
+                                            <TextBlock Classes="caption" Text="Layer GPU in VRAM"/>
                                             <TextBox Text="{Binding GpuLayerCount}"/>
                                         </StackPanel>
                                         <StackPanel Grid.Row="0" Grid.Column="3" Spacing="4" Margin="0,0,0,8">
-                                            <TextBlock Text="Batch Size"/>
+                                            <TextBlock Classes="caption" Text="Batch Size"/>
                                             <TextBox Text="{Binding BatchSize}"/>
                                         </StackPanel>
 
                                         <StackPanel Grid.Row="1" Grid.Column="0" Spacing="4" Margin="0,0,8,0">
-                                            <TextBlock Text="Top-P"/>
+                                            <TextBlock Classes="caption" Text="Top-P"/>
                                             <TextBox Text="{Binding TopP}"/>
                                         </StackPanel>
                                         <StackPanel Grid.Row="1" Grid.Column="1" Spacing="4" Margin="0,0,8,0">
-                                            <TextBlock Text="Top-K"/>
+                                            <TextBlock Classes="caption" Text="Top-K"/>
                                             <TextBox Text="{Binding TopK}"/>
                                         </StackPanel>
                                         <StackPanel Grid.Row="1" Grid.Column="2" Spacing="4" Margin="0,0,8,0">
-                                            <TextBlock Text="Seed (0 = Casuale)"/>
+                                            <TextBlock Classes="caption" Text="Seed (0 = Casuale)"/>
                                             <TextBox Text="{Binding Seed}"/>
                                         </StackPanel>
                                         <StackPanel Grid.Row="1" Grid.Column="3" Spacing="6" VerticalAlignment="Center">
@@ -198,7 +198,7 @@
                                     </Grid>
 
                                     <DockPanel Margin="0,4,0,0">
-                                        <Button DockPanel.Dock="Right" Content="Scarica Modello Attivo dalla RAM"
+                                        <Button Classes="tonal" DockPanel.Dock="Right" Content="Scarica Modello Attivo dalla RAM"
                                                 Command="{Binding UnloadActiveModelCommand}"
                                                 IsEnabled="{Binding IsModelLoadedInMemory}" Padding="10,4"/>
                                         <TextBlock Text="Libera tutta la memoria RAM/VRAM allocata." VerticalAlignment="Center"/>
@@ -207,48 +207,48 @@
                             </Border>
 
                             <!-- Model Catalog & Disk Management -->
-                            <Border Padding="14">
+                            <Border Classes="card" Padding="14">
                                 <StackPanel Spacing="12">
                                     <DockPanel>
-                                        <Button DockPanel.Dock="Right" Content="Aggiorna Lista Modelli"
+                                        <Button Classes="tonal" DockPanel.Dock="Right" Content="Aggiorna Lista Modelli"
                                                 Command="{Binding RefreshLocalModelsCommand}" Padding="10,4"/>
-                                        <TextBlock Text="Catalogo Modelli GGUF &amp; Gestione Disco" VerticalAlignment="Center"/>
+                                        <TextBlock Classes="section-title" Text="Catalogo Modelli GGUF &amp; Gestione Disco" VerticalAlignment="Center"/>
                                     </DockPanel>
 
                                     <ItemsControl ItemsSource="{Binding LocalModels}">
                                         <ItemsControl.ItemTemplate>
                                             <DataTemplate>
-                                                <Border Padding="12" Margin="0,0,0,8">
+                                                <Border Classes="card" Padding="12" Margin="0,0,0,8">
                                                     <Grid ColumnDefinitions="*,Auto">
                                                         <StackPanel Grid.Column="0" Spacing="4">
                                                             <StackPanel Orientation="Horizontal" Spacing="8">
                                                                 <TextBlock Text="{Binding DisplayName}"/>
-                                                                <Border Padding="6,2">
-                                                                    <TextBlock Text="{Binding Architecture}"/>
+                                                                <Border Classes="chip" Padding="6,2">
+                                                                    <TextBlock Classes="chip-text" Text="{Binding Architecture}"/>
                                                                 </Border>
-                                                                <Border Padding="6,2">
-                                                                    <TextBlock Text="{Binding Quantization}"/>
+                                                                <Border Classes="chip" Padding="6,2">
+                                                                    <TextBlock Classes="chip-text" Text="{Binding Quantization}"/>
                                                                 </Border>
-                                                                <Border Padding="6,2">
-                                                                    <TextBlock Text="{Binding Status}"/>
+                                                                <Border Classes="chip" Padding="6,2">
+                                                                    <TextBlock Classes="chip-text" Text="{Binding Status}"/>
                                                                 </Border>
                                                             </StackPanel>
-                                                            <TextBlock Text="{Binding Description}" TextWrapping="Wrap"/>
+                                                            <TextBlock Classes="body" Text="{Binding Description}" TextWrapping="Wrap"/>
                                                             <StackPanel Orientation="Horizontal" Spacing="16">
-                                                                <TextBlock Text="{Binding RecommendedRamRange, StringFormat='RAM: {0}'}"/>
-                                                                <TextBlock Text="{Binding LicenseName, StringFormat='Licenza: {0}'}"/>
+                                                                <TextBlock Classes="caption" Text="{Binding RecommendedRamRange, StringFormat='RAM: {0}'}"/>
+                                                                <TextBlock Classes="caption" Text="{Binding LicenseName, StringFormat='Licenza: {0}'}"/>
                                                             </StackPanel>
                                                         </StackPanel>
 
                                                         <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                                                            <Button Content="Scarica"
+                                                            <Button Classes="primary" Content="Scarica"
                                                                     Command="{Binding $parent[UserControl].((vm:SettingsViewModel)DataContext).DownloadModelCommand}"
                                                                     CommandParameter="{Binding}" Padding="8,4"/>
-                                                            <Button Content="Attiva"
+                                                            <Button Classes="tonal" Content="Attiva"
                                                                     Command="{Binding $parent[UserControl].((vm:SettingsViewModel)DataContext).SelectActiveModelCommand}"
                                                                     CommandParameter="{Binding}"
                                                                     IsEnabled="{Binding !$parent[UserControl].((vm:SettingsViewModel)DataContext).IsModelLoadedInMemory}" Padding="8,4"/>
-                                                            <Button Content="Elimina"
+                                                            <Button Classes="danger" Content="Elimina"
                                                                     Command="{Binding $parent[UserControl].((vm:SettingsViewModel)DataContext).DeleteModelCommand}"
                                                                     CommandParameter="{Binding}" Padding="8,4"/>
                                                         </StackPanel>
@@ -261,14 +261,14 @@
                             </Border>
 
                             <!-- Generic System Prompt Configuration -->
-                            <Border Padding="14">
+                            <Border Classes="card" Padding="14">
                                 <StackPanel Spacing="12">
                                     <DockPanel>
-                                        <Button DockPanel.Dock="Right" Content="Ripristina Prompt Predefinito"
+                                        <Button Classes="tonal" DockPanel.Dock="Right" Content="Ripristina Prompt Predefinito"
                                                 Command="{Binding ResetGenericSystemPromptCommand}" Padding="10,4"/>
                                         <StackPanel Spacing="2">
-                                            <TextBlock Text="Prompt di Sistema Generico (Comune a tutti i giochi)"/>
-                                            <TextBlock Text="Istruisce il modello sul suo ruolo di agente autonomo, formato JSON di risposta, mosse e dati disponibili."/>
+                                            <TextBlock Classes="section-title" Text="Prompt di Sistema Generico (Comune a tutti i giochi)"/>
+                                            <TextBlock Classes="body" Text="Istruisce il modello sul suo ruolo di agente autonomo, formato JSON di risposta, mosse e dati disponibili."/>
                                         </StackPanel>
                                     </DockPanel>
 
@@ -285,7 +285,7 @@
                                             <TextBlock Text="{Binding GenericPromptCharCount, StringFormat='Caratteri: {0:N0}'}"/>
                                             <TextBlock Text="{Binding EstimatedTokenCount, StringFormat='Token stimati: ~{0:N0}'}"/>
                                         </StackPanel>
-                                        <TextBlock Text="Questo prompt viene combinato dinamicamente con le regole specifiche del gioco attivo." VerticalAlignment="Center"/>
+                                        <TextBlock Classes="hint" Text="Questo prompt viene combinato dinamicamente con le regole specifiche del gioco attivo." VerticalAlignment="Center"/>
                                     </DockPanel>
                                 </StackPanel>
                             </Border>
@@ -297,18 +297,18 @@
                 <TabItem Header="Micro-Prompt &amp; Strategie">
                     <Grid RowDefinitions="Auto,*" Margin="0,12,0,0">
                         <!-- Header & Filters Bar -->
-                        <Border Grid.Row="0" Padding="12" Margin="0,0,0,12">
+                        <Border Classes="card" Grid.Row="0" Padding="12" Margin="0,0,0,12">
                             <Grid ColumnDefinitions="Auto,Auto,*,Auto" RowDefinitions="Auto" VerticalAlignment="Center">
                                 <!-- Category filter -->
                                 <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8" Margin="0,0,16,0" VerticalAlignment="Center">
-                                    <TextBlock Text="Tipologia" VerticalAlignment="Center"/>
+                                    <TextBlock Classes="caption" Text="Tipologia" VerticalAlignment="Center"/>
                                     <ComboBox ItemsSource="{Binding PromptCategories}" SelectedItem="{Binding SelectedPromptCategory}"
                                               Width="140"/>
                                 </StackPanel>
 
                                 <!-- Group filter -->
                                 <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" Margin="0,0,16,0" VerticalAlignment="Center">
-                                    <TextBlock Text="Gruppo" VerticalAlignment="Center"/>
+                                    <TextBlock Classes="caption" Text="Gruppo" VerticalAlignment="Center"/>
                                     <ComboBox ItemsSource="{Binding PromptGroups}" SelectedItem="{Binding SelectedPromptGroup}"
                                               Width="180"/>
                                 </StackPanel>
@@ -318,10 +318,10 @@
 
                                 <!-- Counter badge & Global Reset -->
                                 <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
-                                    <Border Padding="8,4">
-                                        <TextBlock Text="{Binding ModifiedMicroPromptsCount, StringFormat='Modificati: {0}'}"/>
+                                    <Border Classes="chip" Padding="8,4">
+                                        <TextBlock Classes="chip-text" Text="{Binding ModifiedMicroPromptsCount, StringFormat='Modificati: {0}'}"/>
                                     </Border>
-                                    <Button Content="Ripristina Tutti" Command="{Binding ResetAllMicroPromptsCommand}" Padding="10,6"/>
+                                    <Button Classes="tonal" Content="Ripristina Tutti" Command="{Binding ResetAllMicroPromptsCommand}" Padding="10,6"/>
                                 </StackPanel>
                             </Grid>
                         </Border>
@@ -329,24 +329,24 @@
                         <!-- Main Split View: Left List, Right Editor -->
                         <Grid Grid.Row="1" ColumnDefinitions="360,*">
                             <!-- Left: List of Prompts -->
-                            <Border Grid.Column="0" Padding="8" Margin="0,0,12,0">
+                            <Border Classes="card" Grid.Column="0" Padding="8" Margin="0,0,12,0">
                                 <ListBox ItemsSource="{Binding FilteredMicroPrompts}" SelectedItem="{Binding SelectedMicroPrompt}">
                                     <ListBox.ItemTemplate>
                                         <DataTemplate x:DataType="vm:MicroPromptEditorItemViewModel">
-                                            <Border Padding="10,8" Margin="0,0,0,6">
+                                            <Border Classes="card" Padding="10,8" Margin="0,0,0,6">
                                                 <Grid RowDefinitions="Auto,Auto,Auto" ColumnDefinitions="*,Auto">
                                                     <TextBlock Grid.Row="0" Grid.Column="0" Text="{Binding Name}"/>
-                                                    <Border Grid.Row="0" Grid.Column="1" Padding="5,1">
-                                                        <TextBlock Text="{Binding StatusBadge}" Foreground="{Binding StatusBadgeColor}"/>
+                                                    <Border Classes="chip" Grid.Row="0" Grid.Column="1" Padding="5,1">
+                                                        <TextBlock Classes="chip-text" Text="{Binding StatusBadge}" Foreground="{Binding StatusBadgeColor}"/>
                                                     </Border>
-                                                    <TextBlock Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2" Text="{Binding Description}"
+                                                    <TextBlock Classes="caption" Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2" Text="{Binding Description}"
                                                                TextTrimming="CharacterEllipsis" Margin="0,3,0,4"/>
                                                     <StackPanel Grid.Row="2" Grid.Column="0" Orientation="Horizontal" Spacing="8">
-                                                        <Border Padding="4,1">
-                                                            <TextBlock Text="{Binding Category}"/>
+                                                        <Border Classes="chip" Padding="4,1">
+                                                            <TextBlock Classes="chip-text" Text="{Binding Category}"/>
                                                         </Border>
-                                                        <Border Padding="4,1">
-                                                            <TextBlock Text="{Binding Group}"/>
+                                                        <Border Classes="chip" Padding="4,1">
+                                                            <TextBlock Classes="chip-text" Text="{Binding Group}"/>
                                                         </Border>
                                                     </StackPanel>
                                                     <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding EstimatedTokens, StringFormat='~{0} tok'}" VerticalAlignment="Center"/>
@@ -358,20 +358,20 @@
                             </Border>
 
                             <!-- Right: Editor & Details -->
-                            <Border Grid.Column="1" Padding="14">
+                            <Border Classes="card" Grid.Column="1" Padding="14">
                                 <Grid RowDefinitions="Auto,*,Auto" DataContext="{Binding SelectedMicroPrompt}">
                                     <!-- Prompt Header / Metadata -->
                                     <StackPanel Grid.Row="0" Spacing="6" Margin="0,0,0,10">
                                         <DockPanel>
                                             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8">
-                                                <Button Content="Copia" Command="{Binding $parent[UserControl].((vm:SettingsViewModel)DataContext).CopySelectedMicroPromptCommand}" Padding="10,4"/>
-                                                <Button Content="Ripristina al Default" Command="{Binding $parent[UserControl].((vm:SettingsViewModel)DataContext).ResetSelectedMicroPromptCommand}"
+                                                <Button Classes="tonal" Content="Copia" Command="{Binding $parent[UserControl].((vm:SettingsViewModel)DataContext).CopySelectedMicroPromptCommand}" Padding="10,4"/>
+                                                <Button Classes="tonal" Content="Ripristina al Default" Command="{Binding $parent[UserControl].((vm:SettingsViewModel)DataContext).ResetSelectedMicroPromptCommand}"
                                                         IsEnabled="{Binding IsModified}" Padding="10,4"/>
                                             </StackPanel>
                                             <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
                                                 <TextBlock Text="{Binding Name, FallbackValue='Seleziona un micro-prompt'}"/>
-                                                <Border Padding="6,2" VerticalAlignment="Center">
-                                                    <TextBlock Text="{Binding Key, StringFormat='key: {0}'}" FontFamily="Consolas, monospace"/>
+                                                <Border Classes="chip" Padding="6,2" VerticalAlignment="Center">
+                                                    <TextBlock Classes="chip-text" Text="{Binding Key, StringFormat='key: {0}'}" FontFamily="Consolas, monospace"/>
                                                 </Border>
                                             </StackPanel>
                                         </DockPanel>
@@ -391,10 +391,10 @@
                                             <TextBlock Text="{Binding EstimatedTokens, StringFormat='Token stimati: ~{0:N0}'}"/>
                                         </StackPanel>
                                         <StackPanel Orientation="Horizontal" Spacing="8">
-                                            <Border Padding="6,2">
-                                                <TextBlock Text="{Binding StatusBadge}" Foreground="{Binding StatusBadgeColor}"/>
+                                            <Border Classes="chip" Padding="6,2">
+                                                <TextBlock Classes="chip-text" Text="{Binding StatusBadge}" Foreground="{Binding StatusBadgeColor}"/>
                                             </Border>
-                                            <TextBlock Text="Modifica il testo per personalizzare il comportamento di questo modulo per l'LLM." VerticalAlignment="Center"/>
+                                            <TextBlock Classes="hint" Text="Modifica il testo per personalizzare il comportamento di questo modulo per l'LLM." VerticalAlignment="Center"/>
                                         </StackPanel>
                                     </DockPanel>
                                 </Grid>
@@ -408,17 +408,17 @@
                     <ScrollViewer Margin="0,16,0,0">
                         <StackPanel Spacing="16" MaxWidth="600" HorizontalAlignment="Left">
                             <StackPanel Spacing="6">
-                                <TextBlock Text="Preferenza di Connessione ('usb' o 'wireless')"/>
+                                <TextBlock Classes="caption" Text="Preferenza di Connessione ('usb' o 'wireless')"/>
                                 <ComboBox ItemsSource="{Binding AvailableConnectionPreferences}"
                                           SelectedItem="{Binding ConnectionPreference}"
                                           HorizontalAlignment="Stretch"/>
                             </StackPanel>
                             <StackPanel Spacing="6">
-                                <TextBlock Text="Seriale Dispositivo Predefinito (Opzionale)"/>
+                                <TextBlock Classes="caption" Text="Seriale Dispositivo Predefinito (Opzionale)"/>
                                 <TextBox Text="{Binding DefaultDeviceSerial}"/>
                             </StackPanel>
                             <StackPanel Spacing="6">
-                                <TextBlock Text="Timeout Comandi ADB (Secondi)"/>
+                                <TextBlock Classes="caption" Text="Timeout Comandi ADB (Secondi)"/>
                                 <TextBox Text="{Binding AdbCommandTimeoutSeconds}"/>
                             </StackPanel>
                         </StackPanel>
@@ -429,84 +429,84 @@
                 <TabItem Header="Giochi e Policy">
                     <ScrollViewer Margin="0,16,0,0">
                         <StackPanel Spacing="16" MaxWidth="600" HorizontalAlignment="Left">
-                            <TextBlock Text="Motore Ibrido Fast-Loop (0 Token)"/>
+                            <TextBlock Classes="section-title" Text="Motore Ibrido Fast-Loop (0 Token)"/>
                             <CheckBox IsChecked="{Binding EnableFastLoop}" Content="Abilita Fast-Loop Locale Deterministico (sub-secondo a 0 token)"/>
-                            <TextBlock Text="Se attivo, le azioni standard (combattimento, sblocco upgrade oro, inizio boss) vengono eseguite localmente ad alta frequenza senza chiamare l'LLM, passando al VLM supervisore solo per popup, finestre sconosciute o stalli prolungati." TextWrapping="Wrap"/>
+                            <TextBlock Classes="body" Text="Se attivo, le azioni standard (combattimento, sblocco upgrade oro, inizio boss) vengono eseguite localmente ad alta frequenza senza chiamare l'LLM, passando al VLM supervisore solo per popup, finestre sconosciute o stalli prolungati." TextWrapping="Wrap"/>
 
                             <StackPanel Spacing="6">
-                                <TextBlock Text="Intervallo Cicli Supervisione Periodica VLM (GPU)"/>
+                                <TextBlock Classes="caption" Text="Intervallo Cicli Supervisione Periodica VLM (GPU)"/>
                                 <TextBox Text="{Binding PeriodicSupervisorIntervalCycles}"/>
-                                <TextBlock Text="Ogni N cicli di Fast-Loop, il motore cede la decisione al VLM multimodale su GPU per verificare la progressione visiva (imposta 0 per disattivare)." TextWrapping="Wrap"/>
+                                <TextBlock Classes="body" Text="Ogni N cicli di Fast-Loop, il motore cede la decisione al VLM multimodale su GPU per verificare la progressione visiva (imposta 0 per disattivare)." TextWrapping="Wrap"/>
                             </StackPanel>
                             <Separator/>
 
                             <StackPanel Spacing="6">
-                                <TextBlock Text="Intervallo di Osservazione Screenshot (Secondi)"/>
+                                <TextBlock Classes="caption" Text="Intervallo di Osservazione Screenshot (Secondi)"/>
                                 <TextBox Text="{Binding ObservationIntervalSeconds}"/>
                             </StackPanel>
                             <StackPanel Spacing="6">
-                                <TextBlock Text="Stati Sconosciuti Consecutivi Massimi prima della Pausa"/>
+                                <TextBlock Classes="caption" Text="Stati Sconosciuti Consecutivi Massimi prima della Pausa"/>
                                 <TextBox Text="{Binding MaxConsecutiveUnknownStates}"/>
                             </StackPanel>
 
                             <Separator/>
-                            <TextBlock Text="Android Activity Guard (Sicurezza Anti-Escursione Fuori dal Gioco)"/>
+                            <TextBlock Classes="section-title" Text="Android Activity Guard (Sicurezza Anti-Escursione Fuori dal Gioco)"/>
                             <CheckBox IsChecked="{Binding EnableActivityGuard}" Content="Abilita Android Activity Guard (Monitoraggio Foreground)"/>
                             <StackPanel Spacing="6">
-                                <TextBlock Text="Intervallo Polling Activity (Secondi)"/>
+                                <TextBlock Classes="caption" Text="Intervallo Polling Activity (Secondi)"/>
                                 <TextBox Text="{Binding ActivityCheckIntervalSeconds}"/>
                             </StackPanel>
                             <StackPanel Spacing="6">
-                                <TextBlock Text="Timeout Grazioso di Cancellazione (ms)"/>
+                                <TextBlock Classes="caption" Text="Timeout Grazioso di Cancellazione (ms)"/>
                                 <TextBox Text="{Binding ActivityCancellationTimeoutMs}"/>
                             </StackPanel>
                             <StackPanel Spacing="6">
-                                <TextBlock Text="Timeout Emergency Hard Stop (ms)"/>
+                                <TextBlock Classes="caption" Text="Timeout Emergency Hard Stop (ms)"/>
                                 <TextBox Text="{Binding EmergencyStopTimeoutMs}"/>
                             </StackPanel>
 
                             <Separator/>
-                            <TextBlock Text="Timing azioni — gesture e input"/>
+                            <TextBlock Classes="section-title" Text="Timing azioni — gesture e input"/>
 
                             <StackPanel Spacing="6">
-                                <TextBlock Text="Intervallo Double Tap (ms, default 120)"/>
+                                <TextBlock Classes="caption" Text="Intervallo Double Tap (ms, default 120)"/>
                                 <TextBox Text="{Binding DoubleTapIntervalMs}"/>
                             </StackPanel>
                             <StackPanel Spacing="6">
-                                <TextBlock Text="Durata Long Press predefinita (ms, default 1000)"/>
+                                <TextBlock Classes="caption" Text="Durata Long Press predefinita (ms, default 1000)"/>
                                 <TextBox Text="{Binding DefaultLongPressDurationMs}"/>
                             </StackPanel>
                             <StackPanel Spacing="6">
-                                <TextBlock Text="Durata Swipe predefinita (ms, default 300)"/>
+                                <TextBlock Classes="caption" Text="Durata Swipe predefinita (ms, default 300)"/>
                                 <TextBox Text="{Binding DefaultSwipeDurationMs}"/>
                             </StackPanel>
                             <StackPanel Spacing="6">
-                                <TextBlock Text="Durata Drag predefinita (ms, default 1000)"/>
+                                <TextBlock Classes="caption" Text="Durata Drag predefinita (ms, default 1000)"/>
                                 <TextBox Text="{Binding DefaultDragDurationMs}"/>
                             </StackPanel>
                             <StackPanel Spacing="6">
-                                <TextBlock Text="Durata Scroll predefinita (ms, default 400)"/>
+                                <TextBlock Classes="caption" Text="Durata Scroll predefinita (ms, default 400)"/>
                                 <TextBox Text="{Binding DefaultScrollDurationMs}"/>
                             </StackPanel>
                             <StackPanel Spacing="6">
-                                <TextBlock Text="Distanza Scroll predefinita (0.05–0.90, default 0.4)"/>
+                                <TextBlock Classes="caption" Text="Distanza Scroll predefinita (0.05–0.90, default 0.4)"/>
                                 <TextBox Text="{Binding DefaultScrollDistance}"/>
                             </StackPanel>
                             <StackPanel Spacing="6">
-                                <TextBlock Text="Lunghezza Max Testo Input (default 100 car.)"/>
+                                <TextBlock Classes="caption" Text="Lunghezza Max Testo Input (default 100 car.)"/>
                                 <TextBox Text="{Binding MaxTextInputLength}"/>
                             </StackPanel>
                             <StackPanel Spacing="6">
-                                <TextBlock Text="Lunghezza Max Sequenza Tasti (default 10)"/>
+                                <TextBlock Classes="caption" Text="Lunghezza Max Sequenza Tasti (default 10)"/>
                                 <TextBox Text="{Binding MaxKeySequenceLength}"/>
                             </StackPanel>
                             <StackPanel Spacing="6">
-                                <TextBlock Text="Timeout Esecuzione Azione (s, default 15)"/>
+                                <TextBlock Classes="caption" Text="Timeout Esecuzione Azione (s, default 15)"/>
                                 <TextBox Text="{Binding ActionExecutionTimeoutSeconds}"/>
                             </StackPanel>
 
                             <Separator/>
-                            <TextBlock Text="Policy Predefinite Valuta e Acquisti (Deny-by-Default)"/>
+                            <TextBlock Classes="section-title" Text="Policy Predefinite Valuta e Acquisti (Deny-by-Default)"/>
                             <CheckBox IsChecked="{Binding AllowPremiumCurrencyDefault}" Content="Permetti all'LLM di usare currency premium (Predefinito: Disabilitato)"/>
                             <CheckBox IsChecked="{Binding AllowCreditPurchasesDefault}" Content="Permetti all'LLM di acquistare crediti (Predefinito: Disabilitato)"/>
                         </StackPanel>
@@ -518,17 +518,17 @@
                     <ScrollViewer Margin="0,16,0,0">
                         <StackPanel Spacing="16" MaxWidth="600" HorizontalAlignment="Left">
                             <StackPanel Spacing="6">
-                                <TextBlock Text="Livello di Log ('Debug', 'Information', 'Warning', 'Error')"/>
+                                <TextBlock Classes="caption" Text="Livello di Log ('Debug', 'Information', 'Warning', 'Error')"/>
                                 <ComboBox ItemsSource="{Binding AvailableLogLevels}"
                                           SelectedItem="{Binding LogLevel}"
                                           HorizontalAlignment="Stretch"/>
                             </StackPanel>
                             <StackPanel Spacing="6">
-                                <TextBlock Text="Giorni di Conservazione Cronologia (Retention Days)"/>
+                                <TextBlock Classes="caption" Text="Giorni di Conservazione Cronologia (Retention Days)"/>
                                 <TextBox Text="{Binding RetentionDays}"/>
                             </StackPanel>
                             <StackPanel Spacing="6">
-                                <TextBlock Text="Numero Cicli Mantenuti in Memoria (History Length)"/>
+                                <TextBlock Classes="caption" Text="Numero Cicli Mantenuti in Memoria (History Length)"/>
                                 <TextBox Text="{Binding HistoryLength}"/>
                             </StackPanel>
                             <CheckBox IsChecked="{Binding SaveScreenshots}" Content="Archivia file PNG degli screenshot su disco per audit/replay"/>
@@ -542,7 +542,7 @@
                     <ScrollViewer Margin="0,16,0,0">
                         <StackPanel Spacing="16" MaxWidth="600" HorizontalAlignment="Left">
                             <StackPanel Spacing="6">
-                                <TextBlock Text="Tema UI ('dark', 'light')"/>
+                                <TextBlock Classes="caption" Text="Tema UI ('dark', 'light')"/>
                                 <ComboBox ItemsSource="{Binding AvailableThemes}"
                                           SelectedItem="{Binding Theme}"
                                           HorizontalAlignment="Stretch"/>
@@ -550,11 +550,11 @@
                             <CheckBox IsChecked="{Binding ShowConfidence}" Content="Mostra Badge di Confidenza nella Dashboard"/>
                             <CheckBox IsChecked="{Binding ShowRawResponse}" Content="Mostra JSON Risposta Grezza nel Pannello Ispettore"/>
                             <StackPanel Spacing="6">
-                                <TextBlock Text="Dimensione Massima Buffer Raw Output Streaming (caratteri)"/>
+                                <TextBlock Classes="caption" Text="Dimensione Massima Buffer Raw Output Streaming (caratteri)"/>
                                 <TextBox Text="{Binding MaxVisibleRawOutputCharacters}"/>
                             </StackPanel>
                             <StackPanel Spacing="6">
-                                <TextBlock Text="Intervallo Flush UI Streaming (ms, min 10)"/>
+                                <TextBlock Classes="caption" Text="Intervallo Flush UI Streaming (ms, min 10)"/>
                                 <TextBox Text="{Binding StreamingUiUpdateIntervalMs}"/>
                             </StackPanel>
                         </StackPanel>
@@ -566,8 +566,8 @@
         <!-- Footer -->
         <DockPanel Grid.Row="2">
             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="12">
-                <Button Content="Reset to Defaults" Command="{Binding ResetDefaultsCommand}" Padding="14,10"/>
-                <Button Content="Save Settings" Command="{Binding SaveSettingsCommand}" Padding="20,10"/>
+                <Button Classes="tonal" Content="Reset to Defaults" Command="{Binding ResetDefaultsCommand}" Padding="14,10"/>
+                <Button Classes="primary" Content="Save Settings" Command="{Binding SaveSettingsCommand}" Padding="20,10"/>
             </StackPanel>
             <TextBlock Text="{Binding StatusMessage}" VerticalAlignment="Center"/>
         </DockPanel>
