@@ -4,34 +4,28 @@
              x:Class="IdleAutoGame.Presentation.Views.SplashView"
              x:DataType="vm:SplashViewModel">
 
-    <Grid Background="{DynamicResource AppBackgroundBrush}">
-        <Border HorizontalAlignment="Center" VerticalAlignment="Center"
-                Background="{DynamicResource Surface1Brush}" BorderBrush="{DynamicResource BorderLightBrush}" BorderThickness="1"
-                CornerRadius="12" Padding="32" Width="550"
-                BoxShadow="0 8 32 #50000000">
+    <Grid>
+        <Border HorizontalAlignment="Center" VerticalAlignment="Center" Padding="32" Width="550">
             <StackPanel Spacing="16">
                 <!-- Official Project Logo -->
                 <Image Source="/Assets/logo.png" Width="130" Height="130" Stretch="Uniform"
                        HorizontalAlignment="Center" Margin="0,0,0,8"/>
 
-                <TextBlock Text="IdleAutoGame" FontSize="26" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" HorizontalAlignment="Center"/>
-                <TextBlock Text="Autonomous Mobile Game Automation with LLMs" FontSize="13" Foreground="{DynamicResource TextSecondaryBrush}" HorizontalAlignment="Center"/>
+                <TextBlock Text="IdleAutoGame" HorizontalAlignment="Center"/>
+                <TextBlock Text="Autonomous Mobile Game Automation with LLMs" HorizontalAlignment="Center"/>
                 
-                <Separator Background="{DynamicResource BorderDarkBrush}" Margin="0,4"/>
+                <Separator Margin="0,4"/>
 
-                <TextBlock Text="{Binding StatusText}" FontSize="13" Foreground="{DynamicResource TextPrimaryBrush}" TextWrapping="Wrap"/>
+                <TextBlock Text="{Binding StatusText}" TextWrapping="Wrap"/>
 
-                <Border Background="{DynamicResource Surface2Brush}" BorderBrush="{DynamicResource BorderLightBrush}" BorderThickness="1" CornerRadius="8" Padding="14">
-                    <TextBlock Text="{Binding HardwareSummary}" FontFamily="Consolas, monospace" FontSize="12" Foreground="{DynamicResource PrimaryLightBrush}" TextWrapping="Wrap"/>
+                <Border Padding="14">
+                    <TextBlock Text="{Binding HardwareSummary}" FontFamily="Consolas, monospace" TextWrapping="Wrap"/>
                 </Border>
 
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="12">
-                    <Button Content="Run Pre-Flight Check" Command="{Binding RunPreflightCheckCommand}"
-                            Background="{DynamicResource Surface2Brush}" Foreground="{DynamicResource TextPrimaryBrush}"
-                            BorderBrush="{DynamicResource BorderLightBrush}" BorderThickness="1" Padding="16,8"/>
+                    <Button Content="Run Pre-Flight Check" Command="{Binding RunPreflightCheckCommand}" Padding="16,8"/>
                     <Button Content="Continue to Dashboard" Command="{Binding ContinueCommand}"
-                            IsEnabled="{Binding IsCompleted}"
-                            Background="{DynamicResource PrimaryMainBrush}" Foreground="#091015" FontWeight="Bold" Padding="18,8"/>
+                            IsEnabled="{Binding IsCompleted}" Padding="18,8"/>
                 </StackPanel>
             </StackPanel>
         </Border>

@@ -4,46 +4,32 @@
              x:Class="IdleAutoGame.Presentation.Views.SettingsView"
              x:DataType="vm:SettingsViewModel">
 
-    <Grid RowDefinitions="Auto,*,Auto" Margin="24" Background="{DynamicResource AppBackgroundBrush}">
+    <Grid RowDefinitions="Auto,*,Auto" Margin="24">
         <StackPanel Grid.Row="0" Spacing="8" Margin="0,0,0,16">
-            <TextBlock Text="Application Settings" FontSize="24" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
-            <TextBlock Text="Manage global configuration, inference timeouts, automation policies, and logging." Foreground="{DynamicResource TextSecondaryBrush}"/>
+            <TextBlock Text="Application Settings"/>
+            <TextBlock Text="Manage global configuration, inference timeouts, automation policies, and logging."/>
         </StackPanel>
 
-        <Border Grid.Row="1" Background="{DynamicResource Surface1Brush}" BorderBrush="{DynamicResource BorderLightBrush}" BorderThickness="1" CornerRadius="8" Padding="16" Margin="0,0,0,16">
-            <TabControl Background="Transparent" SelectedIndex="{Binding SelectedTabIndex}">
-                <TabControl.Styles>
-                    <Style Selector="TabItem">
-                        <Setter Property="FontSize" Value="13"/>
-                        <Setter Property="FontWeight" Value="SemiBold"/>
-                        <Setter Property="Padding" Value="12,8"/>
-                        <Setter Property="MinHeight" Value="34"/>
-                    </Style>
-                </TabControl.Styles>
+        <Border Grid.Row="1" Padding="16" Margin="0,0,0,16">
+            <TabControl SelectedIndex="{Binding SelectedTabIndex}">
 
                 <!-- Tab 1: Generale -->
                 <TabItem Header="Generale">
                     <ScrollViewer Margin="0,16,0,0">
                         <StackPanel Spacing="16" MaxWidth="600" HorizontalAlignment="Left">
                             <StackPanel Spacing="6">
-                                <TextBlock Text="Locale / Lingua dell'interfaccia:" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                <TextBlock Text="Locale / Lingua dell'interfaccia"/>
                                 <ComboBox ItemsSource="{Binding AvailableLocales}"
                                           SelectedItem="{Binding Locale}"
-                                          HorizontalAlignment="Stretch"
-                                          Background="{DynamicResource Surface2Brush}"
-                                          Foreground="{DynamicResource TextPrimaryBrush}"
-                                          BorderBrush="{DynamicResource BorderLightBrush}"/>
+                                          HorizontalAlignment="Stretch"/>
                             </StackPanel>
                             <StackPanel Spacing="6">
-                                <TextBlock Text="Politica di errore ('pause', 'stop', 'ignore'):" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                <TextBlock Text="Politica di errore ('pause', 'stop', 'ignore')"/>
                                 <ComboBox ItemsSource="{Binding AvailableErrorPolicies}"
                                           SelectedItem="{Binding ErrorPolicy}"
-                                          HorizontalAlignment="Stretch"
-                                          Background="{DynamicResource Surface2Brush}"
-                                          Foreground="{DynamicResource TextPrimaryBrush}"
-                                          BorderBrush="{DynamicResource BorderLightBrush}"/>
+                                          HorizontalAlignment="Stretch"/>
                             </StackPanel>
-                            <CheckBox IsChecked="{Binding AutoReconnect}" Content="Riconnessione automatica in caso di disconnessione device" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                            <CheckBox IsChecked="{Binding AutoReconnect}" Content="Riconnessione automatica in caso di disconnessione device"/>
                         </StackPanel>
                     </ScrollViewer>
                 </TabItem>
@@ -53,64 +39,59 @@
                     <ScrollViewer Margin="0,16,0,0">
                         <StackPanel Spacing="16">
                             <!-- Cloud & Remote Provider -->
-                            <Border Background="{DynamicResource Surface2Brush}" BorderBrush="{DynamicResource BorderDarkBrush}" BorderThickness="1" CornerRadius="8" Padding="14">
+                            <Border Padding="14">
                                 <StackPanel Spacing="12">
-                                    <TextBlock Text="Configurazione Provider LLM (Cloud / OpenAI / Local)" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                    <TextBlock Text="Configurazione Provider LLM (Cloud / OpenAI / Local)"/>
                                     <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto" Margin="0,4,0,0">
                                         <StackPanel Grid.Row="0" Grid.Column="0" Spacing="4" Margin="0,0,8,8">
-                                            <TextBlock Text="Provider (LLamaSharp, openai, llama.cpp):" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                            <TextBlock Text="Provider (LLamaSharp, openai, llama.cpp)"/>
                                             <ComboBox ItemsSource="{Binding AvailableLlmProviders}"
                                                       SelectedItem="{Binding LlmProvider}"
-                                                      HorizontalAlignment="Stretch"
-                                                      Background="{DynamicResource Surface1Brush}"
-                                                      Foreground="{DynamicResource TextPrimaryBrush}"
-                                                      BorderBrush="{DynamicResource BorderLightBrush}"/>
+                                                      HorizontalAlignment="Stretch"/>
                                         </StackPanel>
                                         <StackPanel Grid.Row="0" Grid.Column="1" Spacing="4" Margin="0,0,0,8">
-                                            <TextBlock Text="Endpoint URL:" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}"/>
-                                            <TextBox Text="{Binding LlmEndpoint}" Background="{DynamicResource Surface1Brush}" Foreground="{DynamicResource TextPrimaryBrush}" BorderBrush="{DynamicResource BorderLightBrush}"/>
+                                            <TextBlock Text="Endpoint URL"/>
+                                            <TextBox Text="{Binding LlmEndpoint}"/>
                                         </StackPanel>
                                         <StackPanel Grid.Row="1" Grid.Column="0" Spacing="4" Margin="0,0,8,8">
-                                            <TextBlock Text="API Key (Opzionale):" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}"/>
-                                            <TextBox Text="{Binding LlmApiKey}" PasswordChar="*" Background="{DynamicResource Surface1Brush}" Foreground="{DynamicResource TextPrimaryBrush}" BorderBrush="{DynamicResource BorderLightBrush}"/>
+                                            <TextBlock Text="API Key (Opzionale)"/>
+                                            <TextBox Text="{Binding LlmApiKey}" PasswordChar="*"/>
                                         </StackPanel>
                                         <StackPanel Grid.Row="1" Grid.Column="1" Spacing="4" Margin="0,0,0,8">
-                                            <TextBlock Text="Temperature (0.0 - 2.0):" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}"/>
-                                            <TextBox Text="{Binding LlmTemperature}" Background="{DynamicResource Surface1Brush}" Foreground="{DynamicResource TextPrimaryBrush}" BorderBrush="{DynamicResource BorderLightBrush}"/>
+                                            <TextBlock Text="Temperature (0.0 - 2.0)"/>
+                                            <TextBox Text="{Binding LlmTemperature}"/>
                                         </StackPanel>
                                         <StackPanel Grid.Row="2" Grid.Column="0" Spacing="4" Margin="0,0,8,0">
-                                            <TextBlock Text="Max Token Generazione:" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}"/>
-                                            <TextBox Text="{Binding LlmMaxTokens}" Background="{DynamicResource Surface1Brush}" Foreground="{DynamicResource TextPrimaryBrush}" BorderBrush="{DynamicResource BorderLightBrush}"/>
+                                            <TextBlock Text="Max Token Generazione"/>
+                                            <TextBox Text="{Binding LlmMaxTokens}"/>
                                         </StackPanel>
                                         <StackPanel Grid.Row="2" Grid.Column="1" Spacing="4" Margin="0,0,0,0">
-                                            <TextBlock Text="Timeout Inferenza (Secondi):" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}"/>
-                                            <TextBox Text="{Binding LlmTimeoutSeconds}" Background="{DynamicResource Surface1Brush}" Foreground="{DynamicResource TextPrimaryBrush}" BorderBrush="{DynamicResource BorderLightBrush}"/>
+                                            <TextBlock Text="Timeout Inferenza (Secondi)"/>
+                                            <TextBox Text="{Binding LlmTimeoutSeconds}"/>
                                         </StackPanel>
                                     </Grid>
                                 </StackPanel>
                             </Border>
 
                             <!-- Accelerazione GPU & Vulkan -->
-                            <Border Background="{DynamicResource Surface2Brush}" BorderBrush="{DynamicResource BorderDarkBrush}" BorderThickness="1" CornerRadius="8" Padding="14">
+                            <Border Padding="14">
                                 <StackPanel Spacing="12">
                                     <DockPanel>
                                         <Button DockPanel.Dock="Right" Content="Rileva GPU"
                                                 Command="{Binding RefreshGpuDevicesCommand}"
-                                                IsEnabled="{Binding !IsExecutionLocked}"
-                                                Background="{DynamicResource Surface1Brush}" Foreground="{DynamicResource TextPrimaryBrush}"
-                                                BorderBrush="{DynamicResource BorderLightBrush}" BorderThickness="1" Padding="10,4" FontSize="12"/>
-                                        <TextBlock Text="Accelerazione GPU Vulkan" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center"/>
+                                                IsEnabled="{Binding !IsExecutionLocked}" Padding="10,4"/>
+                                        <TextBlock Text="Accelerazione GPU Vulkan" VerticalAlignment="Center"/>
                                     </DockPanel>
 
                                     <!-- Status / Profile Banner -->
-                                    <Border Background="{DynamicResource Surface1Brush}" BorderBrush="{DynamicResource BorderLightBrush}" BorderThickness="1" CornerRadius="6" Padding="10,8">
+                                    <Border Padding="10,8">
                                         <Grid ColumnDefinitions="*,Auto">
                                             <StackPanel Grid.Column="0" Spacing="2">
-                                                <TextBlock Text="{Binding DetectedGpuSummary}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}"/>
-                                                <TextBlock Text="{Binding ActiveVramProfile, StringFormat='Profilo VRAM: {0}'}" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                                <TextBlock Text="{Binding DetectedGpuSummary}"/>
+                                                <TextBlock Text="{Binding ActiveVramProfile, StringFormat='Profilo VRAM: {0}'}"/>
                                             </StackPanel>
-                                            <Border Grid.Column="1" Background="{DynamicResource SuccessBrush}" CornerRadius="4" Padding="6,2" VerticalAlignment="Center" IsVisible="{Binding IsVulkanAvailable}">
-                                                <TextBlock Text="VULKAN DISPONIBILE" FontSize="9" FontWeight="Bold" Foreground="#091015"/>
+                                            <Border Grid.Column="1" Padding="6,2" VerticalAlignment="Center" IsVisible="{Binding IsVulkanAvailable}">
+                                                <TextBlock Text="Vulkan disponibile"/>
                                             </Border>
                                         </Grid>
                                     </Border>
@@ -119,17 +100,15 @@
                                         <!-- Usa GPU & Dispositivo -->
                                         <StackPanel Grid.Row="0" Grid.Column="0" Spacing="6" Margin="0,0,8,8">
                                             <CheckBox IsChecked="{Binding UseGpu}" Content="Usa GPU (Accelerazione Vulkan)"
-                                                      IsEnabled="{Binding !IsExecutionLocked}"
-                                                      Foreground="{DynamicResource TextPrimaryBrush}" FontWeight="SemiBold" FontSize="12"/>
-                                            <TextBlock Text="Dispositivo GPU:" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                                      IsEnabled="{Binding !IsExecutionLocked}"/>
+                                            <TextBlock Text="Dispositivo GPU"/>
                                             <ComboBox ItemsSource="{Binding AvailableGpuDevices}"
                                                       SelectedItem="{Binding SelectedGpuDevice}"
                                                       IsEnabled="{Binding !IsExecutionLocked}"
-                                                      HorizontalAlignment="Stretch"
-                                                      Background="{DynamicResource Surface1Brush}" Foreground="{DynamicResource TextPrimaryBrush}" BorderBrush="{DynamicResource BorderLightBrush}">
+                                                      HorizontalAlignment="Stretch">
                                                 <ComboBox.ItemTemplate>
                                                     <DataTemplate>
-                                                        <TextBlock Text="{Binding Name}" FontSize="12"/>
+                                                        <TextBlock Text="{Binding Name}"/>
                                                     </DataTemplate>
                                                 </ComboBox.ItemTemplate>
                                             </ComboBox>
@@ -137,154 +116,141 @@
 
                                         <!-- Modalita Offload -->
                                         <StackPanel Grid.Row="0" Grid.Column="1" Spacing="6" Margin="0,0,0,8">
-                                            <TextBlock Text="Modalità Offload GPU:" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,4,0,0"/>
+                                            <TextBlock Text="Modalità Offload GPU" Margin="0,4,0,0"/>
                                             <ComboBox ItemsSource="{Binding AvailableOffloadModes}"
                                                       SelectedItem="{Binding GpuOffloadMode}"
                                                       IsEnabled="{Binding !IsExecutionLocked}"
-                                                      HorizontalAlignment="Stretch"
-                                                      Background="{DynamicResource Surface1Brush}" Foreground="{DynamicResource TextPrimaryBrush}" BorderBrush="{DynamicResource BorderLightBrush}"/>
-                                            <TextBlock Text="Auto calcola dinamicamente i layer ottimali in base a modello e VRAM." FontSize="10" Foreground="{DynamicResource TextDisabledBrush}"/>
+                                                      HorizontalAlignment="Stretch"/>
+                                            <TextBlock Text="Auto calcola dinamicamente i layer ottimali in base a modello e VRAM."/>
                                         </StackPanel>
 
                                         <!-- VRAM Riservata & Minima Libera -->
                                         <StackPanel Grid.Row="1" Grid.Column="0" Spacing="4" Margin="0,0,8,0">
-                                            <TextBlock Text="VRAM Riservata SO / Display (MB):" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}"/>
-                                            <TextBox Text="{Binding GpuMemoryReserveMb}" IsEnabled="{Binding !IsExecutionLocked}"
-                                                     Background="{DynamicResource Surface1Brush}" Foreground="{DynamicResource TextPrimaryBrush}" BorderBrush="{DynamicResource BorderLightBrush}"/>
+                                            <TextBlock Text="VRAM Riservata SO / Display (MB)"/>
+                                            <TextBox Text="{Binding GpuMemoryReserveMb}" IsEnabled="{Binding !IsExecutionLocked}"/>
                                         </StackPanel>
                                         <StackPanel Grid.Row="1" Grid.Column="1" Spacing="4" Margin="0,0,0,0">
-                                            <TextBlock Text="VRAM Minima Libera Richiesta (MB):" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}"/>
-                                            <TextBox Text="{Binding GpuMinFreeMemoryMb}" IsEnabled="{Binding !IsExecutionLocked}"
-                                                     Background="{DynamicResource Surface1Brush}" Foreground="{DynamicResource TextPrimaryBrush}" BorderBrush="{DynamicResource BorderLightBrush}"/>
+                                            <TextBlock Text="VRAM Minima Libera Richiesta (MB)"/>
+                                            <TextBox Text="{Binding GpuMinFreeMemoryMb}" IsEnabled="{Binding !IsExecutionLocked}"/>
                                         </StackPanel>
                                     </Grid>
 
                                     <!-- Fallback Options -->
                                     <StackPanel Orientation="Horizontal" Spacing="16" Margin="0,4,0,0">
                                         <CheckBox IsChecked="{Binding AllowGpuFallback}" Content="Consenti Fallback"
-                                                  IsEnabled="{Binding !IsExecutionLocked}"
-                                                  Foreground="{DynamicResource TextPrimaryBrush}" FontSize="11"/>
+                                                  IsEnabled="{Binding !IsExecutionLocked}"/>
                                         <CheckBox IsChecked="{Binding FallbackToCpu}" Content="Fallback su CPU se GPU fallisce"
-                                                  IsEnabled="{Binding !IsExecutionLocked}"
-                                                  Foreground="{DynamicResource TextPrimaryBrush}" FontSize="11"/>
+                                                  IsEnabled="{Binding !IsExecutionLocked}"/>
                                         <CheckBox IsChecked="{Binding FallbackToGpu}" Content="Usa GPU anche in fallback runtime"
-                                                  IsEnabled="{Binding !IsExecutionLocked}"
-                                                  Foreground="{DynamicResource TextPrimaryBrush}" FontSize="11"/>
+                                                  IsEnabled="{Binding !IsExecutionLocked}"/>
                                     </StackPanel>
                                 </StackPanel>
                             </Border>
 
                             <!-- Hardware Auto-Config & Storage -->
-                            <Border Background="{DynamicResource Surface2Brush}" BorderBrush="{DynamicResource BorderDarkBrush}" BorderThickness="1" CornerRadius="8" Padding="14">
+                            <Border Padding="14">
                                 <StackPanel Spacing="12">
                                     <DockPanel>
                                         <Button DockPanel.Dock="Right" Content="Auto-Configura per il mio Hardware"
-                                                Command="{Binding AutoConfigureLlmCommand}"
-                                                Background="{DynamicResource SecondaryMainBrush}" Foreground="#091015" FontWeight="Bold" Padding="12,6"/>
-                                        <TextBlock Text="Accelerazione Hardware &amp; Parametri llama.cpp" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center"/>
+                                                Command="{Binding AutoConfigureLlmCommand}" Padding="12,6"/>
+                                        <TextBlock Text="Accelerazione Hardware &amp; Parametri llama.cpp" VerticalAlignment="Center"/>
                                     </DockPanel>
 
                                     <StackPanel Spacing="6">
-                                        <TextBlock Text="Cartella Modelli GGUF:" Foreground="{DynamicResource TextSecondaryBrush}"/>
-                                        <TextBox Text="{Binding ModelStorageDirectory}" Background="{DynamicResource Surface1Brush}" Foreground="{DynamicResource TextPrimaryBrush}" BorderBrush="{DynamicResource BorderLightBrush}"/>
+                                        <TextBlock Text="Cartella Modelli GGUF"/>
+                                        <TextBox Text="{Binding ModelStorageDirectory}"/>
                                     </StackPanel>
 
                                     <Grid ColumnDefinitions="*,*,*,*" RowDefinitions="Auto,Auto" Margin="0,4,0,0">
                                         <StackPanel Grid.Row="0" Grid.Column="0" Spacing="4" Margin="0,0,8,8">
-                                            <TextBlock Text="Context Window (tokens):" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}"/>
-                                            <TextBox Text="{Binding ContextSize}" Background="{DynamicResource Surface1Brush}" Foreground="{DynamicResource TextPrimaryBrush}" BorderBrush="{DynamicResource BorderLightBrush}"/>
+                                            <TextBlock Text="Context Window (tokens)"/>
+                                            <TextBox Text="{Binding ContextSize}"/>
                                         </StackPanel>
                                         <StackPanel Grid.Row="0" Grid.Column="1" Spacing="4" Margin="0,0,8,8">
-                                            <TextBlock Text="Thread CPU:" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}"/>
-                                            <TextBox Text="{Binding ThreadCount}" Background="{DynamicResource Surface1Brush}" Foreground="{DynamicResource TextPrimaryBrush}" BorderBrush="{DynamicResource BorderLightBrush}"/>
+                                            <TextBlock Text="Thread CPU"/>
+                                            <TextBox Text="{Binding ThreadCount}"/>
                                         </StackPanel>
                                         <StackPanel Grid.Row="0" Grid.Column="2" Spacing="4" Margin="0,0,8,8">
-                                            <TextBlock Text="Layer GPU in VRAM:" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}"/>
-                                            <TextBox Text="{Binding GpuLayerCount}" Background="{DynamicResource Surface1Brush}" Foreground="{DynamicResource TextPrimaryBrush}" BorderBrush="{DynamicResource BorderLightBrush}"/>
+                                            <TextBlock Text="Layer GPU in VRAM"/>
+                                            <TextBox Text="{Binding GpuLayerCount}"/>
                                         </StackPanel>
                                         <StackPanel Grid.Row="0" Grid.Column="3" Spacing="4" Margin="0,0,0,8">
-                                            <TextBlock Text="Batch Size:" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}"/>
-                                            <TextBox Text="{Binding BatchSize}" Background="{DynamicResource Surface1Brush}" Foreground="{DynamicResource TextPrimaryBrush}" BorderBrush="{DynamicResource BorderLightBrush}"/>
+                                            <TextBlock Text="Batch Size"/>
+                                            <TextBox Text="{Binding BatchSize}"/>
                                         </StackPanel>
 
                                         <StackPanel Grid.Row="1" Grid.Column="0" Spacing="4" Margin="0,0,8,0">
-                                            <TextBlock Text="Top-P:" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}"/>
-                                            <TextBox Text="{Binding TopP}" Background="{DynamicResource Surface1Brush}" Foreground="{DynamicResource TextPrimaryBrush}" BorderBrush="{DynamicResource BorderLightBrush}"/>
+                                            <TextBlock Text="Top-P"/>
+                                            <TextBox Text="{Binding TopP}"/>
                                         </StackPanel>
                                         <StackPanel Grid.Row="1" Grid.Column="1" Spacing="4" Margin="0,0,8,0">
-                                            <TextBlock Text="Top-K:" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}"/>
-                                            <TextBox Text="{Binding TopK}" Background="{DynamicResource Surface1Brush}" Foreground="{DynamicResource TextPrimaryBrush}" BorderBrush="{DynamicResource BorderLightBrush}"/>
+                                            <TextBlock Text="Top-K"/>
+                                            <TextBox Text="{Binding TopK}"/>
                                         </StackPanel>
                                         <StackPanel Grid.Row="1" Grid.Column="2" Spacing="4" Margin="0,0,8,0">
-                                            <TextBlock Text="Seed (0 = Casuale):" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}"/>
-                                            <TextBox Text="{Binding Seed}" Background="{DynamicResource Surface1Brush}" Foreground="{DynamicResource TextPrimaryBrush}" BorderBrush="{DynamicResource BorderLightBrush}"/>
+                                            <TextBlock Text="Seed (0 = Casuale)"/>
+                                            <TextBox Text="{Binding Seed}"/>
                                         </StackPanel>
                                         <StackPanel Grid.Row="1" Grid.Column="3" Spacing="6" VerticalAlignment="Center">
-                                            <CheckBox IsChecked="{Binding UseMemoryMapping}" Content="Usa mmap" Foreground="{DynamicResource TextPrimaryBrush}" FontSize="11"/>
-                                            <CheckBox IsChecked="{Binding UseMemoryLock}" Content="Usa mlock" Foreground="{DynamicResource TextPrimaryBrush}" FontSize="11"/>
+                                            <CheckBox IsChecked="{Binding UseMemoryMapping}" Content="Usa mmap"/>
+                                            <CheckBox IsChecked="{Binding UseMemoryLock}" Content="Usa mlock"/>
                                         </StackPanel>
                                     </Grid>
 
                                     <DockPanel Margin="0,4,0,0">
                                         <Button DockPanel.Dock="Right" Content="Scarica Modello Attivo dalla RAM"
                                                 Command="{Binding UnloadActiveModelCommand}"
-                                                IsEnabled="{Binding IsModelLoadedInMemory}"
-                                                Background="{DynamicResource ErrorBrush}" Foreground="#091015" FontWeight="Bold" Padding="10,4" FontSize="12"/>
-                                        <TextBlock Text="Libera tutta la memoria RAM/VRAM allocata." Foreground="{DynamicResource TextDisabledBrush}" FontSize="12" VerticalAlignment="Center"/>
+                                                IsEnabled="{Binding IsModelLoadedInMemory}" Padding="10,4"/>
+                                        <TextBlock Text="Libera tutta la memoria RAM/VRAM allocata." VerticalAlignment="Center"/>
                                     </DockPanel>
                                 </StackPanel>
                             </Border>
 
                             <!-- Model Catalog & Disk Management -->
-                            <Border Background="{DynamicResource Surface2Brush}" BorderBrush="{DynamicResource BorderDarkBrush}" BorderThickness="1" CornerRadius="8" Padding="14">
+                            <Border Padding="14">
                                 <StackPanel Spacing="12">
                                     <DockPanel>
                                         <Button DockPanel.Dock="Right" Content="Aggiorna Lista Modelli"
-                                                Command="{Binding RefreshLocalModelsCommand}"
-                                                Background="{DynamicResource Surface1Brush}" Foreground="{DynamicResource TextPrimaryBrush}"
-                                                BorderBrush="{DynamicResource BorderLightBrush}" BorderThickness="1" Padding="10,4" FontSize="12"/>
-                                        <TextBlock Text="Catalogo Modelli GGUF &amp; Gestione Disco" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center"/>
+                                                Command="{Binding RefreshLocalModelsCommand}" Padding="10,4"/>
+                                        <TextBlock Text="Catalogo Modelli GGUF &amp; Gestione Disco" VerticalAlignment="Center"/>
                                     </DockPanel>
 
                                     <ItemsControl ItemsSource="{Binding LocalModels}">
                                         <ItemsControl.ItemTemplate>
                                             <DataTemplate>
-                                                <Border Background="{DynamicResource Surface1Brush}" BorderBrush="{DynamicResource BorderLightBrush}" BorderThickness="1" CornerRadius="6" Padding="12" Margin="0,0,0,8">
+                                                <Border Padding="12" Margin="0,0,0,8">
                                                     <Grid ColumnDefinitions="*,Auto">
                                                         <StackPanel Grid.Column="0" Spacing="4">
                                                             <StackPanel Orientation="Horizontal" Spacing="8">
-                                                                <TextBlock Text="{Binding DisplayName}" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
-                                                                <Border Background="{DynamicResource Surface2Brush}" BorderBrush="{DynamicResource BorderLightBrush}" BorderThickness="1" CornerRadius="4" Padding="6,2">
-                                                                    <TextBlock Text="{Binding Architecture}" FontSize="10" Foreground="{DynamicResource AccentBrush}"/>
+                                                                <TextBlock Text="{Binding DisplayName}"/>
+                                                                <Border Padding="6,2">
+                                                                    <TextBlock Text="{Binding Architecture}"/>
                                                                 </Border>
-                                                                <Border Background="{DynamicResource Surface2Brush}" BorderBrush="{DynamicResource BorderLightBrush}" BorderThickness="1" CornerRadius="4" Padding="6,2">
-                                                                    <TextBlock Text="{Binding Quantization}" FontSize="10" Foreground="{DynamicResource SecondaryLightBrush}"/>
+                                                                <Border Padding="6,2">
+                                                                    <TextBlock Text="{Binding Quantization}"/>
                                                                 </Border>
-                                                                <Border Background="{DynamicResource Surface2Brush}" BorderBrush="{DynamicResource BorderLightBrush}" BorderThickness="1" CornerRadius="4" Padding="6,2">
-                                                                    <TextBlock Text="{Binding Status}" FontSize="10" Foreground="{DynamicResource WarningBrush}"/>
+                                                                <Border Padding="6,2">
+                                                                    <TextBlock Text="{Binding Status}"/>
                                                                 </Border>
                                                             </StackPanel>
-                                                            <TextBlock Text="{Binding Description}" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap"/>
+                                                            <TextBlock Text="{Binding Description}" TextWrapping="Wrap"/>
                                                             <StackPanel Orientation="Horizontal" Spacing="16">
-                                                                <TextBlock Text="{Binding RecommendedRamRange, StringFormat='RAM: {0}'}" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}"/>
-                                                                <TextBlock Text="{Binding LicenseName, StringFormat='Licenza: {0}'}" FontSize="11" Foreground="{DynamicResource TextDisabledBrush}"/>
+                                                                <TextBlock Text="{Binding RecommendedRamRange, StringFormat='RAM: {0}'}"/>
+                                                                <TextBlock Text="{Binding LicenseName, StringFormat='Licenza: {0}'}"/>
                                                             </StackPanel>
                                                         </StackPanel>
 
                                                         <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
                                                             <Button Content="Scarica"
                                                                     Command="{Binding $parent[UserControl].((vm:SettingsViewModel)DataContext).DownloadModelCommand}"
-                                                                    CommandParameter="{Binding}"
-                                                                    Background="{DynamicResource SecondaryMainBrush}" Foreground="#091015" FontSize="11" Padding="8,4"/>
+                                                                    CommandParameter="{Binding}" Padding="8,4"/>
                                                             <Button Content="Attiva"
                                                                     Command="{Binding $parent[UserControl].((vm:SettingsViewModel)DataContext).SelectActiveModelCommand}"
                                                                     CommandParameter="{Binding}"
-                                                                    IsEnabled="{Binding !$parent[UserControl].((vm:SettingsViewModel)DataContext).IsModelLoadedInMemory}"
-                                                                    Background="{DynamicResource PrimaryMainBrush}" Foreground="#091015" FontSize="11" Padding="8,4"/>
+                                                                    IsEnabled="{Binding !$parent[UserControl].((vm:SettingsViewModel)DataContext).IsModelLoadedInMemory}" Padding="8,4"/>
                                                             <Button Content="Elimina"
                                                                     Command="{Binding $parent[UserControl].((vm:SettingsViewModel)DataContext).DeleteModelCommand}"
-                                                                    CommandParameter="{Binding}"
-                                                                    Background="{DynamicResource ErrorBrush}" Foreground="#091015" FontSize="11" Padding="8,4"/>
+                                                                    CommandParameter="{Binding}" Padding="8,4"/>
                                                         </StackPanel>
                                                     </Grid>
                                                 </Border>
@@ -295,16 +261,14 @@
                             </Border>
 
                             <!-- Generic System Prompt Configuration -->
-                            <Border Background="{DynamicResource Surface2Brush}" BorderBrush="{DynamicResource BorderDarkBrush}" BorderThickness="1" CornerRadius="8" Padding="14">
+                            <Border Padding="14">
                                 <StackPanel Spacing="12">
                                     <DockPanel>
                                         <Button DockPanel.Dock="Right" Content="Ripristina Prompt Predefinito"
-                                                Command="{Binding ResetGenericSystemPromptCommand}"
-                                                Background="{DynamicResource Surface1Brush}" Foreground="{DynamicResource TextSecondaryBrush}"
-                                                BorderBrush="{DynamicResource BorderLightBrush}" BorderThickness="1" Padding="10,4" FontSize="11"/>
+                                                Command="{Binding ResetGenericSystemPromptCommand}" Padding="10,4"/>
                                         <StackPanel Spacing="2">
-                                            <TextBlock Text="Prompt di Sistema Generico (Comune a tutti i giochi)" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}"/>
-                                            <TextBlock Text="Istruisce il modello sul suo ruolo di agente autonomo, formato JSON di risposta, mosse e dati disponibili." FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                            <TextBlock Text="Prompt di Sistema Generico (Comune a tutti i giochi)"/>
+                                            <TextBlock Text="Istruisce il modello sul suo ruolo di agente autonomo, formato JSON di risposta, mosse e dati disponibili."/>
                                         </StackPanel>
                                     </DockPanel>
 
@@ -312,20 +276,16 @@
                                              AcceptsReturn="True"
                                              TextWrapping="Wrap"
                                              FontFamily="Consolas, monospace"
-                                             FontSize="11"
                                              MinHeight="220"
                                              MaxHeight="380"
-                                             ScrollViewer.VerticalScrollBarVisibility="Auto"
-                                             Background="{DynamicResource Surface1Brush}"
-                                             Foreground="{DynamicResource TextPrimaryBrush}"
-                                             BorderBrush="{DynamicResource BorderLightBrush}"/>
+                                             ScrollViewer.VerticalScrollBarVisibility="Auto"/>
 
                                     <DockPanel>
                                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="16">
-                                            <TextBlock Text="{Binding GenericPromptCharCount, StringFormat='Caratteri: {0:N0}'}" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}"/>
-                                            <TextBlock Text="{Binding EstimatedTokenCount, StringFormat='Token stimati: ~{0:N0}'}" FontSize="11" Foreground="{DynamicResource AccentBrush}"/>
+                                            <TextBlock Text="{Binding GenericPromptCharCount, StringFormat='Caratteri: {0:N0}'}"/>
+                                            <TextBlock Text="{Binding EstimatedTokenCount, StringFormat='Token stimati: ~{0:N0}'}"/>
                                         </StackPanel>
-                                        <TextBlock Text="💡 Questo prompt viene combinato dinamicamente con le regole specifiche del gioco attivo." FontSize="11" Foreground="{DynamicResource TextDisabledBrush}" VerticalAlignment="Center"/>
+                                        <TextBlock Text="Questo prompt viene combinato dinamicamente con le regole specifiche del gioco attivo." VerticalAlignment="Center"/>
                                     </DockPanel>
                                 </StackPanel>
                             </Border>
@@ -337,38 +297,31 @@
                 <TabItem Header="Micro-Prompt &amp; Strategie">
                     <Grid RowDefinitions="Auto,*" Margin="0,12,0,0">
                         <!-- Header & Filters Bar -->
-                        <Border Grid.Row="0" Background="{DynamicResource Surface2Brush}" BorderBrush="{DynamicResource BorderDarkBrush}"
-                                BorderThickness="1" CornerRadius="8" Padding="12" Margin="0,0,0,12">
+                        <Border Grid.Row="0" Padding="12" Margin="0,0,0,12">
                             <Grid ColumnDefinitions="Auto,Auto,*,Auto" RowDefinitions="Auto" VerticalAlignment="Center">
                                 <!-- Category filter -->
                                 <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8" Margin="0,0,16,0" VerticalAlignment="Center">
-                                    <TextBlock Text="Tipologia:" FontWeight="SemiBold" FontSize="12" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                    <TextBlock Text="Tipologia" VerticalAlignment="Center"/>
                                     <ComboBox ItemsSource="{Binding PromptCategories}" SelectedItem="{Binding SelectedPromptCategory}"
-                                              Width="140" Background="{DynamicResource Surface1Brush}" Foreground="{DynamicResource TextPrimaryBrush}"
-                                              BorderBrush="{DynamicResource BorderLightBrush}"/>
+                                              Width="140"/>
                                 </StackPanel>
 
                                 <!-- Group filter -->
                                 <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" Margin="0,0,16,0" VerticalAlignment="Center">
-                                    <TextBlock Text="Gruppo:" FontWeight="SemiBold" FontSize="12" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                    <TextBlock Text="Gruppo" VerticalAlignment="Center"/>
                                     <ComboBox ItemsSource="{Binding PromptGroups}" SelectedItem="{Binding SelectedPromptGroup}"
-                                              Width="180" Background="{DynamicResource Surface1Brush}" Foreground="{DynamicResource TextPrimaryBrush}"
-                                              BorderBrush="{DynamicResource BorderLightBrush}"/>
+                                              Width="180"/>
                                 </StackPanel>
 
                                 <!-- Search -->
-                                <TextBox Grid.Column="2" Text="{Binding PromptSearchText}" Watermark="Cerca micro-prompt per nome, chiave o descrizione..."
-                                         Background="{DynamicResource Surface1Brush}" Foreground="{DynamicResource TextPrimaryBrush}"
-                                         BorderBrush="{DynamicResource BorderLightBrush}" Margin="0,0,16,0"/>
+                                <TextBox Grid.Column="2" Text="{Binding PromptSearchText}" Watermark="Cerca micro-prompt per nome, chiave o descrizione..." Margin="0,0,16,0"/>
 
                                 <!-- Counter badge & Global Reset -->
                                 <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
-                                    <Border Background="{DynamicResource Surface1Brush}" BorderBrush="{DynamicResource BorderLightBrush}" BorderThickness="1" CornerRadius="4" Padding="8,4">
-                                        <TextBlock Text="{Binding ModifiedMicroPromptsCount, StringFormat='Modificati: {0}'}" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}"/>
+                                    <Border Padding="8,4">
+                                        <TextBlock Text="{Binding ModifiedMicroPromptsCount, StringFormat='Modificati: {0}'}"/>
                                     </Border>
-                                    <Button Content="Ripristina Tutti" Command="{Binding ResetAllMicroPromptsCommand}"
-                                            Background="{DynamicResource Surface1Brush}" Foreground="{DynamicResource ErrorBrush}"
-                                            BorderBrush="{DynamicResource BorderLightBrush}" BorderThickness="1" FontSize="11" Padding="10,6" CornerRadius="4"/>
+                                    <Button Content="Ripristina Tutti" Command="{Binding ResetAllMicroPromptsCommand}" Padding="10,6"/>
                                 </StackPanel>
                             </Grid>
                         </Border>
@@ -376,30 +329,27 @@
                         <!-- Main Split View: Left List, Right Editor -->
                         <Grid Grid.Row="1" ColumnDefinitions="360,*">
                             <!-- Left: List of Prompts -->
-                            <Border Grid.Column="0" Background="{DynamicResource Surface2Brush}" BorderBrush="{DynamicResource BorderDarkBrush}"
-                                    BorderThickness="1" CornerRadius="8" Padding="8" Margin="0,0,12,0">
-                                <ListBox ItemsSource="{Binding FilteredMicroPrompts}" SelectedItem="{Binding SelectedMicroPrompt}"
-                                         Background="Transparent" BorderThickness="0">
+                            <Border Grid.Column="0" Padding="8" Margin="0,0,12,0">
+                                <ListBox ItemsSource="{Binding FilteredMicroPrompts}" SelectedItem="{Binding SelectedMicroPrompt}">
                                     <ListBox.ItemTemplate>
                                         <DataTemplate x:DataType="vm:MicroPromptEditorItemViewModel">
-                                            <Border Background="{DynamicResource Surface1Brush}" BorderBrush="{DynamicResource BorderLightBrush}"
-                                                    BorderThickness="1" CornerRadius="6" Padding="10,8" Margin="0,0,0,6">
+                                            <Border Padding="10,8" Margin="0,0,0,6">
                                                 <Grid RowDefinitions="Auto,Auto,Auto" ColumnDefinitions="*,Auto">
-                                                    <TextBlock Grid.Row="0" Grid.Column="0" Text="{Binding Name}" FontWeight="Bold" FontSize="12" Foreground="{DynamicResource TextPrimaryBrush}"/>
-                                                    <Border Grid.Row="0" Grid.Column="1" Background="{DynamicResource Surface2Brush}" CornerRadius="3" Padding="5,1">
-                                                        <TextBlock Text="{Binding StatusBadge}" FontSize="9" FontWeight="Bold" Foreground="{Binding StatusBadgeColor}"/>
+                                                    <TextBlock Grid.Row="0" Grid.Column="0" Text="{Binding Name}"/>
+                                                    <Border Grid.Row="0" Grid.Column="1" Padding="5,1">
+                                                        <TextBlock Text="{Binding StatusBadge}" Foreground="{Binding StatusBadgeColor}"/>
                                                     </Border>
-                                                    <TextBlock Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2" Text="{Binding Description}" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}"
+                                                    <TextBlock Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2" Text="{Binding Description}"
                                                                TextTrimming="CharacterEllipsis" Margin="0,3,0,4"/>
                                                     <StackPanel Grid.Row="2" Grid.Column="0" Orientation="Horizontal" Spacing="8">
-                                                        <Border Background="{DynamicResource Surface2Brush}" CornerRadius="3" Padding="4,1">
-                                                            <TextBlock Text="{Binding Category}" FontSize="9" Foreground="{DynamicResource SecondaryLightBrush}"/>
+                                                        <Border Padding="4,1">
+                                                            <TextBlock Text="{Binding Category}"/>
                                                         </Border>
-                                                        <Border Background="{DynamicResource Surface2Brush}" CornerRadius="3" Padding="4,1">
-                                                            <TextBlock Text="{Binding Group}" FontSize="9" Foreground="{DynamicResource TextDisabledBrush}"/>
+                                                        <Border Padding="4,1">
+                                                            <TextBlock Text="{Binding Group}"/>
                                                         </Border>
                                                     </StackPanel>
-                                                    <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding EstimatedTokens, StringFormat='~{0} tok'}" FontSize="10" Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center"/>
+                                                    <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding EstimatedTokens, StringFormat='~{0} tok'}" VerticalAlignment="Center"/>
                                                 </Grid>
                                             </Border>
                                         </DataTemplate>
@@ -408,51 +358,43 @@
                             </Border>
 
                             <!-- Right: Editor & Details -->
-                            <Border Grid.Column="1" Background="{DynamicResource Surface2Brush}" BorderBrush="{DynamicResource BorderDarkBrush}"
-                                    BorderThickness="1" CornerRadius="8" Padding="14">
+                            <Border Grid.Column="1" Padding="14">
                                 <Grid RowDefinitions="Auto,*,Auto" DataContext="{Binding SelectedMicroPrompt}">
                                     <!-- Prompt Header / Metadata -->
                                     <StackPanel Grid.Row="0" Spacing="6" Margin="0,0,0,10">
                                         <DockPanel>
                                             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8">
-                                                <Button Content="📋 Copia" Command="{Binding $parent[UserControl].((vm:SettingsViewModel)DataContext).CopySelectedMicroPromptCommand}"
-                                                        Background="{DynamicResource Surface1Brush}" Foreground="{DynamicResource TextPrimaryBrush}"
-                                                        BorderBrush="{DynamicResource BorderLightBrush}" BorderThickness="1" FontSize="11" Padding="10,4" CornerRadius="4"/>
-                                                <Button Content="↺ Ripristina al Default" Command="{Binding $parent[UserControl].((vm:SettingsViewModel)DataContext).ResetSelectedMicroPromptCommand}"
-                                                        IsEnabled="{Binding IsModified}"
-                                                        Background="{DynamicResource Surface1Brush}" Foreground="{DynamicResource WarningBrush}"
-                                                        BorderBrush="{DynamicResource BorderLightBrush}" BorderThickness="1" FontSize="11" Padding="10,4" CornerRadius="4"/>
+                                                <Button Content="Copia" Command="{Binding $parent[UserControl].((vm:SettingsViewModel)DataContext).CopySelectedMicroPromptCommand}" Padding="10,4"/>
+                                                <Button Content="Ripristina al Default" Command="{Binding $parent[UserControl].((vm:SettingsViewModel)DataContext).ResetSelectedMicroPromptCommand}"
+                                                        IsEnabled="{Binding IsModified}" Padding="10,4"/>
                                             </StackPanel>
                                             <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                                                <TextBlock Text="{Binding Name, FallbackValue='Seleziona un micro-prompt'}" FontSize="15" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
-                                                <Border Background="{DynamicResource Surface1Brush}" BorderBrush="{DynamicResource BorderLightBrush}" BorderThickness="1" CornerRadius="4" Padding="6,2" VerticalAlignment="Center">
-                                                    <TextBlock Text="{Binding Key, StringFormat='key: {0}'}" FontSize="10" FontFamily="Consolas, monospace" Foreground="{DynamicResource AccentBrush}"/>
+                                                <TextBlock Text="{Binding Name, FallbackValue='Seleziona un micro-prompt'}"/>
+                                                <Border Padding="6,2" VerticalAlignment="Center">
+                                                    <TextBlock Text="{Binding Key, StringFormat='key: {0}'}" FontFamily="Consolas, monospace"/>
                                                 </Border>
                                             </StackPanel>
                                         </DockPanel>
-                                        <TextBlock Text="{Binding Description}" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap"/>
+                                        <TextBlock Text="{Binding Description}" TextWrapping="Wrap"/>
                                     </StackPanel>
 
                                     <!-- Monospace Text Editor -->
                                     <TextBox Grid.Row="1" Text="{Binding Content}"
                                              AcceptsReturn="True" TextWrapping="Wrap"
-                                             FontFamily="Consolas, 'Cascadia Code', monospace" FontSize="12"
-                                             Background="#0D1117" Foreground="#58A6FF"
-                                             BorderBrush="{DynamicResource BorderDarkBrush}" BorderThickness="1"
-                                             CornerRadius="6" Padding="10"
+                                             FontFamily="Consolas, 'Cascadia Code', monospace" Padding="10"
                                              ScrollViewer.VerticalScrollBarVisibility="Auto"/>
 
                                     <!-- Prompt Footer / Telemetry -->
                                     <DockPanel Grid.Row="2" Margin="0,8,0,0">
                                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="16">
-                                            <TextBlock Text="{Binding CharCount, StringFormat='Caratteri: {0:N0}'}" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}"/>
-                                            <TextBlock Text="{Binding EstimatedTokens, StringFormat='Token stimati: ~{0:N0}'}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}"/>
+                                            <TextBlock Text="{Binding CharCount, StringFormat='Caratteri: {0:N0}'}"/>
+                                            <TextBlock Text="{Binding EstimatedTokens, StringFormat='Token stimati: ~{0:N0}'}"/>
                                         </StackPanel>
                                         <StackPanel Orientation="Horizontal" Spacing="8">
-                                            <Border Background="{DynamicResource Surface1Brush}" CornerRadius="4" Padding="6,2">
-                                                <TextBlock Text="{Binding StatusBadge}" FontSize="10" FontWeight="Bold" Foreground="{Binding StatusBadgeColor}"/>
+                                            <Border Padding="6,2">
+                                                <TextBlock Text="{Binding StatusBadge}" Foreground="{Binding StatusBadgeColor}"/>
                                             </Border>
-                                            <TextBlock Text="💡 Modifica il testo per personalizzare il comportamento di questo modulo per l'LLM." FontSize="11" Foreground="{DynamicResource TextDisabledBrush}" VerticalAlignment="Center"/>
+                                            <TextBlock Text="Modifica il testo per personalizzare il comportamento di questo modulo per l'LLM." VerticalAlignment="Center"/>
                                         </StackPanel>
                                     </DockPanel>
                                 </Grid>
@@ -466,21 +408,18 @@
                     <ScrollViewer Margin="0,16,0,0">
                         <StackPanel Spacing="16" MaxWidth="600" HorizontalAlignment="Left">
                             <StackPanel Spacing="6">
-                                <TextBlock Text="Preferenza di Connessione ('usb' o 'wireless'):" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                <TextBlock Text="Preferenza di Connessione ('usb' o 'wireless')"/>
                                 <ComboBox ItemsSource="{Binding AvailableConnectionPreferences}"
                                           SelectedItem="{Binding ConnectionPreference}"
-                                          HorizontalAlignment="Stretch"
-                                          Background="{DynamicResource Surface2Brush}"
-                                          Foreground="{DynamicResource TextPrimaryBrush}"
-                                          BorderBrush="{DynamicResource BorderLightBrush}"/>
+                                          HorizontalAlignment="Stretch"/>
                             </StackPanel>
                             <StackPanel Spacing="6">
-                                <TextBlock Text="Seriale Dispositivo Predefinito (Opzionale):" Foreground="{DynamicResource TextSecondaryBrush}"/>
-                                <TextBox Text="{Binding DefaultDeviceSerial}" Background="{DynamicResource Surface2Brush}" Foreground="{DynamicResource TextPrimaryBrush}" BorderBrush="{DynamicResource BorderLightBrush}"/>
+                                <TextBlock Text="Seriale Dispositivo Predefinito (Opzionale)"/>
+                                <TextBox Text="{Binding DefaultDeviceSerial}"/>
                             </StackPanel>
                             <StackPanel Spacing="6">
-                                <TextBlock Text="Timeout Comandi ADB (Secondi):" Foreground="{DynamicResource TextSecondaryBrush}"/>
-                                <TextBox Text="{Binding AdbCommandTimeoutSeconds}" Background="{DynamicResource Surface2Brush}" Foreground="{DynamicResource TextPrimaryBrush}" BorderBrush="{DynamicResource BorderLightBrush}"/>
+                                <TextBlock Text="Timeout Comandi ADB (Secondi)"/>
+                                <TextBox Text="{Binding AdbCommandTimeoutSeconds}"/>
                             </StackPanel>
                         </StackPanel>
                     </ScrollViewer>
@@ -490,86 +429,86 @@
                 <TabItem Header="Giochi e Policy">
                     <ScrollViewer Margin="0,16,0,0">
                         <StackPanel Spacing="16" MaxWidth="600" HorizontalAlignment="Left">
-                            <TextBlock Text="Motore Ibrido Fast-Loop (0 Token):" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}"/>
-                            <CheckBox IsChecked="{Binding EnableFastLoop}" Content="Abilita Fast-Loop Locale Deterministico (sub-secondo a 0 token)" Foreground="{DynamicResource TextPrimaryBrush}"/>
-                            <TextBlock Text="Se attivo, le azioni standard (combattimento, sblocco upgrade oro, inizio boss) vengono eseguite localmente ad alta frequenza senza chiamare l'LLM, passando al VLM supervisore solo per popup, finestre sconosciute o stalli prolungati." FontSize="11" Foreground="{DynamicResource TextDisabledBrush}" TextWrapping="Wrap"/>
+                            <TextBlock Text="Motore Ibrido Fast-Loop (0 Token)"/>
+                            <CheckBox IsChecked="{Binding EnableFastLoop}" Content="Abilita Fast-Loop Locale Deterministico (sub-secondo a 0 token)"/>
+                            <TextBlock Text="Se attivo, le azioni standard (combattimento, sblocco upgrade oro, inizio boss) vengono eseguite localmente ad alta frequenza senza chiamare l'LLM, passando al VLM supervisore solo per popup, finestre sconosciute o stalli prolungati." TextWrapping="Wrap"/>
 
                             <StackPanel Spacing="6">
-                                <TextBlock Text="Intervallo Cicli Supervisione Periodica VLM (GPU):" Foreground="{DynamicResource TextSecondaryBrush}"/>
-                                <TextBox Text="{Binding PeriodicSupervisorIntervalCycles}" Background="{DynamicResource Surface2Brush}" Foreground="{DynamicResource TextPrimaryBrush}" BorderBrush="{DynamicResource BorderLightBrush}"/>
-                                <TextBlock Text="Ogni N cicli di Fast-Loop, il motore cede la decisione al VLM multimodale su GPU per verificare la progressione visiva (imposta 0 per disattivare)." FontSize="11" Foreground="{DynamicResource TextDisabledBrush}" TextWrapping="Wrap"/>
+                                <TextBlock Text="Intervallo Cicli Supervisione Periodica VLM (GPU)"/>
+                                <TextBox Text="{Binding PeriodicSupervisorIntervalCycles}"/>
+                                <TextBlock Text="Ogni N cicli di Fast-Loop, il motore cede la decisione al VLM multimodale su GPU per verificare la progressione visiva (imposta 0 per disattivare)." TextWrapping="Wrap"/>
                             </StackPanel>
-                            <Separator Background="{DynamicResource BorderDarkBrush}"/>
+                            <Separator/>
 
                             <StackPanel Spacing="6">
-                                <TextBlock Text="Intervallo di Osservazione Screenshot (Secondi):" Foreground="{DynamicResource TextSecondaryBrush}"/>
-                                <TextBox Text="{Binding ObservationIntervalSeconds}" Background="{DynamicResource Surface2Brush}" Foreground="{DynamicResource TextPrimaryBrush}" BorderBrush="{DynamicResource BorderLightBrush}"/>
+                                <TextBlock Text="Intervallo di Osservazione Screenshot (Secondi)"/>
+                                <TextBox Text="{Binding ObservationIntervalSeconds}"/>
                             </StackPanel>
                             <StackPanel Spacing="6">
-                                <TextBlock Text="Stati Sconosciuti Consecutivi Massimi prima della Pausa:" Foreground="{DynamicResource TextSecondaryBrush}"/>
-                                <TextBox Text="{Binding MaxConsecutiveUnknownStates}" Background="{DynamicResource Surface2Brush}" Foreground="{DynamicResource TextPrimaryBrush}" BorderBrush="{DynamicResource BorderLightBrush}"/>
+                                <TextBlock Text="Stati Sconosciuti Consecutivi Massimi prima della Pausa"/>
+                                <TextBox Text="{Binding MaxConsecutiveUnknownStates}"/>
                             </StackPanel>
 
-                            <Separator Background="{DynamicResource BorderDarkBrush}"/>
-                            <TextBlock Text="Android Activity Guard (Sicurezza Anti-Escursione Fuori dal Gioco):" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryLightBrush}"/>
-                            <CheckBox IsChecked="{Binding EnableActivityGuard}" Content="Abilita Android Activity Guard (Monitoraggio Foreground)" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                            <Separator/>
+                            <TextBlock Text="Android Activity Guard (Sicurezza Anti-Escursione Fuori dal Gioco)"/>
+                            <CheckBox IsChecked="{Binding EnableActivityGuard}" Content="Abilita Android Activity Guard (Monitoraggio Foreground)"/>
                             <StackPanel Spacing="6">
-                                <TextBlock Text="Intervallo Polling Activity (Secondi):" Foreground="{DynamicResource TextSecondaryBrush}"/>
-                                <TextBox Text="{Binding ActivityCheckIntervalSeconds}" Background="{DynamicResource Surface2Brush}" Foreground="{DynamicResource TextPrimaryBrush}" BorderBrush="{DynamicResource BorderLightBrush}"/>
+                                <TextBlock Text="Intervallo Polling Activity (Secondi)"/>
+                                <TextBox Text="{Binding ActivityCheckIntervalSeconds}"/>
                             </StackPanel>
                             <StackPanel Spacing="6">
-                                <TextBlock Text="Timeout Grazioso di Cancellazione (ms):" Foreground="{DynamicResource TextSecondaryBrush}"/>
-                                <TextBox Text="{Binding ActivityCancellationTimeoutMs}" Background="{DynamicResource Surface2Brush}" Foreground="{DynamicResource TextPrimaryBrush}" BorderBrush="{DynamicResource BorderLightBrush}"/>
+                                <TextBlock Text="Timeout Grazioso di Cancellazione (ms)"/>
+                                <TextBox Text="{Binding ActivityCancellationTimeoutMs}"/>
                             </StackPanel>
                             <StackPanel Spacing="6">
-                                <TextBlock Text="Timeout Emergency Hard Stop (ms):" Foreground="{DynamicResource TextSecondaryBrush}"/>
-                                <TextBox Text="{Binding EmergencyStopTimeoutMs}" Background="{DynamicResource Surface2Brush}" Foreground="{DynamicResource TextPrimaryBrush}" BorderBrush="{DynamicResource BorderLightBrush}"/>
-                            </StackPanel>
-
-                            <Separator Background="{DynamicResource BorderDarkBrush}"/>
-                            <TextBlock Text="⏱️ Timing Azioni — Gesture e Input:" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}"/>
-
-                            <StackPanel Spacing="6">
-                                <TextBlock Text="Intervallo Double Tap (ms, default 120):" Foreground="{DynamicResource TextSecondaryBrush}"/>
-                                <TextBox Text="{Binding DoubleTapIntervalMs}" Background="{DynamicResource Surface2Brush}" Foreground="{DynamicResource TextPrimaryBrush}" BorderBrush="{DynamicResource BorderLightBrush}"/>
-                            </StackPanel>
-                            <StackPanel Spacing="6">
-                                <TextBlock Text="Durata Long Press predefinita (ms, default 1000):" Foreground="{DynamicResource TextSecondaryBrush}"/>
-                                <TextBox Text="{Binding DefaultLongPressDurationMs}" Background="{DynamicResource Surface2Brush}" Foreground="{DynamicResource TextPrimaryBrush}" BorderBrush="{DynamicResource BorderLightBrush}"/>
-                            </StackPanel>
-                            <StackPanel Spacing="6">
-                                <TextBlock Text="Durata Swipe predefinita (ms, default 300):" Foreground="{DynamicResource TextSecondaryBrush}"/>
-                                <TextBox Text="{Binding DefaultSwipeDurationMs}" Background="{DynamicResource Surface2Brush}" Foreground="{DynamicResource TextPrimaryBrush}" BorderBrush="{DynamicResource BorderLightBrush}"/>
-                            </StackPanel>
-                            <StackPanel Spacing="6">
-                                <TextBlock Text="Durata Drag predefinita (ms, default 1000):" Foreground="{DynamicResource TextSecondaryBrush}"/>
-                                <TextBox Text="{Binding DefaultDragDurationMs}" Background="{DynamicResource Surface2Brush}" Foreground="{DynamicResource TextPrimaryBrush}" BorderBrush="{DynamicResource BorderLightBrush}"/>
-                            </StackPanel>
-                            <StackPanel Spacing="6">
-                                <TextBlock Text="Durata Scroll predefinita (ms, default 400):" Foreground="{DynamicResource TextSecondaryBrush}"/>
-                                <TextBox Text="{Binding DefaultScrollDurationMs}" Background="{DynamicResource Surface2Brush}" Foreground="{DynamicResource TextPrimaryBrush}" BorderBrush="{DynamicResource BorderLightBrush}"/>
-                            </StackPanel>
-                            <StackPanel Spacing="6">
-                                <TextBlock Text="Distanza Scroll predefinita (0.05–0.90, default 0.4):" Foreground="{DynamicResource TextSecondaryBrush}"/>
-                                <TextBox Text="{Binding DefaultScrollDistance}" Background="{DynamicResource Surface2Brush}" Foreground="{DynamicResource TextPrimaryBrush}" BorderBrush="{DynamicResource BorderLightBrush}"/>
-                            </StackPanel>
-                            <StackPanel Spacing="6">
-                                <TextBlock Text="Lunghezza Max Testo Input (default 100 car.):" Foreground="{DynamicResource TextSecondaryBrush}"/>
-                                <TextBox Text="{Binding MaxTextInputLength}" Background="{DynamicResource Surface2Brush}" Foreground="{DynamicResource TextPrimaryBrush}" BorderBrush="{DynamicResource BorderLightBrush}"/>
-                            </StackPanel>
-                            <StackPanel Spacing="6">
-                                <TextBlock Text="Lunghezza Max Sequenza Tasti (default 10):" Foreground="{DynamicResource TextSecondaryBrush}"/>
-                                <TextBox Text="{Binding MaxKeySequenceLength}" Background="{DynamicResource Surface2Brush}" Foreground="{DynamicResource TextPrimaryBrush}" BorderBrush="{DynamicResource BorderLightBrush}"/>
-                            </StackPanel>
-                            <StackPanel Spacing="6">
-                                <TextBlock Text="Timeout Esecuzione Azione (s, default 15):" Foreground="{DynamicResource TextSecondaryBrush}"/>
-                                <TextBox Text="{Binding ActionExecutionTimeoutSeconds}" Background="{DynamicResource Surface2Brush}" Foreground="{DynamicResource TextPrimaryBrush}" BorderBrush="{DynamicResource BorderLightBrush}"/>
+                                <TextBlock Text="Timeout Emergency Hard Stop (ms)"/>
+                                <TextBox Text="{Binding EmergencyStopTimeoutMs}"/>
                             </StackPanel>
 
-                            <Separator Background="{DynamicResource BorderDarkBrush}"/>
-                            <TextBlock Text="Policy Predefinite Valuta e Acquisti (Deny-by-Default):" FontWeight="SemiBold" Foreground="{DynamicResource WarningBrush}"/>
-                            <CheckBox IsChecked="{Binding AllowPremiumCurrencyDefault}" Content="Permetti all'LLM di usare currency premium (Predefinito: Disabilitato)" Foreground="{DynamicResource TextPrimaryBrush}"/>
-                            <CheckBox IsChecked="{Binding AllowCreditPurchasesDefault}" Content="Permetti all'LLM di acquistare crediti (Predefinito: Disabilitato)" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                            <Separator/>
+                            <TextBlock Text="Timing azioni — gesture e input"/>
+
+                            <StackPanel Spacing="6">
+                                <TextBlock Text="Intervallo Double Tap (ms, default 120)"/>
+                                <TextBox Text="{Binding DoubleTapIntervalMs}"/>
+                            </StackPanel>
+                            <StackPanel Spacing="6">
+                                <TextBlock Text="Durata Long Press predefinita (ms, default 1000)"/>
+                                <TextBox Text="{Binding DefaultLongPressDurationMs}"/>
+                            </StackPanel>
+                            <StackPanel Spacing="6">
+                                <TextBlock Text="Durata Swipe predefinita (ms, default 300)"/>
+                                <TextBox Text="{Binding DefaultSwipeDurationMs}"/>
+                            </StackPanel>
+                            <StackPanel Spacing="6">
+                                <TextBlock Text="Durata Drag predefinita (ms, default 1000)"/>
+                                <TextBox Text="{Binding DefaultDragDurationMs}"/>
+                            </StackPanel>
+                            <StackPanel Spacing="6">
+                                <TextBlock Text="Durata Scroll predefinita (ms, default 400)"/>
+                                <TextBox Text="{Binding DefaultScrollDurationMs}"/>
+                            </StackPanel>
+                            <StackPanel Spacing="6">
+                                <TextBlock Text="Distanza Scroll predefinita (0.05–0.90, default 0.4)"/>
+                                <TextBox Text="{Binding DefaultScrollDistance}"/>
+                            </StackPanel>
+                            <StackPanel Spacing="6">
+                                <TextBlock Text="Lunghezza Max Testo Input (default 100 car.)"/>
+                                <TextBox Text="{Binding MaxTextInputLength}"/>
+                            </StackPanel>
+                            <StackPanel Spacing="6">
+                                <TextBlock Text="Lunghezza Max Sequenza Tasti (default 10)"/>
+                                <TextBox Text="{Binding MaxKeySequenceLength}"/>
+                            </StackPanel>
+                            <StackPanel Spacing="6">
+                                <TextBlock Text="Timeout Esecuzione Azione (s, default 15)"/>
+                                <TextBox Text="{Binding ActionExecutionTimeoutSeconds}"/>
+                            </StackPanel>
+
+                            <Separator/>
+                            <TextBlock Text="Policy Predefinite Valuta e Acquisti (Deny-by-Default)"/>
+                            <CheckBox IsChecked="{Binding AllowPremiumCurrencyDefault}" Content="Permetti all'LLM di usare currency premium (Predefinito: Disabilitato)"/>
+                            <CheckBox IsChecked="{Binding AllowCreditPurchasesDefault}" Content="Permetti all'LLM di acquistare crediti (Predefinito: Disabilitato)"/>
                         </StackPanel>
                     </ScrollViewer>
                 </TabItem>
@@ -579,24 +518,21 @@
                     <ScrollViewer Margin="0,16,0,0">
                         <StackPanel Spacing="16" MaxWidth="600" HorizontalAlignment="Left">
                             <StackPanel Spacing="6">
-                                <TextBlock Text="Livello di Log ('Debug', 'Information', 'Warning', 'Error'):" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                <TextBlock Text="Livello di Log ('Debug', 'Information', 'Warning', 'Error')"/>
                                 <ComboBox ItemsSource="{Binding AvailableLogLevels}"
                                           SelectedItem="{Binding LogLevel}"
-                                          HorizontalAlignment="Stretch"
-                                          Background="{DynamicResource Surface2Brush}"
-                                          Foreground="{DynamicResource TextPrimaryBrush}"
-                                          BorderBrush="{DynamicResource BorderLightBrush}"/>
+                                          HorizontalAlignment="Stretch"/>
                             </StackPanel>
                             <StackPanel Spacing="6">
-                                <TextBlock Text="Giorni di Conservazione Cronologia (Retention Days):" Foreground="{DynamicResource TextSecondaryBrush}"/>
-                                <TextBox Text="{Binding RetentionDays}" Background="{DynamicResource Surface2Brush}" Foreground="{DynamicResource TextPrimaryBrush}" BorderBrush="{DynamicResource BorderLightBrush}"/>
+                                <TextBlock Text="Giorni di Conservazione Cronologia (Retention Days)"/>
+                                <TextBox Text="{Binding RetentionDays}"/>
                             </StackPanel>
                             <StackPanel Spacing="6">
-                                <TextBlock Text="Numero Cicli Mantenuti in Memoria (History Length):" Foreground="{DynamicResource TextSecondaryBrush}"/>
-                                <TextBox Text="{Binding HistoryLength}" Background="{DynamicResource Surface2Brush}" Foreground="{DynamicResource TextPrimaryBrush}" BorderBrush="{DynamicResource BorderLightBrush}"/>
+                                <TextBlock Text="Numero Cicli Mantenuti in Memoria (History Length)"/>
+                                <TextBox Text="{Binding HistoryLength}"/>
                             </StackPanel>
-                            <CheckBox IsChecked="{Binding SaveScreenshots}" Content="Archivia file PNG degli screenshot su disco per audit/replay" Foreground="{DynamicResource TextPrimaryBrush}"/>
-                            <CheckBox IsChecked="{Binding SaveRawLlmOutput}" Content="Registra stream e raw output completo LLM nei log diagnostici" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                            <CheckBox IsChecked="{Binding SaveScreenshots}" Content="Archivia file PNG degli screenshot su disco per audit/replay"/>
+                            <CheckBox IsChecked="{Binding SaveRawLlmOutput}" Content="Registra stream e raw output completo LLM nei log diagnostici"/>
                         </StackPanel>
                     </ScrollViewer>
                 </TabItem>
@@ -606,23 +542,20 @@
                     <ScrollViewer Margin="0,16,0,0">
                         <StackPanel Spacing="16" MaxWidth="600" HorizontalAlignment="Left">
                             <StackPanel Spacing="6">
-                                <TextBlock Text="Tema UI ('dark', 'light'):" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                <TextBlock Text="Tema UI ('dark', 'light')"/>
                                 <ComboBox ItemsSource="{Binding AvailableThemes}"
                                           SelectedItem="{Binding Theme}"
-                                          HorizontalAlignment="Stretch"
-                                          Background="{DynamicResource Surface2Brush}"
-                                          Foreground="{DynamicResource TextPrimaryBrush}"
-                                          BorderBrush="{DynamicResource BorderLightBrush}"/>
+                                          HorizontalAlignment="Stretch"/>
                             </StackPanel>
-                            <CheckBox IsChecked="{Binding ShowConfidence}" Content="Mostra Badge di Confidenza nella Dashboard" Foreground="{DynamicResource TextPrimaryBrush}"/>
-                            <CheckBox IsChecked="{Binding ShowRawResponse}" Content="Mostra JSON Risposta Grezza nel Pannello Ispettore" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                            <CheckBox IsChecked="{Binding ShowConfidence}" Content="Mostra Badge di Confidenza nella Dashboard"/>
+                            <CheckBox IsChecked="{Binding ShowRawResponse}" Content="Mostra JSON Risposta Grezza nel Pannello Ispettore"/>
                             <StackPanel Spacing="6">
-                                <TextBlock Text="Dimensione Massima Buffer Raw Output Streaming (caratteri):" Foreground="{DynamicResource TextSecondaryBrush}"/>
-                                <TextBox Text="{Binding MaxVisibleRawOutputCharacters}" Background="{DynamicResource Surface2Brush}" Foreground="{DynamicResource TextPrimaryBrush}" BorderBrush="{DynamicResource BorderLightBrush}"/>
+                                <TextBlock Text="Dimensione Massima Buffer Raw Output Streaming (caratteri)"/>
+                                <TextBox Text="{Binding MaxVisibleRawOutputCharacters}"/>
                             </StackPanel>
                             <StackPanel Spacing="6">
-                                <TextBlock Text="Intervallo Flush UI Streaming (ms, min 10):" Foreground="{DynamicResource TextSecondaryBrush}"/>
-                                <TextBox Text="{Binding StreamingUiUpdateIntervalMs}" Background="{DynamicResource Surface2Brush}" Foreground="{DynamicResource TextPrimaryBrush}" BorderBrush="{DynamicResource BorderLightBrush}"/>
+                                <TextBlock Text="Intervallo Flush UI Streaming (ms, min 10)"/>
+                                <TextBox Text="{Binding StreamingUiUpdateIntervalMs}"/>
                             </StackPanel>
                         </StackPanel>
                     </ScrollViewer>
@@ -633,13 +566,10 @@
         <!-- Footer -->
         <DockPanel Grid.Row="2">
             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="12">
-                <Button Content="Reset to Defaults" Command="{Binding ResetDefaultsCommand}"
-                        Background="{DynamicResource Surface2Brush}" Foreground="{DynamicResource ErrorBrush}"
-                        BorderBrush="{DynamicResource BorderLightBrush}" BorderThickness="1" Padding="14,10"/>
-                <Button Content="Save Settings" Command="{Binding SaveSettingsCommand}"
-                        Background="{DynamicResource PrimaryMainBrush}" Foreground="#091015" FontWeight="Bold" Padding="20,10"/>
+                <Button Content="Reset to Defaults" Command="{Binding ResetDefaultsCommand}" Padding="14,10"/>
+                <Button Content="Save Settings" Command="{Binding SaveSettingsCommand}" Padding="20,10"/>
             </StackPanel>
-            <TextBlock Text="{Binding StatusMessage}" VerticalAlignment="Center" Foreground="{DynamicResource WarningBrush}"/>
+            <TextBlock Text="{Binding StatusMessage}" VerticalAlignment="Center"/>
         </DockPanel>
     </Grid>
 </UserControl>

@@ -4,34 +4,34 @@
              x:Class="IdleAutoGame.Presentation.Views.DeviceSelectionView"
              x:DataType="vm:DeviceSelectionViewModel">
 
-    <Grid RowDefinitions="Auto,Auto,*,Auto" Margin="24" Background="{DynamicResource AppBackgroundBrush}">
+    <Grid RowDefinitions="Auto,Auto,*,Auto" Margin="24">
         <!-- Header -->
         <StackPanel Grid.Row="0" Spacing="8" Margin="0,0,0,12">
-            <TextBlock Text="Gestione Dispositivi Android" FontSize="24" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
-            <TextBlock Text="Rileva, connetti e imposta il dispositivo Android target su cui eseguire l'automazione." Foreground="{DynamicResource TextSecondaryBrush}"/>
+            <TextBlock Text="Gestione Dispositivi Android"/>
+            <TextBlock Text="Rileva, connetti e imposta il dispositivo Android target su cui eseguire l'automazione."/>
         </StackPanel>
 
         <!-- Active Device Autoritative Banner -->
-        <Border Grid.Row="1" Background="{DynamicResource Surface1Brush}" BorderBrush="{DynamicResource PrimaryMainBrush}" BorderThickness="1.5" CornerRadius="8" Padding="14,10" Margin="0,0,0,16">
+        <Border Grid.Row="1" Padding="14,10" Margin="0,0,0,16">
             <Grid ColumnDefinitions="Auto,*,Auto">
                 <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
-                    <Border Background="{DynamicResource PrimaryMainBrush}" CornerRadius="4" Padding="8,4">
-                        <TextBlock Text="📱 DISPOSITIVO ATTIVO" FontWeight="Bold" FontSize="11" Foreground="#091015"/>
+                    <Border Padding="8,4">
+                        <TextBlock Text="Dispositivo attivo"/>
                     </Border>
                     <StackPanel Spacing="2" VerticalAlignment="Center">
                         <StackPanel Orientation="Horizontal" Spacing="8">
-                            <TextBlock Text="{Binding ActiveDeviceName}" FontWeight="Bold" FontSize="15" Foreground="{DynamicResource TextPrimaryBrush}"/>
-                            <TextBlock Text="{Binding ActiveSerial, StringFormat='(Seriale: {0})'}" FontSize="12" Foreground="{DynamicResource TextDisabledBrush}" VerticalAlignment="Center"/>
+                            <TextBlock Text="{Binding ActiveDeviceName}"/>
+                            <TextBlock Text="{Binding ActiveSerial, StringFormat='(Seriale: {0})'}" VerticalAlignment="Center"/>
                         </StackPanel>
                     </StackPanel>
                 </StackPanel>
 
                 <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                    <Border Background="{DynamicResource Surface2Brush}" BorderBrush="{DynamicResource BorderLightBrush}" BorderThickness="1" CornerRadius="4" Padding="8,4">
-                        <TextBlock Text="{Binding ActiveConnectionType, StringFormat='Connessione: {0}'}" FontSize="11" Foreground="{DynamicResource SecondaryLightBrush}"/>
+                    <Border Padding="8,4">
+                        <TextBlock Text="{Binding ActiveConnectionType, StringFormat='Connessione: {0}'}"/>
                     </Border>
-                    <Border Background="{DynamicResource Surface2Brush}" BorderBrush="{DynamicResource BorderLightBrush}" BorderThickness="1" CornerRadius="4" Padding="8,4">
-                        <TextBlock Text="{Binding ActiveDeviceStatus, StringFormat='Stato: {0}'}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource SuccessBrush}"/>
+                    <Border Padding="8,4">
+                        <TextBlock Text="{Binding ActiveDeviceStatus, StringFormat='Stato: {0}'}"/>
                     </Border>
                 </StackPanel>
             </Grid>
@@ -40,49 +40,44 @@
         <!-- Content Split -->
         <Grid Grid.Row="2" ColumnDefinitions="*,340" Margin="0,0,0,16">
             <!-- Left: Device List -->
-            <Border Grid.Column="0" Background="{DynamicResource Surface1Brush}" BorderBrush="{DynamicResource BorderLightBrush}" BorderThickness="1" CornerRadius="8" Padding="16" Margin="0,0,12,0">
+            <Border Grid.Column="0" Padding="16" Margin="0,0,12,0">
                 <Grid RowDefinitions="Auto,*">
                     <DockPanel Grid.Row="0" Margin="0,0,0,12">
-                        <Button DockPanel.Dock="Right" Content="🔄 Aggiorna Dispositivi" Command="{Binding RefreshDevicesCommand}"
-                                Background="{DynamicResource PrimaryMainBrush}" Foreground="#091015" FontWeight="Bold"
-                                BorderThickness="0" Padding="14,6" CornerRadius="4"/>
-                        <TextBlock Text="Dispositivi Rilevati (USB e Wireless)" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center"/>
+                        <Button DockPanel.Dock="Right" Content="Aggiorna Dispositivi" Command="{Binding RefreshDevicesCommand}" Padding="14,6"/>
+                        <TextBlock Text="Dispositivi Rilevati (USB e Wireless)" VerticalAlignment="Center"/>
                     </DockPanel>
 
-                    <ListBox Grid.Row="1" ItemsSource="{Binding Devices}" SelectedItem="{Binding SelectedDevice}"
-                             Background="{DynamicResource Surface2Brush}" BorderBrush="{DynamicResource BorderDarkBrush}" BorderThickness="1" CornerRadius="6">
+                    <ListBox Grid.Row="1" ItemsSource="{Binding Devices}" SelectedItem="{Binding SelectedDevice}">
                         <ListBox.ItemTemplate>
                             <DataTemplate x:DataType="vm:DeviceDisplayItem">
-                                <Border Padding="12" Margin="0,0,0,4" Background="{DynamicResource Surface1Brush}"
-                                        BorderBrush="{DynamicResource BorderLightBrush}" BorderThickness="1" CornerRadius="6">
+                                <Border Padding="12" Margin="0,0,0,4">
                                     <Grid ColumnDefinitions="*,Auto">
                                         <StackPanel Grid.Column="0" Spacing="4">
                                             <StackPanel Orientation="Horizontal" Spacing="8">
-                                                <TextBlock Text="{Binding DisplayName}" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                                <TextBlock Text="{Binding DisplayName}"/>
                                                 <!-- ACTIVE BADGE -->
-                                                <Border Background="{DynamicResource SuccessBrush}" CornerRadius="4" Padding="6,2" IsVisible="{Binding IsActive}">
-                                                    <TextBlock Text="✓ ATTIVO" FontSize="10" FontWeight="Bold" Foreground="#091015"/>
+                                                <Border Padding="6,2" IsVisible="{Binding IsActive}">
+                                                    <TextBlock Text="Attivo"/>
                                                 </Border>
                                             </StackPanel>
-                                            <TextBlock Text="{Binding Serial, StringFormat='Seriale: {0}'}" FontSize="12" Foreground="{DynamicResource TextDisabledBrush}"/>
-                                            <TextBlock Text="{Binding ScreenResolution, StringFormat='Risoluzione: {0}'}" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                            <TextBlock Text="{Binding Serial, StringFormat='Seriale: {0}'}"/>
+                                            <TextBlock Text="{Binding ScreenResolution, StringFormat='Risoluzione: {0}'}"/>
                                         </StackPanel>
 
                                         <StackPanel Grid.Column="1" Spacing="6" VerticalAlignment="Center" HorizontalAlignment="Right">
                                             <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Right">
-                                                <Border Background="{DynamicResource Surface2Brush}" BorderBrush="{DynamicResource BorderLightBrush}" BorderThickness="1" CornerRadius="4" Padding="8,3">
-                                                    <TextBlock Text="{Binding ConnectionType}" FontSize="11" Foreground="{DynamicResource PrimaryLightBrush}"/>
+                                                <Border Padding="8,3">
+                                                    <TextBlock Text="{Binding ConnectionType}"/>
                                                 </Border>
-                                                <Border Background="{DynamicResource Surface2Brush}" BorderBrush="{DynamicResource BorderLightBrush}" BorderThickness="1" CornerRadius="4" Padding="8,3">
-                                                    <TextBlock Text="{Binding State}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource WarningBrush}"/>
+                                                <Border Padding="8,3">
+                                                    <TextBlock Text="{Binding State}"/>
                                                 </Border>
                                             </StackPanel>
 
                                             <Button Content="Imposta come Attivo"
                                                     Command="{Binding $parent[UserControl].((vm:DeviceSelectionViewModel)DataContext).SetActiveDeviceItemCommand}"
                                                     CommandParameter="{Binding}"
-                                                    IsVisible="{Binding !IsActive}"
-                                                    Background="{DynamicResource SecondaryMainBrush}" Foreground="#091015" FontWeight="Bold" FontSize="11" Padding="10,3" HorizontalAlignment="Right"/>
+                                                    IsVisible="{Binding !IsActive}" Padding="10,3" HorizontalAlignment="Right"/>
                                         </StackPanel>
                                     </Grid>
                                 </Border>
@@ -93,41 +88,34 @@
             </Border>
 
             <!-- Right: Wireless Connect Panel -->
-            <Border Grid.Column="1" Background="{DynamicResource Surface1Brush}" BorderBrush="{DynamicResource BorderLightBrush}" BorderThickness="1" CornerRadius="8" Padding="16">
+            <Border Grid.Column="1" Padding="16">
                 <StackPanel Spacing="14">
-                    <TextBlock Text="Connessione Wi-Fi (Opzionale)" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}"/>
-                    <TextBlock Text="Se il telefono è collegato tramite cavo USB non occorre compilare questa sezione." FontSize="11" Foreground="{DynamicResource TextDisabledBrush}" TextWrapping="Wrap"/>
+                    <TextBlock Text="Connessione Wi-Fi (Opzionale)"/>
+                    <TextBlock Text="Se il telefono è collegato tramite cavo USB non occorre compilare questa sezione." TextWrapping="Wrap"/>
 
                     <StackPanel Spacing="6">
-                        <TextBlock Text="IP Dispositivo:" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}"/>
-                        <TextBox Text="{Binding WirelessHost}" Background="{DynamicResource Surface2Brush}" Foreground="{DynamicResource TextPrimaryBrush}"
-                                 BorderBrush="{DynamicResource BorderLightBrush}"/>
+                        <TextBlock Text="IP Dispositivo"/>
+                        <TextBox Text="{Binding WirelessHost}"/>
                     </StackPanel>
 
                     <StackPanel Spacing="6">
-                        <TextBlock Text="Porta ADB:" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}"/>
-                        <TextBox Text="{Binding WirelessPort}" Background="{DynamicResource Surface2Brush}" Foreground="{DynamicResource TextPrimaryBrush}"
-                                 BorderBrush="{DynamicResource BorderLightBrush}"/>
+                        <TextBlock Text="Porta ADB"/>
+                        <TextBox Text="{Binding WirelessPort}"/>
                     </StackPanel>
 
                     <Button Content="Connetti via Wi-Fi" Command="{Binding ConnectWirelessCommand}"
-                            HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
-                            Background="{DynamicResource Surface2Brush}" Foreground="{DynamicResource TextPrimaryBrush}"
-                            BorderBrush="{DynamicResource BorderLightBrush}" BorderThickness="1" Padding="10"/>
+                            HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Padding="10"/>
 
-                    <Separator Background="{DynamicResource BorderDarkBrush}"/>
+                    <Separator/>
 
-                    <TextBlock Text="Accoppiamento Android 11+" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                    <TextBlock Text="Accoppiamento Android 11+"/>
                     <StackPanel Spacing="6">
-                        <TextBlock Text="Codice di accoppiamento (6 cifre):" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}"/>
-                        <TextBox Text="{Binding PairingCode}" Background="{DynamicResource Surface2Brush}" Foreground="{DynamicResource TextPrimaryBrush}"
-                                 BorderBrush="{DynamicResource BorderLightBrush}"/>
+                        <TextBlock Text="Codice di accoppiamento (6 cifre)"/>
+                        <TextBox Text="{Binding PairingCode}"/>
                     </StackPanel>
 
                     <Button Content="Accoppia Dispositivo" Command="{Binding PairWirelessCommand}"
-                            HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
-                            Background="{DynamicResource Surface2Brush}" Foreground="{DynamicResource TextPrimaryBrush}"
-                            BorderBrush="{DynamicResource BorderLightBrush}" BorderThickness="1" Padding="10"/>
+                            HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Padding="10"/>
                 </StackPanel>
             </Border>
         </Grid>
@@ -135,13 +123,10 @@
         <!-- Footer -->
         <DockPanel Grid.Row="3">
             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="10">
-                <Button Content="Verifica Dispositivo" Command="{Binding VerifyDeviceCommand}"
-                        Background="{DynamicResource Surface2Brush}" Foreground="{DynamicResource TextPrimaryBrush}"
-                        BorderBrush="{DynamicResource BorderLightBrush}" BorderThickness="1" Padding="14,10"/>
-                <Button Content="Imposta come Dispositivo Attivo" Command="{Binding SaveSelectionCommand}"
-                        Background="{DynamicResource PrimaryMainBrush}" Foreground="#091015" FontWeight="Bold" Padding="16,10"/>
+                <Button Content="Verifica Dispositivo" Command="{Binding VerifyDeviceCommand}" Padding="14,10"/>
+                <Button Content="Imposta come Dispositivo Attivo" Command="{Binding SaveSelectionCommand}" Padding="16,10"/>
             </StackPanel>
-            <TextBlock Text="{Binding StatusMessage}" VerticalAlignment="Center" Foreground="{DynamicResource WarningBrush}"/>
+            <TextBlock Text="{Binding StatusMessage}" VerticalAlignment="Center"/>
         </DockPanel>
     </Grid>
 </UserControl>
