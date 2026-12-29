@@ -7,8 +7,8 @@
     <Grid RowDefinitions="Auto,Auto,*,Auto" Margin="24">
         <!-- Header -->
         <StackPanel Grid.Row="0" Spacing="8" Margin="0,0,0,12">
-            <TextBlock Classes="section-title" Text="Moduli di Gioco Supportati"/>
-            <TextBlock Text="Seleziona e configura i giochi idle supportati con relative policy di sicurezza e vincoli."/>
+            <TextBlock Classes="section-title" Text="Supported game modules"/>
+            <TextBlock Text="Select and configure the supported idle games, with their security policies and constraints."/>
         </StackPanel>
 
         <!-- Active Game Authoritative Banner -->
@@ -16,7 +16,7 @@
             <Grid ColumnDefinitions="Auto,*,Auto">
                 <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
                     <Border Classes="chip" Padding="8,4">
-                        <TextBlock Classes="chip-text success-text" Text="Gioco attivo"/>
+                        <TextBlock Classes="chip-text success-text" Text="Active game"/>
                     </Border>
                     <StackPanel Spacing="2" VerticalAlignment="Center">
                         <StackPanel Orientation="Horizontal" Spacing="8">
@@ -28,7 +28,7 @@
 
                 <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
                     <Border Classes="chip" Padding="8,4">
-                        <TextBlock Classes="chip-text" Text="{Binding ActiveGameDetectionStatus, StringFormat='Rilevamento: {0}'}"/>
+                        <TextBlock Classes="chip-text" Text="{Binding ActiveGameDetectionStatus, StringFormat='Detection: {0}'}"/>
                     </Border>
                 </StackPanel>
             </Grid>
@@ -39,7 +39,7 @@
             <!-- Left: Games List -->
             <Border Grid.Column="0" Classes="card" Padding="16" Margin="0,0,12,0">
                 <Grid RowDefinitions="Auto,*">
-                    <TextBlock Grid.Row="0" Classes="section-title" Text="Giochi Disponibili" Margin="0,0,0,12"/>
+                    <TextBlock Grid.Row="0" Classes="section-title" Text="Available Games" Margin="0,0,0,12"/>
                     <ListBox Grid.Row="1" ItemsSource="{Binding Games}" SelectedItem="{Binding SelectedGame}">
                         <ListBox.ItemTemplate>
                             <DataTemplate x:DataType="vm:GameDisplayItem">
@@ -49,14 +49,14 @@
                                             <StackPanel Orientation="Horizontal" Spacing="8">
                                                 <TextBlock Text="{Binding Name}"/>
                                                 <Border Classes="chip" Padding="6,2" IsVisible="{Binding IsActive}">
-                                                    <TextBlock Classes="chip-text success-text" Text="Gioco attivo"/>
+                                                    <TextBlock Classes="chip-text success-text" Text="Active game"/>
                                                 </Border>
                                             </StackPanel>
                                             <TextBlock Text="{Binding ExpectedPackageName, StringFormat='Package: {0}'}"/>
-                                            <TextBlock Text="{Binding Version, StringFormat='Versione: {0}'}"/>
+                                            <TextBlock Text="{Binding Version, StringFormat='Version: {0}'}"/>
                                         </StackPanel>
 
-                                        <Button Grid.Column="1" Classes="tonal" Content="Attiva"
+                                        <Button Grid.Column="1" Classes="tonal" Content="Activate"
                                                 Command="{Binding $parent[UserControl].((vm:GameSelectionViewModel)DataContext).SetActiveGameItemCommand}"
                                                 CommandParameter="{Binding}"
                                                 IsVisible="{Binding !IsActive}" Padding="10,3" VerticalAlignment="Center"/>
@@ -79,17 +79,17 @@
                         <Border Classes="card" Padding="14">
                             <StackPanel Spacing="10">
                                 <DockPanel>
-                                    <TextBlock Classes="section-title" Text="Politiche di sicurezza e spesa (deny-by-default)"/>
+                                    <TextBlock Classes="section-title" Text="Security and spending policies (deny-by-default)"/>
                                     <Border DockPanel.Dock="Right" Classes="chip" Padding="6,2">
-                                        <TextBlock Classes="chip-text success-text" Text="Policy Attiva"/>
+                                        <TextBlock Classes="chip-text success-text" Text="Active policy"/>
                                     </Border>
                                 </DockPanel>
 
-                                <CheckBox IsChecked="{Binding AllowPremiumCurrency}" Content="Permetti all'LLM di usare currency premium"/>
-                                <TextBlock Text="Quando disabilitato (OFF), l'LLM non può spendere diamanti, gemme o valute a pagamento." Margin="28,-6,0,0"/>
+                                <CheckBox IsChecked="{Binding AllowPremiumCurrency}" Content="Allow the LLM to use premium currency"/>
+                                <TextBlock Text="When disabled (OFF), the LLM cannot spend diamonds, gems or paid currency." Margin="28,-6,0,0"/>
 
-                                <CheckBox IsChecked="{Binding AllowCreditPurchases}" Content="Permetti all'LLM di acquistare crediti"/>
-                                <TextBlock Text="Quando disabilitato (OFF), l'LLM non può avviare acquisti in-app con denaro reale e l'Activity Guard monitora il foreground." Margin="28,-6,0,0"/>
+                                <CheckBox IsChecked="{Binding AllowCreditPurchases}" Content="Allow the LLM to purchase credits"/>
+                                <TextBlock Text="When disabled (OFF), the LLM cannot start real-money in-app purchases and the Activity Guard monitors the foreground." Margin="28,-6,0,0"/>
                             </StackPanel>
                         </Border>
 
@@ -120,7 +120,7 @@
 
         <!-- Footer -->
         <DockPanel Grid.Row="3">
-            <Button DockPanel.Dock="Right" Classes="primary" Content="Imposta come Gioco Attivo" Command="{Binding SaveSelectionCommand}" Padding="16,10"/>
+            <Button DockPanel.Dock="Right" Classes="primary" Content="Set as active game" Command="{Binding SaveSelectionCommand}" Padding="16,10"/>
             <TextBlock Text="{Binding StatusMessage}" VerticalAlignment="Center"/>
         </DockPanel>
     </Grid>

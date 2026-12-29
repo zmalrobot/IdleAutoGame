@@ -80,7 +80,7 @@ public sealed class LocalLlamaProvider : ILlmProvider, IDisposable, IAsyncDispos
     /// <summary>
     /// Gets a human-readable description of the current LLM status.
     /// </summary>
-    public string CurrentStatus { get; private set; } = "Nessun modello caricato in memoria.";
+    public string CurrentStatus { get; private set; } = "No model loaded in memory.";
 
     /// <summary>
     /// Gets a value indicating whether the model has completed context warmup.
@@ -496,11 +496,11 @@ public sealed class LocalLlamaProvider : ILlmProvider, IDisposable, IAsyncDispos
         ArgumentException.ThrowIfNullOrWhiteSpace(modelPath);
         ArgumentNullException.ThrowIfNull(settings);
 
-        SetStatus(LlmLifecyclePhase.CheckingWeights, $"Verifica file modello GGUF: {Path.GetFileName(modelPath)}...");
+        SetStatus(LlmLifecyclePhase.CheckingWeights, $"Verifying GGUF model file: {Path.GetFileName(modelPath)}...");
 
         if (!File.Exists(modelPath))
         {
-            SetStatus(LlmLifecyclePhase.Error, $"File modello non trovato: {modelPath}");
+            SetStatus(LlmLifecyclePhase.Error, $"Model file not found: {modelPath}");
             throw new FileNotFoundException($"Model file not found at path: {modelPath}", modelPath);
         }
 
@@ -516,7 +516,7 @@ public sealed class LocalLlamaProvider : ILlmProvider, IDisposable, IAsyncDispos
             // If the same model is already loaded, skip reloading
             if (string.Equals(_currentModelPath, modelPath, StringComparison.OrdinalIgnoreCase) && IsModelLoaded)
             {
-                SetStatus(LlmLifecyclePhase.Ready, $"Modello '{Path.GetFileName(modelPath)}' già presente in memoria e pronto.");
+                SetStatus(LlmLifecyclePhase.Ready, $"Model '{Path.GetFileName(modelPath)}' already present in memory and ready.");
                 return;
             }
 
@@ -553,14 +553,14 @@ public sealed class LocalLlamaProvider : ILlmProvider, IDisposable, IAsyncDispos
                     if (settings.Gpu.AllowFallback && settings.Gpu.FallbackToCpu)
                     {
                         GpuState = GpuUsageState.Unavailable;
-                        SetStatus(LlmLifecyclePhase.CheckingWeights, "Nessun dispositivo GPU Vulkan disponibile. Fallback automatico su CPU abilitato.");
+                        SetStatus(LlmLifecyclePhase.CheckingWeights, "No Vulkan GPU device available. Automatic CPU fallback enabled.");
                         targetGpuLayers = 0;
                         useGpu = false;
                     }
                     else
                     {
                         GpuState = GpuUsageState.Unavailable;
-                        throw new PlatformNotSupportedException("Nessuna GPU Vulkan rilevata sul sistema e fallback su CPU disabilitato.");
+                        throw new PlatformNotSupportedException("No Vulkan GPU detected on the system and CPU fallback is disabled.");
                     }
                 }
                 else
@@ -596,7 +596,7 @@ public sealed class LocalLlamaProvider : ILlmProvider, IDisposable, IAsyncDispos
                 ? $"GPU: {targetGpu?.Name ?? "Vulkan"} ({targetGpuLayers} layers)"
                 : "CPU Only";
 
-            SetStatus(LlmLifecyclePhase.AllocatingContext, $"Allocazione parametri runtime (Threads: {threads}, Backend: {gpuInfoStatus}, Context: {settings.ContextSize})...");
+            SetStatus(LlmLifecyclePhase.AllocatingContext, $"Allocating runtime parameters (Threads: {threads}, Backend: {gpuInfoStatus}, Context: {settings.ContextSize})...");
 
             var parameters = new ModelParams(modelPath)
             {
@@ -609,7 +609,7 @@ public sealed class LocalLlamaProvider : ILlmProvider, IDisposable, IAsyncDispos
                 UseMemoryLock = settings.UseMemoryLock
             };
 
-            SetStatus(LlmLifecyclePhase.LoadingWeights, $"Caricamento pesi e tensori del modello '{Path.GetFileName(modelPath)}' in memoria...");
+            SetStatus(LlmLifecyclePhase.LoadingWeights, $"Loading model weights and tensors of '{Path.GetFileName(modelPath)}' into memory...");
 
             LLamaWeights weights;
             int initialLogCount = _nativeLogBuffer.Count;
@@ -624,7 +624,7 @@ public sealed class LocalLlamaProvider : ILlmProvider, IDisposable, IAsyncDispos
             }
             catch (Exception ex) when (useGpu && settings.Gpu.AllowFallback && settings.Gpu.FallbackToCpu)
             {
-                SetStatus(LlmLifecyclePhase.LoadingWeights, $"Caricamento su GPU Vulkan fallito ({ex.Message}). Esecuzione fallback automatico su CPU...");
+                SetStatus(LlmLifecyclePhase.LoadingWeights, $"Vulkan GPU loading failed ({ex.Message}). Falling back to CPU automatically...");
                 GpuState = GpuUsageState.Failed;
                 parameters.GpuLayerCount = 0;
                 targetGpuLayers = 0;
@@ -644,7 +644,7 @@ public sealed class LocalLlamaProvider : ILlmProvider, IDisposable, IAsyncDispos
             {
                 try
                 {
-                    SetStatus(LlmLifecyclePhase.LoadingWeights, $"Caricamento proiettore visivo multimodale ({Path.GetFileName(mmprojPath)})...");
+                    SetStatus(LlmLifecyclePhase.LoadingWeights, $"Loading multimodal vision projector ({Path.GetFileName(mmprojPath)})...");
                     var mtmdParams = new MtmdContextParams
                     {
                         UseGpu = targetGpuLayers > 0,
@@ -662,7 +662,7 @@ public sealed class LocalLlamaProvider : ILlmProvider, IDisposable, IAsyncDispos
                     context?.Dispose();
                     context = null;
                     executor = new StatelessExecutor(weights, parameters);
-                    SetStatus(LlmLifecyclePhase.LoadingWeights, $"Avviso: Impossibile caricare proiettore visivo ({ex.Message}), fallback solo testo.");
+                    SetStatus(LlmLifecyclePhase.LoadingWeights, $"Warning: cannot load vision projector ({ex.Message}), text-only fallback.");
                 }
             }
             else
@@ -694,11 +694,11 @@ public sealed class LocalLlamaProvider : ILlmProvider, IDisposable, IAsyncDispos
                 backendDesc += " + Vision (mmproj)";
             }
 
-            SetStatus(LlmLifecyclePhase.Ready, $"Modello caricato in {LastLoadTimeMs} ms [{backendDesc}] (in attesa di warmup).", LastLoadTimeMs, 1.0);
+            SetStatus(LlmLifecyclePhase.Ready, $"Model loaded in {LastLoadTimeMs} ms [{backendDesc}] (waiting for warmup).", LastLoadTimeMs, 1.0);
         }
         catch (OperationCanceledException)
         {
-            SetStatus(LlmLifecyclePhase.Unloaded, "Caricamento modello annullato su richiesta.");
+            SetStatus(LlmLifecyclePhase.Unloaded, "Model loading cancelled on request.");
             throw;
         }
         catch (Exception ex)
@@ -707,7 +707,7 @@ public sealed class LocalLlamaProvider : ILlmProvider, IDisposable, IAsyncDispos
             {
                 GpuState = GpuUsageState.Failed;
             }
-            SetStatus(LlmLifecyclePhase.Error, $"Errore durante il caricamento del modello: {ex.Message}");
+            SetStatus(LlmLifecyclePhase.Error, $"Error during model loading: {ex.Message}");
             throw;
         }
         finally
@@ -861,7 +861,7 @@ public sealed class LocalLlamaProvider : ILlmProvider, IDisposable, IAsyncDispos
     /// </summary>
     public async Task UnloadModelAsync()
     {
-        SetStatus(LlmLifecyclePhase.Unloading, "Rilascio memoria del modello locale...");
+        SetStatus(LlmLifecyclePhase.Unloading, "Releasing local model memory...");
         StopActiveInferenceInternal();
         await _inferenceLock.WaitAsync().ConfigureAwait(false);
         try
@@ -935,7 +935,7 @@ public sealed class LocalLlamaProvider : ILlmProvider, IDisposable, IAsyncDispos
         GC.WaitForPendingFinalizers();
         GC.Collect(2, GCCollectionMode.Forced, true);
 
-        SetStatus(LlmLifecyclePhase.Unloaded, "Nessun modello caricato in memoria.");
+        SetStatus(LlmLifecyclePhase.Unloaded, "No model loaded in memory.");
     }
 
     /// <summary>
@@ -945,11 +945,11 @@ public sealed class LocalLlamaProvider : ILlmProvider, IDisposable, IAsyncDispos
     {
         if (!IsModelLoaded || _executor == null)
         {
-            SetStatus(LlmLifecyclePhase.Error, "Impossibile eseguire warmup: nessun modello caricato in memoria.");
+            SetStatus(LlmLifecyclePhase.Error, "Cannot run warmup: no model loaded in memory.");
             return;
         }
 
-        SetStatus(LlmLifecyclePhase.WarmingUp, "Avvio warmup LLM: allocazione context e pre-caching tensori...");
+        SetStatus(LlmLifecyclePhase.WarmingUp, "Starting LLM warmup: context allocation and tensor pre-caching...");
         var warmupSw = Stopwatch.StartNew();
 
         await _inferenceLock.WaitAsync(ct).ConfigureAwait(false);
@@ -960,7 +960,7 @@ public sealed class LocalLlamaProvider : ILlmProvider, IDisposable, IAsyncDispos
             var linkedCt = _activeInferenceCts.Token;
 
             linkedCt.ThrowIfCancellationRequested();
-            SetStatus(LlmLifecyclePhase.WarmingUp, "Warmup in corso: invio prompt di prova ('Hello') per attivazione GPU/CPU pipeline...");
+            SetStatus(LlmLifecyclePhase.WarmingUp, "Warmup in progress: sending test prompt ('Hello') to activate the GPU/CPU pipeline...");
 
             var sampling = new DefaultSamplingPipeline
             {
@@ -983,12 +983,12 @@ public sealed class LocalLlamaProvider : ILlmProvider, IDisposable, IAsyncDispos
             LastWarmupTimeMs = warmupSw.ElapsedMilliseconds;
             IsWarmedUp = true;
             LastWarmupError = null;
-            SetStatus(LlmLifecyclePhase.Ready, $"Warmup completato con successo in {LastWarmupTimeMs} ms! Context inizializzato e pronto all'inferenza.", LastWarmupTimeMs, 1.0);
+            SetStatus(LlmLifecyclePhase.Ready, $"Warmup completed successfully in {LastWarmupTimeMs} ms! Context initialized and ready for inference.", LastWarmupTimeMs, 1.0);
         }
         catch (OperationCanceledException)
         {
             warmupSw.Stop();
-            SetStatus(LlmLifecyclePhase.Ready, "Warmup interrotto su richiesta.");
+            SetStatus(LlmLifecyclePhase.Ready, "Warmup interrupted on request.");
             throw;
         }
         catch (Exception ex)
@@ -996,7 +996,7 @@ public sealed class LocalLlamaProvider : ILlmProvider, IDisposable, IAsyncDispos
             warmupSw.Stop();
             IsWarmedUp = false;
             LastWarmupError = ex.Message;
-            SetStatus(LlmLifecyclePhase.Error, $"Warmup non riuscito: {ex.Message}");
+            SetStatus(LlmLifecyclePhase.Error, $"Warmup failed: {ex.Message}");
         }
         finally
         {
@@ -1023,11 +1023,11 @@ public sealed class LocalLlamaProvider : ILlmProvider, IDisposable, IAsyncDispos
                         _executor = new StatelessExecutor(_weights, _modelParams);
                     }
 
-                    SetStatus(LlmLifecyclePhase.Ready, "Warmup: context ricreato per inferenza successiva.");
+                    SetStatus(LlmLifecyclePhase.Ready, "Warmup: context recreated for the next inference.");
                 }
                 catch (Exception ex)
                 {
-                    SetStatus(LlmLifecyclePhase.Error, $"Warmup: ricreazione context fallita: {ex.Message}");
+                    SetStatus(LlmLifecyclePhase.Error, $"Warmup: context recreation failed: {ex.Message}");
                 }
             }
 
@@ -1069,7 +1069,7 @@ public sealed class LocalLlamaProvider : ILlmProvider, IDisposable, IAsyncDispos
             ChunkIndex = 0
         };
 
-        SetStatus(LlmLifecyclePhase.Inferring, "Inferenza in corso: acquisizione lock ed elaborazione screenshot...");
+        SetStatus(LlmLifecyclePhase.Inferring, "Inference in progress: acquiring lock and processing screenshot...");
         await _inferenceLock.WaitAsync(ct).ConfigureAwait(false);
 
         var totalStopwatch = Stopwatch.StartNew();
@@ -1104,7 +1104,7 @@ public sealed class LocalLlamaProvider : ILlmProvider, IDisposable, IAsyncDispos
                 }
                 catch (Exception ex)
                 {
-                    SetStatus(LlmLifecyclePhase.Inferring, $"Avviso: Elaborazione screenshot non riuscita ({ex.Message}), esecuzione solo testo...");
+                    SetStatus(LlmLifecyclePhase.Inferring, $"Warning: screenshot processing failed ({ex.Message}), text-only execution...");
                 }
             }
 
@@ -1139,7 +1139,7 @@ public sealed class LocalLlamaProvider : ILlmProvider, IDisposable, IAsyncDispos
                 AntiPrompts = new List<string> { "<|im_end|>", "<|endoftext|>", "<|im_start|>", "</s>", "<end_of_turn>" }
             };
 
-            SetStatus(LlmLifecyclePhase.Inferring, "Inferenza in corso: streaming token da modello locale...");
+            SetStatus(LlmLifecyclePhase.Inferring, "Inference in progress: streaming tokens from the local model...");
 
             yield return new LlmOutputChunk
             {
@@ -1270,33 +1270,33 @@ public sealed class LocalLlamaProvider : ILlmProvider, IDisposable, IAsyncDispos
             if (!isSuccess)
             {
                 var rawSnippet = rawContent.Length == 0
-                    ? "<nessun output>"
+                    ? "<no output>"
                     : (rawContent.Length > 200 ? rawContent[..200] + "…" : rawContent);
 
                 if (rawContent.Length == 0)
                 {
                     var rawBuilder = outputBuilder.ToString();
                     var escaped = rawBuilder.Replace("\n", "\\n").Replace("\r", "\\r").Replace("\t", "\\t");
-                    diagnosticError = $"[Ciclo {inferenceId[..8]}] Il modello non ha prodotto output JSON utile " +
+                    diagnosticError = $"[Cycle {inferenceId[..8]}] The model did not produce useful JSON output " +
                                       $"({tokenCount} token in {totalMs} ms). " +
                                       $"Contenuto grezzo: '{escaped}'.";
                 }
                 else
                 {
-                    diagnosticError = $"[Ciclo {inferenceId[..8]}] Parsing JSON fallito dopo {tokenCount} token in {totalMs} ms. " +
-                                      $"Errore: {parseError}. " +
-                                      $"Output raw (prime 200 char): {rawSnippet}";
+                    diagnosticError = $"[Cycle {inferenceId[..8]}] JSON parsing failed after {tokenCount} tokens in {totalMs} ms. " +
+                                      $"Error: {parseError}. " +
+                                      $"Raw output (first 200 chars): {rawSnippet}";
                 }
             }
 
-            SetStatus(LlmLifecyclePhase.Ready, $"Inferenza completata in {totalMs} ms ({tokenCount} token a {LastTokensPerSecond:F1} tps).", totalMs, 1.0);
+            SetStatus(LlmLifecyclePhase.Ready, $"Inference completed in {totalMs} ms ({tokenCount} tokens at {LastTokensPerSecond:F1} tps).", totalMs, 1.0);
 
             var finalResponse = new LlmResponse
             {
                 RawContent = rawContent,
                 ParsedAction = parsedAction,
                 IsSuccess = isSuccess,
-                Error = isSuccess ? null : (diagnosticError ?? parseError ?? "Parsing struttura GameAction fallito dall'output del modello."),
+                Error = isSuccess ? null : (diagnosticError ?? parseError ?? "Parsing GameAction structure from model output failed."),
                 LatencyMs = totalMs,
                 TokensUsed = tokenCount
             };
@@ -1355,7 +1355,7 @@ public sealed class LocalLlamaProvider : ILlmProvider, IDisposable, IAsyncDispos
                 }
                 catch (Exception ex)
                 {
-                    SetStatus(LlmLifecyclePhase.Error, $"Inferenza: ricreazione context fallita dopo ciclo: {ex.Message}");
+                    SetStatus(LlmLifecyclePhase.Error, $"Inference: context recreation failed after cycle: {ex.Message}");
                 }
             }
 

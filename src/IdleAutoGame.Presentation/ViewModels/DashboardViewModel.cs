@@ -45,7 +45,7 @@ public partial class DashboardViewModel : ViewModelBase
     private string _activeModelProvider = "None";
 
     [ObservableProperty]
-    private string _activeModelStatus = "Non pronto";
+    private string _activeModelStatus = "Not ready";
 
     [ObservableProperty]
     private bool _activeModelIsReady;
@@ -77,7 +77,7 @@ public partial class DashboardViewModel : ViewModelBase
     private string _activeGamePackage = "None";
 
     [ObservableProperty]
-    private string _activeGameDetectionStatus = "In attesa di verifica";
+    private string _activeGameDetectionStatus = "Waiting for verification";
 
     [ObservableProperty]
     private bool _activeGameIsForeground;
@@ -87,7 +87,7 @@ public partial class DashboardViewModel : ViewModelBase
     private string _guardStatusText = "Inizializzazione...";
 
     [ObservableProperty]
-    private string _guardDetailText = "Nessuna verifica eseguita.";
+    private string _guardDetailText = "No verification performed.";
 
     [ObservableProperty]
     private bool _guardIsValid;
@@ -103,7 +103,7 @@ public partial class DashboardViewModel : ViewModelBase
     private string _agentStateText = "IDLE";
 
     [ObservableProperty]
-    private string _agentDetailText = "Pronto all'avvio";
+    private string _agentDetailText = "Ready to start";
 
     // POLICIES & CONTROLS
     [ObservableProperty]
@@ -116,7 +116,7 @@ public partial class DashboardViewModel : ViewModelBase
     private string _lastActionType = "None";
 
     [ObservableProperty]
-    private string _lastActionExplanation = "In attesa avvio sessione...";
+    private string _lastActionExplanation = "Waiting for session start...";
 
     [ObservableProperty]
     private double _lastActionConfidence = 1.0;
@@ -184,10 +184,10 @@ public partial class DashboardViewModel : ViewModelBase
     private string _decisionSourceBadgeColor = "#4EC9B0";
 
     [ObservableProperty]
-    private string _llmStatusDetail = "Pronto";
+    private string _llmStatusDetail = "Ready";
 
     [ObservableProperty]
-    private string _llmPhaseText = "Pronto";
+    private string _llmPhaseText = "Ready";
 
     [ObservableProperty]
     private bool _isLlmWarmingUp;
@@ -196,7 +196,7 @@ public partial class DashboardViewModel : ViewModelBase
     private string _executionBackendBadgeText = "CPU";
 
     [ObservableProperty]
-    private string _executionBackendBadgeTooltip = "Esecuzione su processore host (CPU)";
+    private string _executionBackendBadgeTooltip = "Running on host processor (CPU)";
 
     [ObservableProperty]
     private bool _isGpuActive;
@@ -317,8 +317,8 @@ public partial class DashboardViewModel : ViewModelBase
     {
         if (_localProvider == null || !_localProvider.IsModelLoaded)
         {
-            ExecutionBackendBadgeText = "Non caricato";
-            ExecutionBackendBadgeTooltip = "Nessun modello LLM locale attualmente caricato in memoria.";
+            ExecutionBackendBadgeText = "Not loaded";
+            ExecutionBackendBadgeTooltip = "No local LLM model currently loaded in memory.";
             IsGpuActive = false;
             return;
         }
@@ -327,20 +327,20 @@ public partial class DashboardViewModel : ViewModelBase
         {
             case ExecutionBackend.VulkanGpu:
                 ExecutionBackendBadgeText = "GPU Vulkan";
-                ExecutionBackendBadgeTooltip = $"Offload completo su GPU Vulkan: {_localProvider.ActualOffloadedLayers}/{_localProvider.TotalModelLayers} layers ({_localProvider.ActiveGpuDeviceName ?? "Dispositivo GPU"}).";
+                ExecutionBackendBadgeTooltip = $"Full offload on Vulkan GPU: {_localProvider.ActualOffloadedLayers}/{_localProvider.TotalModelLayers} layers ({_localProvider.ActiveGpuDeviceName ?? "GPU device"}).";
                 IsGpuActive = true;
                 break;
             case ExecutionBackend.VulkanGpuPartial:
                 ExecutionBackendBadgeText = $"CPU + GPU Vulkan ({_localProvider.ActualOffloadedLayers}L)";
-                ExecutionBackendBadgeTooltip = $"Offload parziale: {_localProvider.ActualOffloadedLayers}/{_localProvider.TotalModelLayers} layers su GPU ({_localProvider.ActiveGpuDeviceName ?? "Dispositivo GPU"}), resto su CPU.";
+                ExecutionBackendBadgeTooltip = $"Partial offload: {_localProvider.ActualOffloadedLayers}/{_localProvider.TotalModelLayers} layers su GPU ({_localProvider.ActiveGpuDeviceName ?? "GPU device"}), the rest on CPU.";
                 IsGpuActive = true;
                 break;
             case ExecutionBackend.Cpu:
             default:
                 ExecutionBackendBadgeText = "CPU";
                 ExecutionBackendBadgeTooltip = _localProvider.GpuState == GpuUsageState.Failed
-                    ? "Inizializzazione GPU non riuscita; fallback attivo su CPU."
-                    : "Esecuzione completa su processore host CPU.";
+                    ? "GPU initialization failed; CPU fallback active."
+                    : "Full execution on host CPU processor.";
                 IsGpuActive = false;
                 break;
         }
@@ -356,9 +356,9 @@ public partial class DashboardViewModel : ViewModelBase
                 LlmLifecyclePhase.WarmingUp => "🔥 WARMUP",
                 LlmLifecyclePhase.LoadingWeights => "📦 CARICAMENTO PESI",
                 LlmLifecyclePhase.AllocatingContext => "⚙️ CONTEXT",
-                LlmLifecyclePhase.Inferring => "🧠 INFERENZA",
-                LlmLifecyclePhase.Ready => "✅ PRONTO/CALDO",
-                LlmLifecyclePhase.Error => "❌ ERRORE",
+                LlmLifecyclePhase.Inferring => "🧠 INFERENCE",
+                LlmLifecyclePhase.Ready => "✅ READY/WARM",
+                LlmLifecyclePhase.Error => "❌ ERROR",
                 _ => e.Phase.ToString().ToUpperInvariant()
             };
             IsLlmWarmingUp = e.Phase == LlmLifecyclePhase.WarmingUp;
@@ -402,13 +402,13 @@ public partial class DashboardViewModel : ViewModelBase
             }
             else if (e.State == LlmStreamState.Inferring)
             {
-                LlmPhaseText = "🧠 INFERENZA...";
-                LlmStatusDetail = "In attesa del primo token...";
+                LlmPhaseText = "🧠 INFERENCE...";
+                LlmStatusDetail = "Waiting for the first token...";
             }
             else if (e.State == LlmStreamState.Preparing)
             {
                 LlmPhaseText = "⚙️ PREPARAZIONE";
-                LlmStatusDetail = "Preparazione prompt ed elaborazione frame...";
+                LlmStatusDetail = "Preparing prompt and processing frame...";
             }
             else if (e.State == LlmStreamState.Completed)
             {
@@ -418,13 +418,13 @@ public partial class DashboardViewModel : ViewModelBase
             }
             else if (e.State == LlmStreamState.Cancelled)
             {
-                LlmPhaseText = "⚠️ ANNULLATO";
-                LlmStatusDetail = "Inferenza annullata";
+                LlmPhaseText = "⚠️ CANCELLED";
+                LlmStatusDetail = "Inference cancelled";
             }
             else if (e.State == LlmStreamState.Failed)
             {
                 LlmPhaseText = "❌ FALLITA";
-                LlmStatusDetail = e.Error ?? "Errore inferenza";
+                LlmStatusDetail = e.Error ?? "Inference error";
             }
         });
     }
@@ -470,10 +470,10 @@ public partial class DashboardViewModel : ViewModelBase
         {
             ActivityCheckStatus.Valid => "OK (Valido)",
             ActivityCheckStatus.TransientAcceptable => "OK (Transitoria)",
-            ActivityCheckStatus.ActivityMismatch => "ATTIVITÀ NON VALIDA",
+            ActivityCheckStatus.ActivityMismatch => "INVALID ACTIVITY",
             ActivityCheckStatus.PackageMismatch => "PACKAGE NON CORRISPONDENTE",
             ActivityCheckStatus.Unknown => "NON RILEVATO",
-            _ => "ERRORE"
+            _ => "ERROR"
         };
 
         var curPkg = guard.CurrentPackage ?? "N/A";
@@ -494,18 +494,18 @@ public partial class DashboardViewModel : ViewModelBase
         {
             AutomationState.Idle => "IDLE",
             AutomationState.Starting => "AVVIO",
-            AutomationState.Observing => "OSSERVAZIONE",
+            AutomationState.Observing => "OBSERVATION",
             AutomationState.Analyzing => "ANALISI",
             AutomationState.Deciding => "DECISIONE",
-            AutomationState.Validating => "VALIDAZIONE",
-            AutomationState.Executing => "ESECUZIONE",
-            AutomationState.Waiting => "IN ATTESA",
-            AutomationState.Paused => "IN PAUSA",
-            AutomationState.ActivityLost => "ATTIVITÀ PERSA",
-            AutomationState.PolicyBlocked => "BLOCCO POLICY",
-            AutomationState.Stopping => "ARRESTO IN CORSO",
-            AutomationState.Stopped => "ARRESTATO",
-            AutomationState.Error => "ERRORE",
+            AutomationState.Validating => "VALIDATION",
+            AutomationState.Executing => "EXECUTION",
+            AutomationState.Waiting => "WAITING",
+            AutomationState.Paused => "PAUSED",
+            AutomationState.ActivityLost => "ACTIVITY LOST",
+            AutomationState.PolicyBlocked => "POLICY BLOCK",
+            AutomationState.Stopping => "STOPPING",
+            AutomationState.Stopped => "STOPPED",
+            AutomationState.Error => "ERROR",
             _ => State.ToString().ToUpperInvariant()
         };
 
@@ -598,7 +598,7 @@ public partial class DashboardViewModel : ViewModelBase
             {
                 "FastLoop" => "⚡ FAST-LOOP [0 TOKEN]",
                 "LoopBreaker" => "🛡️ LOOP BREAKER",
-                _ => "🧠 VLM SUPERVISORE"
+                _ => "🧠 VLM SUPERVISOR"
             };
             DecisionSourceBadgeColor = cycle.DecisionSource switch
             {
@@ -658,7 +658,7 @@ public partial class DashboardViewModel : ViewModelBase
 
         if (string.IsNullOrWhiteSpace(deviceSerial) || deviceSerial == "None" || deviceSerial == "usb-default")
         {
-            PauseReason = "No Android device selected. Please go to Devices tab and select a connected device. (Nessun dispositivo Android selezionato)";
+            PauseReason = "No Android device selected. Please go to Devices tab and select a connected device.";
             return;
         }
 
@@ -672,7 +672,7 @@ public partial class DashboardViewModel : ViewModelBase
 
         if (deviceState is DeviceState.Unauthorized or DeviceState.Offline or DeviceState.Unreachable)
         {
-            PauseReason = $"Cannot start: device '{deviceName}' is {deviceState}. Please resolve in Devices tab. (Impossibile avviare: dispositivo in stato {deviceState})";
+            PauseReason = $"Cannot start: device '{deviceName}' is {deviceState}. Please resolve in Devices tab.";
             return;
         }
 
@@ -703,7 +703,7 @@ public partial class DashboardViewModel : ViewModelBase
                 {
                     // Blocking warmup required when FastLoop is disabled (every cycle needs LLM)
                     AgentStateText = "WARMUP LLM";
-                    AgentDetailText = $"Caricamento e pre-riscaldamento del modello locale '{modelId}' in corso...";
+                    AgentDetailText = $"Loading and pre-warming local model '{modelId}'...";
                     IsLlmWarmingUp = true;
                     try
                     {
@@ -716,7 +716,7 @@ public partial class DashboardViewModel : ViewModelBase
                     }
                     catch (Exception ex)
                     {
-                        PauseReason = $"Caricamento/Warmup modello fallito: {ex.Message}";
+                        PauseReason = $"Model loading/warmup failed: {ex.Message}";
                         State = AutomationState.Error;
                         UpdateAgentDisplayState();
                         return;
@@ -768,7 +768,7 @@ public partial class DashboardViewModel : ViewModelBase
         }
         catch (Exception ex)
         {
-            PauseReason = $"Impossibile avviare l'agente: {ex.Message}";
+            PauseReason = $"Cannot start agent: {ex.Message}";
             State = AutomationState.Error;
             UpdateAgentDisplayState();
         }
@@ -777,7 +777,7 @@ public partial class DashboardViewModel : ViewModelBase
     [RelayCommand(AllowConcurrentExecutions = false)]
     public async Task PauseAutomationAsync()
     {
-        await _engine.PauseAsync("Automazione messa in pausa dall'utente.");
+        await _engine.PauseAsync("Automation paused by the user.");
     }
 
     [RelayCommand(AllowConcurrentExecutions = false)]
@@ -795,7 +795,7 @@ public partial class DashboardViewModel : ViewModelBase
         }
         catch (Exception ex)
         {
-            PauseReason = $"Arresto completato: {ex.Message}";
+            PauseReason = $"Shutdown complete: {ex.Message}";
         }
         finally
         {
@@ -819,7 +819,7 @@ public partial class DashboardViewModel : ViewModelBase
         }
         catch (Exception ex)
         {
-            PauseReason = $"Emergenza completata: {ex.Message}";
+            PauseReason = $"Emergency shutdown complete: {ex.Message}";
         }
         finally
         {

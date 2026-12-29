@@ -7,8 +7,8 @@
     <Grid RowDefinitions="Auto,Auto,*,Auto" Margin="24">
         <!-- Header -->
         <StackPanel Grid.Row="0" Spacing="8" Margin="0,0,0,12">
-            <TextBlock Classes="section-title" Text="Gestione Dispositivi Android"/>
-            <TextBlock Text="Rileva, connetti e imposta il dispositivo Android target su cui eseguire l'automazione."/>
+            <TextBlock Classes="section-title" Text="Android Device Management"/>
+            <TextBlock Text="Detect, connect and set the target Android device on which to run the automation."/>
         </StackPanel>
 
         <!-- Active Device Autoritative Banner -->
@@ -16,7 +16,7 @@
             <Grid ColumnDefinitions="Auto,*,Auto">
                 <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
                     <Border Classes="chip" Padding="8,4">
-                        <TextBlock Classes="chip-text success-text" Text="Dispositivo attivo"/>
+                        <TextBlock Classes="chip-text success-text" Text="Active device"/>
                     </Border>
                     <StackPanel Spacing="2" VerticalAlignment="Center">
                         <StackPanel Orientation="Horizontal" Spacing="8">
@@ -28,10 +28,10 @@
 
                 <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
                     <Border Classes="chip" Padding="8,4">
-                        <TextBlock Classes="chip-text" Text="{Binding ActiveConnectionType, StringFormat='Connessione: {0}'}"/>
+                        <TextBlock Classes="chip-text" Text="{Binding ActiveConnectionType, StringFormat='Connection: {0}'}"/>
                     </Border>
                     <Border Classes="chip" Padding="8,4">
-                        <TextBlock Classes="chip-text" Text="{Binding ActiveDeviceStatus, StringFormat='Stato: {0}'}"/>
+                        <TextBlock Classes="chip-text" Text="{Binding ActiveDeviceStatus, StringFormat='Status: {0}'}"/>
                     </Border>
                 </StackPanel>
             </Grid>
@@ -43,8 +43,8 @@
             <Border Grid.Column="0" Classes="card" Padding="16" Margin="0,0,12,0">
                 <Grid RowDefinitions="Auto,*">
                     <DockPanel Grid.Row="0" Margin="0,0,0,12">
-                        <Button DockPanel.Dock="Right" Classes="tonal" Content="Aggiorna Dispositivi" Command="{Binding RefreshDevicesCommand}" Padding="14,6"/>
-                        <TextBlock Classes="section-title" Text="Dispositivi Rilevati (USB e Wireless)" VerticalAlignment="Center"/>
+                        <Button DockPanel.Dock="Right" Classes="tonal" Content="Refresh devices" Command="{Binding RefreshDevicesCommand}" Padding="14,6"/>
+                        <TextBlock Classes="section-title" Text="Detected Devices (USB &amp; Wireless)" VerticalAlignment="Center"/>
                     </DockPanel>
 
                     <ListBox Grid.Row="1" ItemsSource="{Binding Devices}" SelectedItem="{Binding SelectedDevice}">
@@ -57,11 +57,11 @@
                                                 <TextBlock Text="{Binding DisplayName}"/>
                                                 <!-- ACTIVE BADGE -->
                                                 <Border Classes="chip" Padding="6,2" IsVisible="{Binding IsActive}">
-                                                    <TextBlock Classes="chip-text success-text" Text="Attivo"/>
+                                                    <TextBlock Classes="chip-text success-text" Text="Active"/>
                                                 </Border>
                                             </StackPanel>
                                             <TextBlock Text="{Binding Serial, StringFormat='Seriale: {0}'}"/>
-                                            <TextBlock Text="{Binding ScreenResolution, StringFormat='Risoluzione: {0}'}"/>
+                                            <TextBlock Text="{Binding ScreenResolution, StringFormat='Resolution: {0}'}"/>
                                         </StackPanel>
 
                                         <StackPanel Grid.Column="1" Spacing="6" VerticalAlignment="Center" HorizontalAlignment="Right">
@@ -74,7 +74,7 @@
                                                 </Border>
                                             </StackPanel>
 
-                                            <Button Classes="primary" Content="Imposta come Attivo"
+                                            <Button Classes="primary" Content="Set as active"
                                                     Command="{Binding $parent[UserControl].((vm:DeviceSelectionViewModel)DataContext).SetActiveDeviceItemCommand}"
                                                     CommandParameter="{Binding}"
                                                     IsVisible="{Binding !IsActive}" Padding="10,3" HorizontalAlignment="Right"/>
@@ -90,11 +90,11 @@
             <!-- Right: Wireless Connect Panel -->
             <Border Grid.Column="1" Classes="card" Padding="16">
                 <StackPanel Spacing="14">
-                    <TextBlock Classes="section-title" Text="Connessione Wi-Fi (Opzionale)"/>
-                    <TextBlock Text="Se il telefono è collegato tramite cavo USB non occorre compilare questa sezione." TextWrapping="Wrap"/>
+                    <TextBlock Classes="section-title" Text="Wi-Fi Connection (optional)"/>
+                    <TextBlock Text="If the phone is connected via USB cable, you do not need to fill in this section." TextWrapping="Wrap"/>
 
                     <StackPanel Spacing="6">
-                        <TextBlock Classes="caption" Text="IP Dispositivo"/>
+                        <TextBlock Classes="caption" Text="Device IP"/>
                         <TextBox Text="{Binding WirelessHost}"/>
                     </StackPanel>
 
@@ -103,7 +103,7 @@
                         <TextBox Text="{Binding WirelessPort}"/>
                     </StackPanel>
 
-                    <Button Classes="tonal" Content="Connetti via Wi-Fi" Command="{Binding ConnectWirelessCommand}"
+                    <Button Classes="tonal" Content="Connect via Wi-Fi" Command="{Binding ConnectWirelessCommand}"
                             HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Padding="10"/>
 
                     <Separator/>
@@ -114,7 +114,7 @@
                         <TextBox Text="{Binding PairingCode}"/>
                     </StackPanel>
 
-                    <Button Classes="tonal" Content="Accoppia Dispositivo" Command="{Binding PairWirelessCommand}"
+                    <Button Classes="tonal" Content="Pair device" Command="{Binding PairWirelessCommand}"
                             HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Padding="10"/>
                 </StackPanel>
             </Border>
@@ -123,8 +123,8 @@
         <!-- Footer -->
         <DockPanel Grid.Row="3">
             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="10">
-                <Button Classes="tonal" Content="Verifica Dispositivo" Command="{Binding VerifyDeviceCommand}" Padding="14,10"/>
-                <Button Classes="primary" Content="Imposta come Dispositivo Attivo" Command="{Binding SaveSelectionCommand}" Padding="16,10"/>
+                <Button Classes="tonal" Content="Verify device" Command="{Binding VerifyDeviceCommand}" Padding="14,10"/>
+                <Button Classes="primary" Content="Set as active device" Command="{Binding SaveSelectionCommand}" Padding="16,10"/>
             </StackPanel>
             <TextBlock Text="{Binding StatusMessage}" VerticalAlignment="Center"/>
         </DockPanel>

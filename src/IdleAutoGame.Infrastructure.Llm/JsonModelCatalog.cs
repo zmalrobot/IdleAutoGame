@@ -82,7 +82,7 @@ public sealed class JsonModelCatalog : IModelCatalog
             LicenseUrl = "https://www.apache.org/licenses/LICENSE-2.0",
             SpeedTier = SpeedTier.Fast,
             QualityTier = QualityTier.High,
-            Description = "Leader mondiale sotto i 4B per agenti GUI. Supporta aspect-ratio dinamico per smartphone 20:9 con OCR nitido e rigorosa aderenza JSON."
+            Description = "World leader under 4B for GUI agents. Supports dynamic aspect ratios for 20:9 smartphones with crisp OCR and strict JSON adherence."
         },
         new LocalModel
         {
@@ -113,7 +113,7 @@ public sealed class JsonModelCatalog : IModelCatalog
             LicenseUrl = "https://www.apache.org/licenses/LICENSE-2.0",
             SpeedTier = SpeedTier.Fast,
             QualityTier = QualityTier.Medium,
-            Description = "Modello compatto ultra-leggero HuggingFaceTB con encoder SigLIP. Minimo consumo di memoria per laptop e PC datati con fallback CPU."
+            Description = "Ultra-light compact HuggingFaceTB model with SigLIP encoder. Minimal memory use for old laptops and PCs with CPU fallback."
         },
 
         // =====================================================================
@@ -179,7 +179,7 @@ public sealed class JsonModelCatalog : IModelCatalog
             LicenseUrl = "https://www.apache.org/licenses/LICENSE-2.0",
             SpeedTier = SpeedTier.Medium,
             QualityTier = QualityTier.High,
-            Description = "Frontier vision model OpenGVLab basato su dynamic high-res tiling. Superiore nel rilevamento di micro-icone, badge e dettagli HUD semitrasparenti."
+            Description = "OpenGVLab frontier vision model based on dynamic high-res tiling. Superior at detecting micro-icons, badges and semi-transparent HUD details."
         },
 
         // =====================================================================
@@ -214,7 +214,7 @@ public sealed class JsonModelCatalog : IModelCatalog
             LicenseUrl = "https://www.apache.org/licenses/LICENSE-2.0",
             SpeedTier = SpeedTier.Fast,
             QualityTier = QualityTier.High,
-            Description = "Capacità visiva e di ragionamento frontier paragonabile a modelli cloud. Zero allucinazioni, strategie complesse multi-step e totale assenza di loop."
+            Description = "Frontier visual and reasoning capability comparable to cloud models. Zero hallucinations, complex multi-step strategies and no loops at all."
         },
         new LocalModel
         {
@@ -245,7 +245,7 @@ public sealed class JsonModelCatalog : IModelCatalog
             LicenseUrl = "https://www.apache.org/licenses/LICENSE-2.0",
             SpeedTier = SpeedTier.Medium,
             QualityTier = QualityTier.High,
-            Description = "Modello vision denso da 14B/26B con precisione spaziale sub-pixel. Eccellente bilanciamento tra velocità e memoria per sistemi ad alte prestazioni."
+            Description = "Dense 14B/26B vision model with sub-pixel spatial precision. Excellent speed-memory balance for high-performance systems."
         }
     ];
 

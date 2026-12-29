@@ -335,7 +335,7 @@ public class AiDecisionDetailsViewModelTests
 
         vm.HasScreenshot.Should().BeFalse();
         vm.LatestScreenshotBitmap.Should().BeNull();
-        vm.LatestScreenshotStatus.Should().Be("Nessuno screenshot disponibile");
+        vm.LatestScreenshotStatus.Should().Be("No screenshot available");
         vm.LatestScreenshotTimestamp.Should().Be("-");
         vm.LatestScreenshotResolution.Should().Be("-");
         vm.LatestScreenshotDevice.Should().Be("-");
@@ -373,7 +373,7 @@ public class AiDecisionDetailsViewModelTests
         });
 
         vm.HasScreenshot.Should().BeFalse();
-        vm.LatestScreenshotStatus.Should().Contain("vuoto o non valido");
+        vm.LatestScreenshotStatus.Should().Contain("empty or invalid");
         vm.LatestScreenshotBitmap.Should().BeNull();
     }
 
@@ -409,8 +409,8 @@ public class AiDecisionDetailsViewModelTests
         vm.LatestScreenshotBitmap.Should().BeSameAs(b1);
         vm.LatestScreenshotResolution.Should().Be("1080 × 2400");
         vm.LatestScreenshotDevice.Should().Be("emulator-5554");
-        vm.LatestScreenshotCycle.Should().Be("Ciclo #1");
-        vm.LatestScreenshotStatus.Should().Be("Disponibile");
+        vm.LatestScreenshotCycle.Should().Be("Cycle #1");
+        vm.LatestScreenshotStatus.Should().Be("Available");
 
         // Now capture second screenshot: must replace b1 with b2
         var screenshot2 = new ScreenshotData
@@ -427,7 +427,7 @@ public class AiDecisionDetailsViewModelTests
 
         vm.LatestScreenshotBitmap.Should().BeSameAs(b2);
         vm.LatestScreenshotResolution.Should().Be("1440 × 2560");
-        vm.LatestScreenshotCycle.Should().Be("Ciclo #2");
+        vm.LatestScreenshotCycle.Should().Be("Cycle #2");
     }
 
     [Fact]
@@ -456,7 +456,7 @@ public class AiDecisionDetailsViewModelTests
             DeviceSerial = "dev-1"
         });
 
-        vm.LatestScreenshotCycle.Should().Be("Ciclo #10");
+        vm.LatestScreenshotCycle.Should().Be("Cycle #10");
         vm.LatestScreenshotBitmap.Should().BeSameAs(b10);
 
         // Belated cycle 8 arrives out of order
@@ -470,7 +470,7 @@ public class AiDecisionDetailsViewModelTests
         });
 
         // Cycle 8 MUST be dropped; cycle 10 remains
-        vm.LatestScreenshotCycle.Should().Be("Ciclo #10");
+        vm.LatestScreenshotCycle.Should().Be("Cycle #10");
         vm.LatestScreenshotBitmap.Should().BeSameAs(b10);
     }
 
@@ -497,7 +497,7 @@ public class AiDecisionDetailsViewModelTests
 
         vm.HasScreenshot.Should().BeTrue();
         vm.LatestScreenshotBitmap.Should().BeSameAs(b);
-        vm.LatestScreenshotStatus.Should().Be("In pausa (ultimo frame mantenuto)");
+        vm.LatestScreenshotStatus.Should().Be("Paused (last frame kept)");
     }
 
     [Fact]
@@ -523,7 +523,7 @@ public class AiDecisionDetailsViewModelTests
 
         vm.HasScreenshot.Should().BeFalse();
         vm.LatestScreenshotBitmap.Should().BeNull();
-        vm.LatestScreenshotStatus.Should().Be("Nessuno screenshot disponibile");
+        vm.LatestScreenshotStatus.Should().Be("No screenshot available");
     }
 
     [Fact]
@@ -576,7 +576,7 @@ public class AiDecisionDetailsViewModelTests
 
         // Only 1 frame active, latest cycle is 500
         vm.HasScreenshot.Should().BeTrue();
-        vm.LatestScreenshotCycle.Should().Be("Ciclo #500");
+        vm.LatestScreenshotCycle.Should().Be("Cycle #500");
         vm.LatestScreenshotBitmap.Should().BeSameAs(b);
     }
 

@@ -129,7 +129,7 @@ public class SettingsViewModelTests
 
         _viewModel.ResetGenericSystemPrompt();
         _viewModel.GenericSystemPrompt.Should().Be(LlmSettings.DefaultGenericSystemPrompt);
-        _viewModel.StatusMessage.Should().Contain("Prompt generico ripristinato");
+        _viewModel.StatusMessage.Should().Contain("Generic prompt restored");
     }
 
     [Fact]
@@ -197,9 +197,9 @@ public class SettingsViewModelTests
         _viewModel.ModifiedMicroPromptsCount.Should().Be(0);
 
         // Filter by Generico
-        _viewModel.SelectedPromptCategory = "Generico";
+        _viewModel.SelectedPromptCategory = "Generic";
         _viewModel.FilteredMicroPrompts.Should().HaveCount(10);
-        _viewModel.FilteredMicroPrompts.Should().OnlyContain(p => p.Category == "Generico");
+        _viewModel.FilteredMicroPrompts.Should().OnlyContain(p => p.Category == "Generic");
 
         // Filter by Tap Titans 2
         _viewModel.SelectedPromptCategory = "Tap Titans 2";

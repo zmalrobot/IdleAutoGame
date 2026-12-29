@@ -29,9 +29,17 @@ HEX_RE = re.compile(r'#[0-9A-Fa-f]{6}')
 RESOURCE_RE = re.compile(r'(?:DynamicResource|StaticResource)\s+(?:\{)?\s*([A-Za-z0-9_]+)')
 FLUENT_BUILTINS = {"SystemAccentBrush", "ThemeVariantBrush", "TextPrimaryBrush"}  # extend if build complains
 
+def _norm_binding(b):
+    # i18n may translate display-only segments (StringFormat/FallbackValue/TargetNullValue);
+    # the functional contract is the binding path + mode, so compare those only.
+    # Note: BINDING_RE truncates captures at nested braces (e.g. '{0}' in StringFormat),
+    # so strip these segments to end-of-fragment rather than requiring a closing quote.
+    b = re.sub(r",\s*(?:StringFormat|FallbackValue|TargetNullValue)=.*$", "", b)
+    return " ".join(b.split())
+
 def check(name, new_text, old_text):
     problems = []
-    if sorted(set(BINDING_RE.findall(new_text))) != sorted(set(BINDING_RE.findall(old_text))):
+    if sorted({_norm_binding(x) for x in BINDING_RE.findall(new_text)}) != sorted({_norm_binding(x) for x in BINDING_RE.findall(old_text)}):
         problems.append("BINDING DRIFT")
     # DynamicResource/Binding values are theme- or VM-driven, not static styling;
     # only literal values (hex / fixed sizes) count as "static" clutter. This lets

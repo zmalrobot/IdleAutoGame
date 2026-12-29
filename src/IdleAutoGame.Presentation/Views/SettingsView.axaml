@@ -18,13 +18,13 @@
                     <ScrollViewer Margin="0,16,0,0">
                         <StackPanel Spacing="16" MaxWidth="600" HorizontalAlignment="Left">
                             <StackPanel Spacing="6">
-                                <TextBlock Classes="caption" Text="Locale / Lingua dell'interfaccia"/>
+                                <TextBlock Classes="caption" Text="Locale / interface language"/>
                                 <ComboBox ItemsSource="{Binding AvailableLocales}"
                                           SelectedItem="{Binding Locale}"
                                           HorizontalAlignment="Stretch"/>
                             </StackPanel>
                             <StackPanel Spacing="6">
-                                <TextBlock Classes="caption" Text="Politica di errore ('pause', 'stop', 'ignore')"/>
+                                <TextBlock Classes="caption" Text="Error policy ('pause', 'stop', 'ignore')"/>
                                 <ComboBox ItemsSource="{Binding AvailableErrorPolicies}"
                                           SelectedItem="{Binding ErrorPolicy}"
                                           HorizontalAlignment="Stretch"/>
@@ -35,13 +35,13 @@
                 </TabItem>
 
                 <!-- Tab 2: LLM / Modelli locali -->
-                <TabItem Header="LLM / Modelli locali">
+                <TabItem Header="LLM / Local Models">
                     <ScrollViewer Margin="0,16,0,0">
                         <StackPanel Spacing="16">
                             <!-- Cloud & Remote Provider -->
                             <Border Classes="card" Padding="14">
                                 <StackPanel Spacing="12">
-                                    <TextBlock Classes="section-title" Text="Configurazione Provider LLM (Cloud / OpenAI / Local)"/>
+                                    <TextBlock Classes="section-title" Text="LLM provider configuration (cloud / OpenAI / local)"/>
                                     <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto" Margin="0,4,0,0">
                                         <StackPanel Grid.Row="0" Grid.Column="0" Spacing="4" Margin="0,0,8,8">
                                             <TextBlock Classes="caption" Text="Provider (LLamaSharp, openai, llama.cpp)"/>
@@ -66,7 +66,7 @@
                                             <TextBox Text="{Binding LlmMaxTokens}"/>
                                         </StackPanel>
                                         <StackPanel Grid.Row="2" Grid.Column="1" Spacing="4" Margin="0,0,0,0">
-                                            <TextBlock Classes="caption" Text="Timeout Inferenza (Secondi)"/>
+                                            <TextBlock Classes="caption" Text="Inference timeout (seconds)"/>
                                             <TextBox Text="{Binding LlmTimeoutSeconds}"/>
                                         </StackPanel>
                                     </Grid>
@@ -91,17 +91,17 @@
                                                 <TextBlock Text="{Binding ActiveVramProfile, StringFormat='Profilo VRAM: {0}'}"/>
                                             </StackPanel>
                                             <Border Classes="chip" Grid.Column="1" Padding="6,2" VerticalAlignment="Center" IsVisible="{Binding IsVulkanAvailable}">
-                                                <TextBlock Classes="chip-text success-text" Text="Vulkan disponibile"/>
+                                                <TextBlock Classes="chip-text success-text" Text="Vulkan available"/>
                                             </Border>
                                         </Grid>
                                     </Border>
 
                                     <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" Margin="0,4,0,0">
-                                        <!-- Usa GPU & Dispositivo -->
+                                        <!-- Use GPU & Device -->
                                         <StackPanel Grid.Row="0" Grid.Column="0" Spacing="6" Margin="0,0,8,8">
                                             <CheckBox IsChecked="{Binding UseGpu}" Content="Usa GPU (Accelerazione Vulkan)"
                                                       IsEnabled="{Binding !IsExecutionLocked}"/>
-                                            <TextBlock Classes="caption" Text="Dispositivo GPU"/>
+                                            <TextBlock Classes="caption" Text="GPU device"/>
                                             <ComboBox ItemsSource="{Binding AvailableGpuDevices}"
                                                       SelectedItem="{Binding SelectedGpuDevice}"
                                                       IsEnabled="{Binding !IsExecutionLocked}"
@@ -116,12 +116,12 @@
 
                                         <!-- Modalita Offload -->
                                         <StackPanel Grid.Row="0" Grid.Column="1" Spacing="6" Margin="0,0,0,8">
-                                            <TextBlock Classes="caption" Text="Modalità Offload GPU" Margin="0,4,0,0"/>
+                                            <TextBlock Classes="caption" Text="GPU offload mode" Margin="0,4,0,0"/>
                                             <ComboBox ItemsSource="{Binding AvailableOffloadModes}"
                                                       SelectedItem="{Binding GpuOffloadMode}"
                                                       IsEnabled="{Binding !IsExecutionLocked}"
                                                       HorizontalAlignment="Stretch"/>
-                                            <TextBlock Classes="hint" Text="Auto calcola dinamicamente i layer ottimali in base a modello e VRAM."/>
+                                            <TextBlock Classes="hint" Text="Automatically calculates the optimal layers dynamically based on the model and VRAM."/>
                                         </StackPanel>
 
                                         <!-- VRAM Riservata & Minima Libera -->
@@ -130,7 +130,7 @@
                                             <TextBox Text="{Binding GpuMemoryReserveMb}" IsEnabled="{Binding !IsExecutionLocked}"/>
                                         </StackPanel>
                                         <StackPanel Grid.Row="1" Grid.Column="1" Spacing="4" Margin="0,0,0,0">
-                                            <TextBlock Classes="caption" Text="VRAM Minima Libera Richiesta (MB)"/>
+                                            <TextBlock Classes="caption" Text="Minimum free VRAM required (MB)"/>
                                             <TextBox Text="{Binding GpuMinFreeMemoryMb}" IsEnabled="{Binding !IsExecutionLocked}"/>
                                         </StackPanel>
                                     </Grid>
@@ -141,7 +141,7 @@
                                                   IsEnabled="{Binding !IsExecutionLocked}"/>
                                         <CheckBox IsChecked="{Binding FallbackToCpu}" Content="Fallback su CPU se GPU fallisce"
                                                   IsEnabled="{Binding !IsExecutionLocked}"/>
-                                        <CheckBox IsChecked="{Binding FallbackToGpu}" Content="Usa GPU anche in fallback runtime"
+                                        <CheckBox IsChecked="{Binding FallbackToGpu}" Content="Use GPU even in runtime fallback"
                                                   IsEnabled="{Binding !IsExecutionLocked}"/>
                                     </StackPanel>
                                 </StackPanel>
@@ -151,13 +151,13 @@
                             <Border Classes="card" Padding="14">
                                 <StackPanel Spacing="12">
                                     <DockPanel>
-                                        <Button Classes="primary" DockPanel.Dock="Right" Content="Auto-Configura per il mio Hardware"
+                                        <Button Classes="primary" DockPanel.Dock="Right" Content="Auto-configure for my hardware"
                                                 Command="{Binding AutoConfigureLlmCommand}" Padding="12,6"/>
-                                        <TextBlock Classes="section-title" Text="Accelerazione Hardware &amp; Parametri llama.cpp" VerticalAlignment="Center"/>
+                                        <TextBlock Classes="section-title" Text="Hardware acceleration &amp; llama.cpp parameters" VerticalAlignment="Center"/>
                                     </DockPanel>
 
                                     <StackPanel Spacing="6">
-                                        <TextBlock Classes="caption" Text="Cartella Modelli GGUF"/>
+                                        <TextBlock Classes="caption" Text="GGUF models folder"/>
                                         <TextBox Text="{Binding ModelStorageDirectory}"/>
                                     </StackPanel>
 
@@ -198,10 +198,10 @@
                                     </Grid>
 
                                     <DockPanel Margin="0,4,0,0">
-                                        <Button Classes="tonal" DockPanel.Dock="Right" Content="Scarica Modello Attivo dalla RAM"
+                                        <Button Classes="tonal" DockPanel.Dock="Right" Content="Unload active model from RAM"
                                                 Command="{Binding UnloadActiveModelCommand}"
                                                 IsEnabled="{Binding IsModelLoadedInMemory}" Padding="10,4"/>
-                                        <TextBlock Text="Libera tutta la memoria RAM/VRAM allocata." VerticalAlignment="Center"/>
+                                        <TextBlock Text="Free all allocated RAM/VRAM memory." VerticalAlignment="Center"/>
                                     </DockPanel>
                                 </StackPanel>
                             </Border>
@@ -210,9 +210,9 @@
                             <Border Classes="card" Padding="14">
                                 <StackPanel Spacing="12">
                                     <DockPanel>
-                                        <Button Classes="tonal" DockPanel.Dock="Right" Content="Aggiorna Lista Modelli"
+                                        <Button Classes="tonal" DockPanel.Dock="Right" Content="Refresh model list"
                                                 Command="{Binding RefreshLocalModelsCommand}" Padding="10,4"/>
-                                        <TextBlock Classes="section-title" Text="Catalogo Modelli GGUF &amp; Gestione Disco" VerticalAlignment="Center"/>
+                                        <TextBlock Classes="section-title" Text="GGUF Model Catalog &amp; Disk Management" VerticalAlignment="Center"/>
                                     </DockPanel>
 
                                     <ItemsControl ItemsSource="{Binding LocalModels}">
@@ -241,14 +241,14 @@
                                                         </StackPanel>
 
                                                         <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                                                            <Button Classes="primary" Content="Scarica"
+                                                            <Button Classes="primary" Content="Download"
                                                                     Command="{Binding $parent[UserControl].((vm:SettingsViewModel)DataContext).DownloadModelCommand}"
                                                                     CommandParameter="{Binding}" Padding="8,4"/>
-                                                            <Button Classes="tonal" Content="Attiva"
+                                                            <Button Classes="tonal" Content="Activate"
                                                                     Command="{Binding $parent[UserControl].((vm:SettingsViewModel)DataContext).SelectActiveModelCommand}"
                                                                     CommandParameter="{Binding}"
                                                                     IsEnabled="{Binding !$parent[UserControl].((vm:SettingsViewModel)DataContext).IsModelLoadedInMemory}" Padding="8,4"/>
-                                                            <Button Classes="danger" Content="Elimina"
+                                                            <Button Classes="danger" Content="Delete"
                                                                     Command="{Binding $parent[UserControl].((vm:SettingsViewModel)DataContext).DeleteModelCommand}"
                                                                     CommandParameter="{Binding}" Padding="8,4"/>
                                                         </StackPanel>
@@ -264,11 +264,11 @@
                             <Border Classes="card" Padding="14">
                                 <StackPanel Spacing="12">
                                     <DockPanel>
-                                        <Button Classes="tonal" DockPanel.Dock="Right" Content="Ripristina Prompt Predefinito"
+                                        <Button Classes="tonal" DockPanel.Dock="Right" Content="Restore default prompt"
                                                 Command="{Binding ResetGenericSystemPromptCommand}" Padding="10,4"/>
                                         <StackPanel Spacing="2">
-                                            <TextBlock Classes="section-title" Text="Prompt di Sistema Generico (Comune a tutti i giochi)"/>
-                                            <TextBlock Classes="body" Text="Istruisce il modello sul suo ruolo di agente autonomo, formato JSON di risposta, mosse e dati disponibili."/>
+                                            <TextBlock Classes="section-title" Text="Generic System Prompt (shared by all games)"/>
+                                            <TextBlock Classes="body" Text="Instructs the model on its role as an autonomous agent, the JSON response format, moves and available data."/>
                                         </StackPanel>
                                     </DockPanel>
 
@@ -285,7 +285,7 @@
                                             <TextBlock Text="{Binding GenericPromptCharCount, StringFormat='Caratteri: {0:N0}'}"/>
                                             <TextBlock Text="{Binding EstimatedTokenCount, StringFormat='Token stimati: ~{0:N0}'}"/>
                                         </StackPanel>
-                                        <TextBlock Classes="hint" Text="Questo prompt viene combinato dinamicamente con le regole specifiche del gioco attivo." VerticalAlignment="Center"/>
+                                        <TextBlock Classes="hint" Text="This prompt is combined dynamically with the specific rules of the active game." VerticalAlignment="Center"/>
                                     </DockPanel>
                                 </StackPanel>
                             </Border>
@@ -314,14 +314,14 @@
                                 </StackPanel>
 
                                 <!-- Search -->
-                                <TextBox Grid.Column="2" Text="{Binding PromptSearchText}" Watermark="Cerca micro-prompt per nome, chiave o descrizione..." Margin="0,0,16,0"/>
+                                <TextBox Grid.Column="2" Text="{Binding PromptSearchText}" Watermark="Search micro-prompts by name, key or description..." Margin="0,0,16,0"/>
 
                                 <!-- Counter badge & Global Reset -->
                                 <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
                                     <Border Classes="chip" Padding="8,4">
                                         <TextBlock Classes="chip-text" Text="{Binding ModifiedMicroPromptsCount, StringFormat='Modificati: {0}'}"/>
                                     </Border>
-                                    <Button Classes="tonal" Content="Ripristina Tutti" Command="{Binding ResetAllMicroPromptsCommand}" Padding="10,6"/>
+                                    <Button Classes="tonal" Content="Restore all" Command="{Binding ResetAllMicroPromptsCommand}" Padding="10,6"/>
                                 </StackPanel>
                             </Grid>
                         </Border>
@@ -364,12 +364,12 @@
                                     <StackPanel Grid.Row="0" Spacing="6" Margin="0,0,0,10">
                                         <DockPanel>
                                             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8">
-                                                <Button Classes="tonal" Content="Copia" Command="{Binding $parent[UserControl].((vm:SettingsViewModel)DataContext).CopySelectedMicroPromptCommand}" Padding="10,4"/>
-                                                <Button Classes="tonal" Content="Ripristina al Default" Command="{Binding $parent[UserControl].((vm:SettingsViewModel)DataContext).ResetSelectedMicroPromptCommand}"
+                                                <Button Classes="tonal" Content="Copy" Command="{Binding $parent[UserControl].((vm:SettingsViewModel)DataContext).CopySelectedMicroPromptCommand}" Padding="10,4"/>
+                                                <Button Classes="tonal" Content="Restore to default" Command="{Binding $parent[UserControl].((vm:SettingsViewModel)DataContext).ResetSelectedMicroPromptCommand}"
                                                         IsEnabled="{Binding IsModified}" Padding="10,4"/>
                                             </StackPanel>
                                             <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                                                <TextBlock Text="{Binding Name, FallbackValue='Seleziona un micro-prompt'}"/>
+                                                <TextBlock Text="{Binding Name, FallbackValue='Select a micro-prompt'}"/>
                                                 <Border Classes="chip" Padding="6,2" VerticalAlignment="Center">
                                                     <TextBlock Classes="chip-text" Text="{Binding Key, StringFormat='key: {0}'}" FontFamily="Consolas, monospace"/>
                                                 </Border>
@@ -394,7 +394,7 @@
                                             <Border Classes="chip" Padding="6,2">
                                                 <TextBlock Classes="chip-text" Text="{Binding StatusBadge}" Foreground="{Binding StatusBadgeColor}"/>
                                             </Border>
-                                            <TextBlock Classes="hint" Text="Modifica il testo per personalizzare il comportamento di questo modulo per l'LLM." VerticalAlignment="Center"/>
+                                            <TextBlock Classes="hint" Text="Edit the text to customize this module's behavior for the LLM." VerticalAlignment="Center"/>
                                         </StackPanel>
                                     </DockPanel>
                                 </Grid>
@@ -403,18 +403,18 @@
                     </Grid>
                 </TabItem>
 
-                <!-- Tab 3: Dispositivo / ADB -->
-                <TabItem Header="Dispositivo / ADB">
+                <!-- Tab 3: Device / ADB -->
+                <TabItem Header="Device / ADB">
                     <ScrollViewer Margin="0,16,0,0">
                         <StackPanel Spacing="16" MaxWidth="600" HorizontalAlignment="Left">
                             <StackPanel Spacing="6">
-                                <TextBlock Classes="caption" Text="Preferenza di Connessione ('usb' o 'wireless')"/>
+                                <TextBlock Classes="caption" Text="Connection preference ('usb' or 'wireless')"/>
                                 <ComboBox ItemsSource="{Binding AvailableConnectionPreferences}"
                                           SelectedItem="{Binding ConnectionPreference}"
                                           HorizontalAlignment="Stretch"/>
                             </StackPanel>
                             <StackPanel Spacing="6">
-                                <TextBlock Classes="caption" Text="Seriale Dispositivo Predefinito (Opzionale)"/>
+                                <TextBlock Classes="caption" Text="Default device serial (optional)"/>
                                 <TextBox Text="{Binding DefaultDeviceSerial}"/>
                             </StackPanel>
                             <StackPanel Spacing="6">
@@ -426,32 +426,32 @@
                 </TabItem>
 
                 <!-- Tab 4: Giochi e Policy -->
-                <TabItem Header="Giochi e Policy">
+                <TabItem Header="Games &amp; Policy">
                     <ScrollViewer Margin="0,16,0,0">
                         <StackPanel Spacing="16" MaxWidth="600" HorizontalAlignment="Left">
                             <TextBlock Classes="section-title" Text="Motore Ibrido Fast-Loop (0 Token)"/>
                             <CheckBox IsChecked="{Binding EnableFastLoop}" Content="Abilita Fast-Loop Locale Deterministico (sub-secondo a 0 token)"/>
-                            <TextBlock Classes="body" Text="Se attivo, le azioni standard (combattimento, sblocco upgrade oro, inizio boss) vengono eseguite localmente ad alta frequenza senza chiamare l'LLM, passando al VLM supervisore solo per popup, finestre sconosciute o stalli prolungati." TextWrapping="Wrap"/>
+                            <TextBlock Classes="body" Text="When enabled, standard actions (combat, gold upgrade unlocks, boss start) are executed locally at high frequency without calling the LLM, falling back to the supervisor VLM only for popups, unknown windows or prolonged stalls." TextWrapping="Wrap"/>
 
                             <StackPanel Spacing="6">
-                                <TextBlock Classes="caption" Text="Intervallo Cicli Supervisione Periodica VLM (GPU)"/>
+                                <TextBlock Classes="caption" Text="VLM periodic supervision cycle interval (GPU)"/>
                                 <TextBox Text="{Binding PeriodicSupervisorIntervalCycles}"/>
-                                <TextBlock Classes="body" Text="Ogni N cicli di Fast-Loop, il motore cede la decisione al VLM multimodale su GPU per verificare la progressione visiva (imposta 0 per disattivare)." TextWrapping="Wrap"/>
+                                <TextBlock Classes="body" Text="Every N Fast-Loop cycles, the engine hands the decision over to the multimodal VLM on GPU to verify visual progression (set to 0 to disable)." TextWrapping="Wrap"/>
                             </StackPanel>
                             <Separator/>
 
                             <StackPanel Spacing="6">
-                                <TextBlock Classes="caption" Text="Intervallo di Osservazione Screenshot (Secondi)"/>
+                                <TextBlock Classes="caption" Text="Screenshot observation interval (seconds)"/>
                                 <TextBox Text="{Binding ObservationIntervalSeconds}"/>
                             </StackPanel>
                             <StackPanel Spacing="6">
-                                <TextBlock Classes="caption" Text="Stati Sconosciuti Consecutivi Massimi prima della Pausa"/>
+                                <TextBlock Classes="caption" Text="Maximum consecutive unknown states before pause"/>
                                 <TextBox Text="{Binding MaxConsecutiveUnknownStates}"/>
                             </StackPanel>
 
                             <Separator/>
-                            <TextBlock Classes="section-title" Text="Android Activity Guard (Sicurezza Anti-Escursione Fuori dal Gioco)"/>
-                            <CheckBox IsChecked="{Binding EnableActivityGuard}" Content="Abilita Android Activity Guard (Monitoraggio Foreground)"/>
+                            <TextBlock Classes="section-title" Text="Android Activity Guard (anti-tampering security outside the game)"/>
+                            <CheckBox IsChecked="{Binding EnableActivityGuard}" Content="Enable Android Activity Guard (foreground monitoring)"/>
                             <StackPanel Spacing="6">
                                 <TextBlock Classes="caption" Text="Intervallo Polling Activity (Secondi)"/>
                                 <TextBox Text="{Binding ActivityCheckIntervalSeconds}"/>
@@ -466,26 +466,26 @@
                             </StackPanel>
 
                             <Separator/>
-                            <TextBlock Classes="section-title" Text="Timing azioni — gesture e input"/>
+                            <TextBlock Classes="section-title" Text="Action timing — gestures and input"/>
 
                             <StackPanel Spacing="6">
                                 <TextBlock Classes="caption" Text="Intervallo Double Tap (ms, default 120)"/>
                                 <TextBox Text="{Binding DoubleTapIntervalMs}"/>
                             </StackPanel>
                             <StackPanel Spacing="6">
-                                <TextBlock Classes="caption" Text="Durata Long Press predefinita (ms, default 1000)"/>
+                                <TextBlock Classes="caption" Text="Default long press duration (ms, default 1000)"/>
                                 <TextBox Text="{Binding DefaultLongPressDurationMs}"/>
                             </StackPanel>
                             <StackPanel Spacing="6">
-                                <TextBlock Classes="caption" Text="Durata Swipe predefinita (ms, default 300)"/>
+                                <TextBlock Classes="caption" Text="Default swipe duration (ms, default 300)"/>
                                 <TextBox Text="{Binding DefaultSwipeDurationMs}"/>
                             </StackPanel>
                             <StackPanel Spacing="6">
-                                <TextBlock Classes="caption" Text="Durata Drag predefinita (ms, default 1000)"/>
+                                <TextBlock Classes="caption" Text="Default drag duration (ms, default 1000)"/>
                                 <TextBox Text="{Binding DefaultDragDurationMs}"/>
                             </StackPanel>
                             <StackPanel Spacing="6">
-                                <TextBlock Classes="caption" Text="Durata Scroll predefinita (ms, default 400)"/>
+                                <TextBlock Classes="caption" Text="Default scroll duration (ms, default 400)"/>
                                 <TextBox Text="{Binding DefaultScrollDurationMs}"/>
                             </StackPanel>
                             <StackPanel Spacing="6">
@@ -501,14 +501,14 @@
                                 <TextBox Text="{Binding MaxKeySequenceLength}"/>
                             </StackPanel>
                             <StackPanel Spacing="6">
-                                <TextBlock Classes="caption" Text="Timeout Esecuzione Azione (s, default 15)"/>
+                                <TextBlock Classes="caption" Text="Action execution timeout (s, default 15)"/>
                                 <TextBox Text="{Binding ActionExecutionTimeoutSeconds}"/>
                             </StackPanel>
 
                             <Separator/>
                             <TextBlock Classes="section-title" Text="Policy Predefinite Valuta e Acquisti (Deny-by-Default)"/>
-                            <CheckBox IsChecked="{Binding AllowPremiumCurrencyDefault}" Content="Permetti all'LLM di usare currency premium (Predefinito: Disabilitato)"/>
-                            <CheckBox IsChecked="{Binding AllowCreditPurchasesDefault}" Content="Permetti all'LLM di acquistare crediti (Predefinito: Disabilitato)"/>
+                            <CheckBox IsChecked="{Binding AllowPremiumCurrencyDefault}" Content="Allow the LLM to use premium currency (default: disabled)"/>
+                            <CheckBox IsChecked="{Binding AllowCreditPurchasesDefault}" Content="Allow the LLM to purchase credits (default: disabled)"/>
                         </StackPanel>
                     </ScrollViewer>
                 </TabItem>
@@ -524,15 +524,15 @@
                                           HorizontalAlignment="Stretch"/>
                             </StackPanel>
                             <StackPanel Spacing="6">
-                                <TextBlock Classes="caption" Text="Giorni di Conservazione Cronologia (Retention Days)"/>
+                                <TextBlock Classes="caption" Text="History retention days"/>
                                 <TextBox Text="{Binding RetentionDays}"/>
                             </StackPanel>
                             <StackPanel Spacing="6">
-                                <TextBlock Classes="caption" Text="Numero Cicli Mantenuti in Memoria (History Length)"/>
+                                <TextBlock Classes="caption" Text="Number of cycles kept in memory"/>
                                 <TextBox Text="{Binding HistoryLength}"/>
                             </StackPanel>
-                            <CheckBox IsChecked="{Binding SaveScreenshots}" Content="Archivia file PNG degli screenshot su disco per audit/replay"/>
-                            <CheckBox IsChecked="{Binding SaveRawLlmOutput}" Content="Registra stream e raw output completo LLM nei log diagnostici"/>
+                            <CheckBox IsChecked="{Binding SaveScreenshots}" Content="Archive screenshot PNG files on disk for audit/replay"/>
+                            <CheckBox IsChecked="{Binding SaveRawLlmOutput}" Content="Record stream and full LLM raw output in diagnostic logs"/>
                         </StackPanel>
                     </ScrollViewer>
                 </TabItem>
@@ -547,8 +547,8 @@
                                           SelectedItem="{Binding Theme}"
                                           HorizontalAlignment="Stretch"/>
                             </StackPanel>
-                            <CheckBox IsChecked="{Binding ShowConfidence}" Content="Mostra Badge di Confidenza nella Dashboard"/>
-                            <CheckBox IsChecked="{Binding ShowRawResponse}" Content="Mostra JSON Risposta Grezza nel Pannello Ispettore"/>
+                            <CheckBox IsChecked="{Binding ShowConfidence}" Content="Show confidence badge on the dashboard"/>
+                            <CheckBox IsChecked="{Binding ShowRawResponse}" Content="Show raw response JSON in the inspector panel"/>
                             <StackPanel Spacing="6">
                                 <TextBlock Classes="caption" Text="Dimensione Massima Buffer Raw Output Streaming (caratteri)"/>
                                 <TextBox Text="{Binding MaxVisibleRawOutputCharacters}"/>

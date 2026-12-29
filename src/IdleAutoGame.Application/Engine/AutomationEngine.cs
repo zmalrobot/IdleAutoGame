@@ -237,7 +237,7 @@ public sealed class AutomationEngine : IAutomationEngine, IDisposable
                 {
                     _state = AutomationState.Idle;
                 }
-                throw new InvalidOperationException($"Impossibile avviare la sessione di automazione: {lockResult.Message}");
+                throw new InvalidOperationException($"Cannot start the automation session: {lockResult.Message}");
             }
             _executionGuard.TransitionState(ApplicationRuntimeState.Running);
         }
@@ -407,7 +407,7 @@ public sealed class AutomationEngine : IAutomationEngine, IDisposable
         lock (_stateLock)
         {
             _loopBreakerGuard.Reset();
-            _pauseReason = "Automazione arrestata dall'utente.";
+            _pauseReason = "Automation stopped by the user.";
             State = AutomationState.Stopped;
         }
 
@@ -429,7 +429,7 @@ public sealed class AutomationEngine : IAutomationEngine, IDisposable
         {
             if (_state is AutomationState.Idle or AutomationState.Stopped) return;
             State = AutomationState.Stopping;
-            _pauseReason = "Arresto di Emergenza richiesto dall'utente";
+            _pauseReason = "Emergency shutdown requested by the user";
         }
 
         _executionGuard?.TransitionState(ApplicationRuntimeState.EmergencyStopping, _pauseReason);
@@ -468,7 +468,7 @@ public sealed class AutomationEngine : IAutomationEngine, IDisposable
             _loopBreakerGuard.Reset();
             _consecutiveErrors = 0;
             _consecutiveUnknownStates = 0;
-            _pauseReason = "Arresto di emergenza completato. Sistema in sicurezza.";
+            _pauseReason = "Emergency shutdown complete. System safe.";
             State = AutomationState.Stopped;
         }
 
@@ -686,7 +686,7 @@ public sealed class AutomationEngine : IAutomationEngine, IDisposable
 
                         if (isPeriodicSupervisorCheckpoint)
                         {
-                            escalationReason = $"Controllo periodico di supervisione strategica VLM (Ciclo #{cycleNumber})";
+                            escalationReason = $"Periodic strategic VLM supervision check (Cycle #{cycleNumber})";
                         }
                         else
                         {
@@ -960,7 +960,7 @@ public sealed class AutomationEngine : IAutomationEngine, IDisposable
                             Action = parsedAction,
                             ValidationPassed = validationPassed,
                             ActionExecuted = actionExecuted,
-                            ExecutionResult = executionResult ?? (isStoppingOrStopped ? "Completato prima dell'arresto" : null),
+                            ExecutionResult = executionResult ?? (isStoppingOrStopped ? "Completed before shutdown" : null),
                             Duration = cycleStopwatch.Elapsed,
                             Errors = isStoppingOrStopped ? new List<string>() : errors,
                             LlmLatencyMs = llmLatencyMs,
@@ -1063,7 +1063,7 @@ public sealed class AutomationEngine : IAutomationEngine, IDisposable
             {
                 attemptStopwatch.Stop();
                 string errorDetail = ex.Message.Contains("NoKvSlot", StringComparison.OrdinalIgnoreCase)
-                    ? $"Dimensione contesto LLM insufficiente (NoKvSlot). Il prompt supera la memoria KV cache allocata. Aumentare il 'Context Size' nelle impostazioni ad almeno 8192 o 16384 token."
+                    ? $"LLM context size insufficient (NoKvSlot). The prompt exceeds the allocated KV cache memory. Increase 'Context Size' in settings to at least 8192 or 16384 tokens."
                     : ex.Message;
 
                 streamResponse = new LlmResponse

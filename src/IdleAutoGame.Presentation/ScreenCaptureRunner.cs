@@ -116,7 +116,7 @@ public static class ScreenCaptureRunner
                 mainVm.Models.SelectedLocalModel.IsActive = true;
                 mainVm.Models.ActiveModelDisplayName = mainVm.Models.SelectedLocalModel.Model.DisplayName;
                 mainVm.Models.ActiveModelProvider = "LLamaSharp (Local GGUF)";
-                mainVm.Models.ActiveModelStatus = "Pronto";
+                mainVm.Models.ActiveModelStatus = "Ready";
                 mainVm.Models.HasActiveModel = true;
             }
             await Capture("screen2a_model_selection_local.png");
@@ -223,7 +223,7 @@ public static class ScreenCaptureRunner
                 mainVm.Games.SelectedGame = tt2;
                 mainVm.Games.ActiveGameName = tt2.Game.Name;
                 mainVm.Games.ActiveGamePackage = tt2.Game.ExpectedPackageName ?? "com.gamehivecorp.taptitans2";
-                mainVm.Games.ActiveGameDetectionStatus = "In primo piano (com.unity3d.player.UnityPlayerActivity)";
+                mainVm.Games.ActiveGameDetectionStatus = "In foreground (com.unity3d.player.UnityPlayerActivity)";
                 mainVm.Games.HasActiveGame = true;
             }
 
@@ -249,7 +249,7 @@ public static class ScreenCaptureRunner
             mainVm.Dashboard.State = AutomationState.Idle;
             mainVm.Dashboard.ActiveGameName = "Tap Titans 2";
             mainVm.Dashboard.ActiveGamePackage = "com.gamehivecorp.taptitans2";
-            mainVm.Dashboard.ActiveGameDetectionStatus = "In primo piano (com.unity3d.player.UnityPlayerActivity)";
+            mainVm.Dashboard.ActiveGameDetectionStatus = "In foreground (com.unity3d.player.UnityPlayerActivity)";
             mainVm.Dashboard.ActiveGameIsForeground = true;
             mainVm.Dashboard.ActiveDeviceSerial = "ce5b878";
             mainVm.Dashboard.ActiveDeviceDisplayName = "Xiaomi 12T Pro (22081212UG)";
@@ -259,13 +259,13 @@ public static class ScreenCaptureRunner
             mainVm.Dashboard.ActiveModelId = "gemma-4-e2b-it";
             mainVm.Dashboard.ActiveModelName = "Gemma 4 E2B (Edge Multimodal)";
             mainVm.Dashboard.ActiveModelProvider = "LLamaSharp (Local GGUF)";
-            mainVm.Dashboard.ActiveModelStatus = "Pronto";
+            mainVm.Dashboard.ActiveModelStatus = "Ready";
             mainVm.Dashboard.ActiveModelIsReady = true;
             mainVm.Dashboard.GuardIsValid = true;
             mainVm.Dashboard.GuardStatusText = "OK (Valido)";
             mainVm.Dashboard.GuardDetailText = "Rilevato: com.gamehivecorp.taptitans2/com.unity3d.player.UnityPlayerActivity | Atteso: com.gamehivecorp.taptitans2";
             mainVm.Dashboard.AgentStateText = "IDLE";
-            mainVm.Dashboard.AgentDetailText = "In attesa di avvio automazione";
+            mainVm.Dashboard.AgentDetailText = "Waiting for automation start";
             mainVm.Dashboard.CyclesCount = 0;
             mainVm.Dashboard.ActionsCount = 0;
             mainVm.Dashboard.ErrorsCount = 0;
@@ -365,15 +365,15 @@ public static class ScreenCaptureRunner
             mainVm.Dashboard.GuardStatusText = "PACKAGE NON CORRISPONDENTE";
             mainVm.Dashboard.GuardDetailText = "Rilevato: com.android.vending/AssetBrowserActivity | Atteso: com.gamehivecorp.taptitans2";
             mainVm.Dashboard.ActiveGameIsForeground = false;
-            mainVm.Dashboard.ActiveGameDetectionStatus = "Non attivo (com.android.vending)";
-            mainVm.Dashboard.AgentStateText = "ATTIVITÀ PERSA";
+            mainVm.Dashboard.ActiveGameDetectionStatus = "Not active (com.android.vending)";
+            mainVm.Dashboard.AgentStateText = "ACTIVITY LOST";
             mainVm.Dashboard.AgentDetailText = mainVm.Dashboard.PauseReason;
             await Capture("screen5c_dashboard_paused_alert.png");
 
             // 5d: Emergency Stopped State
             mainVm.Dashboard.State = AutomationState.Stopped;
-            mainVm.Dashboard.PauseReason = "ARRESTO DI EMERGENZA ATTIVATO DALL'UTENTE. Tutti i task, token di inferenza e gesti ADB sono stati abortiti istantaneamente.";
-            mainVm.Dashboard.AgentStateText = "ARRESTATO (EMERGENZA)";
+            mainVm.Dashboard.PauseReason = "EMERGENCY SHUTDOWN TRIGGERED BY USER. All tasks, inference tokens and ADB gestures were aborted instantly.";
+            mainVm.Dashboard.AgentStateText = "STOPPED (EMERGENCY)";
             mainVm.Dashboard.AgentDetailText = mainVm.Dashboard.PauseReason;
             mainVm.Dashboard.LastActionType = "Tap (x: 540, y: 1280) × 10 (intervallo: 50ms)";
             await Capture("screen5d_dashboard_emergency_stopped.png");
@@ -483,7 +483,7 @@ public static class ScreenCaptureRunner
                                 [Grid.RowProperty] = 2,
                                 Background = new SolidColorBrush(Color.Parse("#161D26")),
                                 Padding = new Thickness(14, 10),
-                                Child = new TextBlock { Text = "Abilità: [Heavenly Strike ⚡] [Shadow Clone] [War Cry]", Foreground = Brushes.LightSkyBlue, FontSize = 11 }
+                                Child = new TextBlock { Text = "Abilities: [Heavenly Strike ⚡] [Shadow Clone] [War Cry]", Foreground = Brushes.LightSkyBlue, FontSize = 11 }
                             }
                         }
                     }
@@ -507,18 +507,18 @@ public static class ScreenCaptureRunner
                 CycleNumber = 140,
                 Timestamp = DateTime.UtcNow.AddSeconds(-8),
                 ActionType = "Wait",
-                ParametersSummary = "Attesa 1000ms",
+                ParametersSummary = "Wait 1000ms",
                 Confidence = 0.99,
                 GameState = GameStateAssessment.Normal,
-                ObservationSummary = "Transizione animazione tra ondate di nemici.",
-                Objective = "Attesa completamento transizione grafica.",
-                DecisionSummary = "Pausa breve di stabilizzazione.",
-                SyntheticExplanation = "Nessuna azione offensiva o gestionale richiesta durante la transizione di livello.",
-                PolicyStatus = "Verifica Policy: Azione Standard Consentita",
+                ObservationSummary = "Animation transition between enemy waves.",
+                Objective = "Waiting for the graphics transition to complete.",
+                DecisionSummary = "Short stabilization pause.",
+                SyntheticExplanation = "No offensive or management action required during the level transition.",
+                PolicyStatus = "Policy check: standard action allowed",
                 ValidationPassed = true,
                 ValidationErrors = Array.Empty<string>(),
                 ActionExecuted = true,
-                ExecutionResult = "Attesa 1000ms completata",
+                ExecutionResult = "1000ms wait completed",
                 LatencyMs = 95
             });
 
@@ -530,11 +530,11 @@ public static class ScreenCaptureRunner
                 ParametersSummary = "(220.00, 1850.00)",
                 Confidence = 0.98,
                 GameState = GameStateAssessment.BossFight,
-                ObservationSummary = "Icona abilità 'Heavenly Strike' pronta e carica nella barra inferiore.",
-                Objective = "Attivazione abilità attiva Heavenly Strike per infliggere danno istantaneo massivo.",
-                DecisionSummary = "Tap su abilità speciale slot 1.",
-                SyntheticExplanation = "Abilità attiva disponibile durante la boss fight: trigger immediato approvato.",
-                PolicyStatus = "Verifica Policy: Azione Standard Consentita",
+                ObservationSummary = "'Heavenly Strike' ability icon ready and charged in the bottom bar.",
+                Objective = "Ability activation triggers Heavenly Strike to deal massive instant damage.",
+                DecisionSummary = "Tap special ability slot 1.",
+                SyntheticExplanation = "Active ability available during the boss fight: immediate trigger approved.",
+                PolicyStatus = "Policy check: standard action allowed",
                 ValidationPassed = true,
                 ValidationErrors = Array.Empty<string>(),
                 ActionExecuted = true,
@@ -552,11 +552,11 @@ public static class ScreenCaptureRunner
                 ParametersSummary = "(540.00, 1280.00) × 10 (intervallo: 50ms)",
                 Confidence = 0.96,
                 GameState = GameStateAssessment.BossFight,
-                ObservationSummary = "Schermata di battaglia Boss: Titan Core esposto con barra vita al 45%. Timer del Boss attivo con 12s rimanenti.",
-                Objective = "Attacco rapido a raffica (Multi-Tap) sul Titan Core per massimizzare il DPS prima della scadenza del timer.",
-                DecisionSummary = "Esecuzione di una sequenza di 10 tap coordinati sull'area di impatto principale (540, 1280).",
-                SyntheticExplanation = "Il modello ha identificato la fase critica del Boss. La strategia ottimale secondo la policy di gioco consiste nell'attivare una raffica di colpi manuali per sconfiggere il titano entro il tempo limite.",
-                PolicyStatus = "Verifica Policy: Azione Standard Consentita",
+                ObservationSummary = "Boss battle screen: Titan Core exposed with health bar at 45%. Boss timer active with 12s remaining.",
+                Objective = "Rapid burst attack (Multi-Tap) on Titan Core to maximize DPS before the timer expires.",
+                DecisionSummary = "Executing a sequence of 10 coordinated taps on the main impact area (540, 1280).",
+                SyntheticExplanation = "The model identified the boss critical phase. The optimal strategy according to the game policy consists of activating a burst of manual taps to defeat the titan before the time limit.",
+                PolicyStatus = "Policy check: standard action allowed",
                 ValidationPassed = true,
                 ValidationErrors = Array.Empty<string>(),
                 ActionExecuted = true,
@@ -575,8 +575,8 @@ public static class ScreenCaptureRunner
             {
                 InferenceId = "live-capture-inference",
                 State = LlmStreamState.Streaming,
-                DeltaText = "{\n  \"action\": \"tap\",\n  \"parameters\": { \"x\": 540.0, \"y\": 1280.0, \"count\": 10 },\n  \"explanation\": \"In streaming dal modello...\"",
-                AccumulatedText = "{\n  \"action\": \"tap\",\n  \"parameters\": { \"x\": 540.0, \"y\": 1280.0, \"count\": 10 },\n  \"explanation\": \"In streaming dal modello...\"",
+                DeltaText = "{\n  \"action\": \"tap\",\n  \"parameters\": { \"x\": 540.0, \"y\": 1280.0, \"count\": 10 },\n  \"explanation\": \"Streaming from model...\"",
+                AccumulatedText = "{\n  \"action\": \"tap\",\n  \"parameters\": { \"x\": 540.0, \"y\": 1280.0, \"count\": 10 },\n  \"explanation\": \"Streaming from model...\"",
                 ChunkIndex = 14,
                 TotalTokensSoFar = 86,
                 TokensPerSecond = 34.8,

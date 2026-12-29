@@ -36,7 +36,7 @@ public partial class MicroPromptEditorItemViewModel : ObservableObject
 
     public bool IsModified => !string.Equals(Content, DefaultContent, StringComparison.Ordinal);
 
-    public string StatusBadge => IsModified ? "Personalizzato" : "Predefinito";
+    public string StatusBadge => IsModified ? "Customized" : "Default";
 
     public string StatusBadgeColor => IsModified ? "#CE9178" : "#4EC9B0";
 
@@ -55,7 +55,7 @@ public partial class MicroPromptEditorItemViewModel : ObservableObject
     {
         Key = key ?? throw new ArgumentNullException(nameof(key));
         Name = name ?? key;
-        Category = category ?? "Generico";
+        Category = category ?? "Generic";
         Group = group ?? "Altro";
         Description = description ?? string.Empty;
         DefaultContent = defaultContent ?? string.Empty;

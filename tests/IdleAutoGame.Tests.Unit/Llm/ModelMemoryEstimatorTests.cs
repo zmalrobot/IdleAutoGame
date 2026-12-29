@@ -20,7 +20,7 @@ public class ModelMemoryEstimatorTests
         estimate.FitsPartialGpu.Should().BeFalse();
         estimate.RecommendedGpuLayers.Should().Be(0);
         estimate.RecommendedOffloadMode.Should().Be(GpuOffloadMode.CpuOnly);
-        estimate.Reason.Should().Contain("Nessuna GPU compatibile Vulkan");
+        estimate.Reason.Should().Contain("No compatible Vulkan GPU");
     }
 
     [Fact]
@@ -38,7 +38,7 @@ public class ModelMemoryEstimatorTests
         estimate.FitsFullGpu.Should().BeFalse();
         estimate.RecommendedGpuLayers.Should().Be(0);
         estimate.RecommendedOffloadMode.Should().Be(GpuOffloadMode.CpuOnly);
-        estimate.Reason.Should().Contain("disabilitata");
+        estimate.Reason.Should().Contain("GPU disabled in settings");
     }
 
     [Fact]

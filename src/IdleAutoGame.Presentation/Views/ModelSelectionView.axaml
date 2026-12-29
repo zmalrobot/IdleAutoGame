@@ -7,8 +7,8 @@
     <Grid RowDefinitions="Auto,Auto,Auto,*,Auto" Margin="24">
         <!-- Header -->
         <StackPanel Grid.Row="0" Spacing="8" Margin="0,0,0,12">
-            <TextBlock Classes="section-title" Text="Modelli AI e Visione"/>
-            <TextBlock Classes="body" Text="Scegli tra modelli locali ad alta privacy GGUF (LLamaSharp/llama.cpp) ed endpoint remoti."/>
+            <TextBlock Classes="section-title" Text="AI &amp; Vision Models"/>
+            <TextBlock Classes="body" Text="Choose between high-privacy local GGUF models (LLamaSharp/llama.cpp) and remote endpoints."/>
         </StackPanel>
 
         <!-- Active Model Authoritative Banner -->
@@ -16,7 +16,7 @@
             <Grid ColumnDefinitions="Auto,*,Auto">
                 <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
                     <Border Classes="chip" Padding="8,4">
-                        <TextBlock Classes="chip-text success-text" Text="Modello attivo"/>
+                        <TextBlock Classes="chip-text success-text" Text="Active model"/>
                     </Border>
                     <StackPanel Spacing="2" VerticalAlignment="Center">
                         <StackPanel Orientation="Horizontal" Spacing="8">
@@ -31,7 +31,7 @@
                         <TextBlock Classes="chip-text" Text="{Binding ActiveModelProvider, StringFormat='Provider: {0}'}"/>
                     </Border>
                     <Border Classes="chip" Padding="8,4">
-                        <TextBlock Classes="chip-text" Text="{Binding ActiveModelStatus, StringFormat='Stato: {0}'}"/>
+                        <TextBlock Classes="chip-text" Text="{Binding ActiveModelStatus, StringFormat='Status: {0}'}"/>
                     </Border>
                 </StackPanel>
             </Grid>
@@ -42,7 +42,7 @@
             <DockPanel>
                 <Button Classes="tonal" DockPanel.Dock="Right" Content="Rileva Hardware" Command="{Binding LoadModelsCommand}" Padding="12,6"/>
                 <StackPanel Orientation="Horizontal" Spacing="24" VerticalAlignment="Center">
-                    <TextBlock Classes="caption" Text="Modalità Inferenza" VerticalAlignment="Center"/>
+                    <TextBlock Classes="caption" Text="Inference mode" VerticalAlignment="Center"/>
                     <RadioButton Content="LLM Locale (llama.cpp / LLamaSharp)" IsChecked="{Binding IsLocalMode}"/>
                     <RadioButton Content="LLM Remoto (Cloud / OpenAI API)" IsChecked="{Binding !IsLocalMode}"/>
                 </StackPanel>
@@ -62,7 +62,7 @@
                             </Border>
                             <TextBlock Text="{Binding DetectedRamText}" VerticalAlignment="Center"/>
                         </StackPanel>
-                        <TextBlock Classes="section-title" Grid.Column="2" Text="Modelli Consigliati per il tuo profilo RAM" VerticalAlignment="Center"/>
+                        <TextBlock Classes="section-title" Grid.Column="2" Text="Recommended models for your RAM profile" VerticalAlignment="Center"/>
                     </Grid>
                 </Border>
 
@@ -78,7 +78,7 @@
                                             <TextBlock Text="{Binding Model.DisplayName}"/>
                                             <!-- ACTIVE BADGE -->
                                             <Border Classes="chip" Padding="6,2" IsVisible="{Binding IsActive}">
-                                                <TextBlock Classes="chip-text success-text" Text="Modello attivo"/>
+                                                <TextBlock Classes="chip-text success-text" Text="Active model"/>
                                             </Border>
                                             <Border Classes="chip" Padding="6,2">
                                                 <TextBlock Classes="chip-text" Text="{Binding Model.Architecture}"/>
@@ -108,23 +108,23 @@
                                         <TextBlock Classes="caption" Text="{Binding CompatibilityReason}" HorizontalAlignment="Right"/>
 
                                         <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
-                                            <Button Classes="primary" Content="Scarica Modello"
+                                            <Button Classes="primary" Content="Download model"
                                                     Command="{Binding $parent[UserControl].((vm:ModelSelectionViewModel)DataContext).DownloadModelCommand}"
                                                     CommandParameter="{Binding}"
                                                     IsVisible="{Binding !IsInstalled}"
                                                     IsEnabled="{Binding IsCompatible}" Padding="10,4"/>
 
                                             <Border Classes="chip" Padding="8,4" IsVisible="{Binding IsInstalled}">
-                                                <TextBlock Classes="chip-text success-text" Text="Installato"/>
+                                                <TextBlock Classes="chip-text success-text" Text="Installed"/>
                                             </Border>
 
-                                            <Button Classes="tonal" Content="Attiva Modello"
+                                            <Button Classes="tonal" Content="Activate model"
                                                     Command="{Binding $parent[UserControl].((vm:ModelSelectionViewModel)DataContext).SetActiveLocalModelItemCommand}"
                                                     CommandParameter="{Binding}"
                                                     IsVisible="{Binding CanActivate}"
                                                     IsEnabled="{Binding !$parent[UserControl].((vm:ModelSelectionViewModel)DataContext).IsModelLoadedInMemory}" Padding="10,4"/>
 
-                                            <Button Classes="tonal" Content="Scarica dalla RAM"
+                                            <Button Classes="tonal" Content="Unload from RAM"
                                                     Command="{Binding $parent[UserControl].((vm:ModelSelectionViewModel)DataContext).UnloadActiveModelCommand}"
                                                     IsVisible="{Binding CanUnload}" Padding="10,4"/>
                                         </StackPanel>
@@ -139,7 +139,7 @@
                                         </Grid>
                                         <Grid ColumnDefinitions="*,Auto" Margin="0,4,0,0">
                                             <ProgressBar Grid.Column="0" Value="{Binding DownloadPercentage}" Maximum="100" Height="8"/>
-                                            <Button Classes="tonal" Grid.Column="1" Content="Annulla"
+                                            <Button Classes="tonal" Grid.Column="1" Content="Cancel"
                                                     Command="{Binding $parent[UserControl].((vm:ModelSelectionViewModel)DataContext).CancelDownloadCommand}"
                                                     CommandParameter="{Binding}" Padding="8,2" Margin="8,0,0,0"/>
                                         </Grid>
@@ -166,13 +166,13 @@
                                                 <StackPanel Orientation="Horizontal" Spacing="8">
                                                     <TextBlock Text="{Binding Profile.Name}"/>
                                                     <Border Classes="chip" Padding="6,2" IsVisible="{Binding IsActive}">
-                                                        <TextBlock Classes="chip-text success-text" Text="Attivo"/>
+                                                        <TextBlock Classes="chip-text success-text" Text="Active"/>
                                                     </Border>
                                                 </StackPanel>
                                                 <TextBlock Classes="body" Text="{Binding Profile.Description}"/>
                                             </StackPanel>
 
-                                            <Button Classes="tonal" Grid.Column="1" Content="Attiva"
+                                            <Button Classes="tonal" Grid.Column="1" Content="Activate"
                                                     Command="{Binding $parent[UserControl].((vm:ModelSelectionViewModel)DataContext).SetActiveRemoteModelItemCommand}"
                                                     CommandParameter="{Binding}"
                                                     IsVisible="{Binding !IsActive}" Padding="10,3" VerticalAlignment="Center"/>
@@ -187,7 +187,7 @@
                 <!-- Right: Endpoint and API Key -->
                 <Border Classes="card" Grid.Column="1" Padding="16">
                     <StackPanel Spacing="16">
-                        <TextBlock Classes="section-title" Text="Configurazione Endpoint"/>
+                        <TextBlock Classes="section-title" Text="Endpoint configuration"/>
                         <StackPanel Spacing="6">
                             <TextBlock Classes="caption" Text="URL Endpoint"/>
                             <TextBox Text="{Binding Endpoint}"/>
@@ -203,7 +203,7 @@
 
         <!-- Footer -->
         <DockPanel Grid.Row="4">
-            <Button Classes="primary" DockPanel.Dock="Right" Content="Salva e Attiva Modello" Command="{Binding SaveSelectionCommand}" Padding="16,10"/>
+            <Button Classes="primary" DockPanel.Dock="Right" Content="Save and activate model" Command="{Binding SaveSelectionCommand}" Padding="16,10"/>
             <TextBlock Text="{Binding StatusMessage}" VerticalAlignment="Center"/>
         </DockPanel>
     </Grid>

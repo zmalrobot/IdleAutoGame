@@ -83,7 +83,7 @@ public sealed record GpuMemoryProfile
         MaxRecommendedContextTokens = 4096,
         RecommendedOffloadMode = GpuOffloadMode.Auto,
         DefaultLayerBudgetRatio = 0.50,
-        Description = "Consigliato per GPU con 8 GB VRAM (es. RX 480/580). Offload parziale conservativo (16-18 layer) per massima stabilità Vulkan con modelli multimodali (vision) e context 4096."
+        Description = "Recommended for GPUs with 8 GB VRAM (e.g. RX 480/580). Conservative partial offload (16-18 layers) for maximum Vulkan stability with multimodal (vision) models and 4096 context."
     };
 
     /// <summary>
@@ -115,7 +115,7 @@ public sealed record GpuMemoryProfile
         MaxRecommendedContextTokens = 32768,
         RecommendedOffloadMode = GpuOffloadMode.Full,
         DefaultLayerBudgetRatio = 1.0,
-        Description = "Consigliato per GPU di fascia alta (32+ GB VRAM). Offload completo per modelli fino a 32B parametri."
+        Description = "Recommended for high-end GPUs (32+ GB VRAM). Full offload for models up to 32B parameters."
     };
 
     /// <summary>

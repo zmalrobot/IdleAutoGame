@@ -80,7 +80,7 @@ public partial class DeviceSelectionViewModel : ViewModelBase
     private string _pairingCode = string.Empty;
 
     [ObservableProperty]
-    private string _statusMessage = "Seleziona un dispositivo da impostare come attivo.";
+    private string _statusMessage = "Select a device to set as active.";
 
     [ObservableProperty]
     private bool _isBusy;
@@ -166,14 +166,14 @@ public partial class DeviceSelectionViewModel : ViewModelBase
             }
 
             StatusMessage = Devices.Count > 0
-                ? $"Trovati {Devices.Count} dispositivo/i connesso/i."
-                : "Nessun dispositivo rilevato. Verifica che il debug USB sia attivo sul telefono e che il cavo sia collegato.";
+                ? $"Found {Devices.Count} connected device(s)."
+                : "No device detected. Make sure USB debugging is enabled on the phone and the cable is connected.";
         }
         catch (Exception ex)
         {
             var msg = ex.Message.Contains("5037") || ex.Message.Contains("refused", StringComparison.OrdinalIgnoreCase)
-                ? "Impossibile comunicare con il demone ADB locale (porta 5037). Assicurati che ADB sia installato e che il cavo USB sia inserito."
-                : $"Errore rilevamento dispositivi: {ex.Message}";
+                ? "Cannot communicate with the local ADB daemon (port 5037). Make sure ADB is installed and the USB cable is plugged in."
+                : $"Device detection error: {ex.Message}";
             StatusMessage = msg;
         }
         finally
@@ -195,7 +195,7 @@ public partial class DeviceSelectionViewModel : ViewModelBase
     {
         if (SelectedDevice == null)
         {
-            StatusMessage = "Seleziona un dispositivo.";
+            StatusMessage = "Select a device.";
             return;
         }
 
@@ -211,13 +211,13 @@ public partial class DeviceSelectionViewModel : ViewModelBase
 
         if (SelectedDevice.Device.State == DeviceState.Unauthorized)
         {
-            StatusMessage = $"Impossibile attivare '{SelectedDevice.DisplayName}': dispositivo non autorizzato. Accetta il popup di debug RSA sullo schermo del telefono.";
+            StatusMessage = $"Cannot activate '{SelectedDevice.DisplayName}': device unauthorized. Accept the RSA debug popup on the phone screen.";
             return;
         }
 
         if (SelectedDevice.Device.State is DeviceState.Offline or DeviceState.Unreachable)
         {
-            StatusMessage = $"Impossibile attivare '{SelectedDevice.DisplayName}': stato {SelectedDevice.Device.State}. Riconnetti il cavo USB o la rete wireless.";
+            StatusMessage = $"Cannot activate '{SelectedDevice.DisplayName}': state {SelectedDevice.Device.State}. Reconnect the USB cable or the wireless network.";
             return;
         }
 
@@ -238,7 +238,7 @@ public partial class DeviceSelectionViewModel : ViewModelBase
         }
 
         await _activeContext.SetActiveDeviceAsync(SelectedDevice.Device);
-        StatusMessage = $"Dispositivo '{SelectedDevice.DisplayName}' impostato come ATTIVO.";
+        StatusMessage = $"Device '{SelectedDevice.DisplayName}' set as ACTIVE.";
     }
 
     [RelayCommand(AllowConcurrentExecutions = false)]
@@ -246,12 +246,12 @@ public partial class DeviceSelectionViewModel : ViewModelBase
     {
         if (SelectedDevice == null)
         {
-            StatusMessage = "Seleziona un dispositivo da verificare.";
+            StatusMessage = "Select a device to verify.";
             return;
         }
 
         IsBusy = true;
-        StatusMessage = $"Verifica dispositivo '{SelectedDevice.DisplayName}' in corso...";
+        StatusMessage = $"Verifying device '{SelectedDevice.DisplayName}'...";
 
         try
         {
@@ -265,24 +265,24 @@ public partial class DeviceSelectionViewModel : ViewModelBase
                     {
                         SelectedDevice.ScreenResolution = result.ScreenResolution.ToString();
                     }
-                    StatusMessage = $"Verifica completata: {SelectedDevice.DisplayName} risponde correttamente (Risoluzione: {SelectedDevice.ScreenResolution}).";
+                    StatusMessage = $"Verification complete: {SelectedDevice.DisplayName} responds correctly (Resolution: {SelectedDevice.ScreenResolution}).";
                 }
                 else
                 {
-                    StatusMessage = $"Verifica fallita: {result.Message}";
+                    StatusMessage = $"Verification failed: {result.Message}";
                 }
             }
             else
             {
                 var responsive = await _connectionManager.IsDeviceResponsiveAsync(SelectedDevice.Serial);
                 StatusMessage = responsive
-                    ? $"Dispositivo '{SelectedDevice.DisplayName}' risponde ai comandi ADB."
-                    : $"Dispositivo '{SelectedDevice.DisplayName}' non risponde al ping ADB.";
+                    ? $"Device '{SelectedDevice.DisplayName}' responds to ADB commands."
+                    : $"Device '{SelectedDevice.DisplayName}' does not respond to the ADB ping.";
             }
         }
         catch (Exception ex)
         {
-            StatusMessage = $"Errore durante la verifica: {ex.Message}";
+            StatusMessage = $"Error during verification: {ex.Message}";
         }
         finally
         {
@@ -305,12 +305,12 @@ public partial class DeviceSelectionViewModel : ViewModelBase
 
         if (string.IsNullOrWhiteSpace(WirelessHost))
         {
-            StatusMessage = "Inserisci un indirizzo IP o hostname valido.";
+            StatusMessage = "Enter a valid IP address or hostname.";
             return;
         }
 
         IsBusy = true;
-        StatusMessage = $"Connessione a {WirelessHost}:{WirelessPort}...";
+        StatusMessage = $"Connecting to {WirelessHost}:{WirelessPort}...";
 
         try
         {
@@ -322,12 +322,12 @@ public partial class DeviceSelectionViewModel : ViewModelBase
             }
             else
             {
-                StatusMessage = $"Connessione a {WirelessHost}:{WirelessPort} fallita. Controlla IP e porta.";
+                StatusMessage = $"Connection to {WirelessHost}:{WirelessPort} failed. Check IP and port.";
             }
         }
         catch (Exception ex)
         {
-            StatusMessage = $"Errore di connessione: {ex.Message}";
+            StatusMessage = $"Connection error: {ex.Message}";
         }
         finally
         {
@@ -350,7 +350,7 @@ public partial class DeviceSelectionViewModel : ViewModelBase
 
         if (string.IsNullOrWhiteSpace(WirelessHost) || string.IsNullOrWhiteSpace(PairingCode))
         {
-            StatusMessage = "Host e codice di accoppiamento sono richiesti per il pairing wireless.";
+            StatusMessage = "Host and pairing code are required for wireless pairing.";
             return;
         }
 
@@ -360,11 +360,11 @@ public partial class DeviceSelectionViewModel : ViewModelBase
         try
         {
             var success = await _connectionManager.PairWirelessAsync(WirelessHost, WirelessPort, PairingCode);
-            StatusMessage = success ? "Pairing completato con successo! Ora puoi connetterti." : "Pairing fallito. Verifica il codice a 6 cifre.";
+            StatusMessage = success ? "Pairing completed successfully! You can now connect." : "Pairing failed. Check the 6-digit code.";
         }
         catch (Exception ex)
         {
-            StatusMessage = $"Errore durante il pairing: {ex.Message}";
+            StatusMessage = $"Error during pairing: {ex.Message}";
         }
         finally
         {

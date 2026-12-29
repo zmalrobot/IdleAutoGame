@@ -180,8 +180,8 @@ public class ActiveContextServiceTests
         await _service.UnloadActiveModelAsync();
 
         _service.ActiveModel.ModelId.Should().Be("None");
-        _service.ActiveModel.DisplayName.Should().Be("Nessun modello");
-        _service.ActiveModel.Status.Should().Be("Non caricato");
+        _service.ActiveModel.DisplayName.Should().Be("No model");
+        _service.ActiveModel.Status.Should().Be("Not loaded");
         _service.ActiveModel.IsReady.Should().BeFalse();
         eventRaised.Should().BeTrue();
     }

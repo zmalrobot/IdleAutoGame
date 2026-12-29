@@ -66,7 +66,7 @@ public class ExecutionStateGuardTests
         guard.CurrentState.Should().Be(ApplicationRuntimeState.Starting);
         guard.IsExecutionLocked.Should().BeTrue();
         guard.ActiveSessionSnapshot.Should().BeSameAs(snapshot);
-        guard.LockSummary.Should().Contain("🔒 Esecuzione attiva").And.Contain("Pixel 8 Pro");
+        guard.LockSummary.Should().Contain("🔒 Execution active").And.Contain("Pixel 8 Pro");
     }
 
     [Fact]
@@ -82,7 +82,7 @@ public class ExecutionStateGuardTests
         first.IsAllowed.Should().BeTrue();
         second.IsAllowed.Should().BeFalse();
         second.Reason.Should().Be(ExecutionLockReason.ExecutionActive);
-        second.Message.Should().Contain("già in stato");
+        second.Message.Should().Contain("already in state");
         guard.ActiveSessionSnapshot?.DeviceSerial.Should().Be("device-1");
     }
 
@@ -245,12 +245,12 @@ public class ExecutionStateGuardTests
         // Attempting to select a different device should throw InvalidOperationException
         var act = async () => await service.SelectDeviceAsync("fake-serial-2");
         await act.Should().ThrowAsync<InvalidOperationException>()
-            .WithMessage("*durante l'esecuzione attiva*");
+            .WithMessage("*while execution is active*");
 
         // Connect wireless should also throw
         var connectAct = async () => await service.ConnectWirelessAsync("192.168.1.50", 5555);
         await connectAct.Should().ThrowAsync<InvalidOperationException>()
-            .WithMessage("*durante l'esecuzione attiva*");
+            .WithMessage("*while execution is active*");
     }
 
     [Fact]
@@ -277,17 +277,17 @@ public class ExecutionStateGuardTests
         // Device mutation
         var devAct = async () => await context.SetActiveDeviceBySerialAsync("other-device");
         await devAct.Should().ThrowAsync<InvalidOperationException>()
-            .WithMessage("*durante l'esecuzione attiva*");
+            .WithMessage("*while execution is active*");
 
         // Model mutation
         var modelAct = async () => await context.SetActiveModelAsync("other-model", "openai");
         await modelAct.Should().ThrowAsync<InvalidOperationException>()
-            .WithMessage("*durante l'esecuzione attiva*");
+            .WithMessage("*while execution is active*");
 
         // Game mutation
         var gameAct = async () => await context.SetActiveGameAsync("other-game");
         await gameAct.Should().ThrowAsync<InvalidOperationException>()
-            .WithMessage("*durante l'esecuzione attiva*");
+            .WithMessage("*while execution is active*");
     }
 
     [Fact]

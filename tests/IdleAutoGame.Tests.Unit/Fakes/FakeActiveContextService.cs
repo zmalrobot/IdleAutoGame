@@ -8,9 +8,9 @@ public class FakeActiveContextService : IActiveContextService
 {
     private readonly IConfigurationService? _configService;
 
-    public ActiveModelContext ActiveModel { get; set; } = new("test-model", "Test Model", "LLamaSharp", "Pronto", true);
-    public ActiveDeviceContext ActiveDevice { get; set; } = new("None", "Nessun dispositivo", ConnectionType.USB, DeviceState.Offline, false);
-    public ActiveGameContext ActiveGame { get; set; } = new("tap-titans-2", "Tap Titans 2", "com.gamehivecorp.taptitans2", ["com.unity3d.player.UnityPlayerActivity"], "In primo piano", true);
+    public ActiveModelContext ActiveModel { get; set; } = new("test-model", "Test Model", "LLamaSharp", "Ready", true);
+    public ActiveDeviceContext ActiveDevice { get; set; } = new("None", "No device", ConnectionType.USB, DeviceState.Offline, false);
+    public ActiveGameContext ActiveGame { get; set; } = new("tap-titans-2", "Tap Titans 2", "com.gamehivecorp.taptitans2", ["com.unity3d.player.UnityPlayerActivity"], "In foreground", true);
     public ActiveAgentContext ActiveAgent { get; set; } = new(AutomationState.Idle, null, "Idle");
     public ActiveGuardContext ActiveGuard { get; set; } = new(ActivityCheckStatus.Valid, "com.gamehivecorp.taptitans2", "com.unity3d.player.UnityPlayerActivity", "com.gamehivecorp.taptitans2", "com.unity3d.player.UnityPlayerActivity", "OK", true);
 
@@ -51,7 +51,7 @@ public class FakeActiveContextService : IActiveContextService
 
     public Task SetActiveModelAsync(string modelId, string provider, string? endpoint = null, string? apiKey = null, CancellationToken ct = default)
     {
-        ActiveModel = new ActiveModelContext(modelId, modelId, provider, "Pronto", true, endpoint);
+        ActiveModel = new ActiveModelContext(modelId, modelId, provider, "Ready", true, endpoint);
         if (_configService != null)
         {
             var cur = _configService.Current;
@@ -67,14 +67,14 @@ public class FakeActiveContextService : IActiveContextService
 
     public Task UnloadActiveModelAsync(CancellationToken ct = default)
     {
-        ActiveModel = new ActiveModelContext("None", "Nessun modello", "None", "Non caricato", false);
+        ActiveModel = new ActiveModelContext("None", "No model", "None", "Not loaded", false);
         RaiseChanged();
         return Task.CompletedTask;
     }
 
     public Task SetActiveGameAsync(string gameId, CancellationToken ct = default)
     {
-        ActiveGame = new ActiveGameContext(gameId, gameId, "com.gamehivecorp.taptitans2", [], "In primo piano", true);
+        ActiveGame = new ActiveGameContext(gameId, gameId, "com.gamehivecorp.taptitans2", [], "In foreground", true);
         if (_configService != null)
         {
             var cur = _configService.Current;

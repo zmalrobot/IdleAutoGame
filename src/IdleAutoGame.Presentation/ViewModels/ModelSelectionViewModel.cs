@@ -64,9 +64,9 @@ public sealed partial class LocalModelDisplayItem : ObservableObject
     [ObservableProperty]
     private string _gpuRecommendationText = string.Empty;
 
-    public string QualityBadge => $"Qualità: {Model.QualityTier}";
+    public string QualityBadge => $"Quality: {Model.QualityTier}";
 
-    public string SpeedBadge => $"Velocità: {Model.SpeedTier}";
+    public string SpeedBadge => $"Speed: {Model.SpeedTier}";
 
     public LocalModelDisplayItem(LocalModel model, bool isCompatible, string compatibilityReason, bool isInstalled, bool isActive = false)
     {
@@ -120,7 +120,7 @@ public partial class ModelSelectionViewModel : ViewModelBase
     private string _activeModelProvider = "None";
 
     [ObservableProperty]
-    private string _activeModelStatus = "Non pronto";
+    private string _activeModelStatus = "Not ready";
 
     [ObservableProperty]
     private string _activeModelId = "None";
@@ -129,7 +129,7 @@ public partial class ModelSelectionViewModel : ViewModelBase
     private bool _hasActiveModel;
 
     [ObservableProperty]
-    private string _detectedRamText = "Rilevamento in corso...";
+    private string _detectedRamText = "Detection in progress...";
 
     [ObservableProperty]
     private string _detectedRamTierText = "RAM Tier: Balanced (16 GB)";
@@ -153,7 +153,7 @@ public partial class ModelSelectionViewModel : ViewModelBase
     private string? _apiKey;
 
     [ObservableProperty]
-    private string _statusMessage = "Seleziona un modello AI da attivare.";
+    private string _statusMessage = "Select an AI model to activate.";
 
     [ObservableProperty]
     private bool _isModelLoadedInMemory;
@@ -236,7 +236,7 @@ public partial class ModelSelectionViewModel : ViewModelBase
         try
         {
             var hardware = await _hardwareDetector.DetectAsync();
-            DetectedRamText = $"{hardware.TotalRamMb / 1024.0:F1} GB RAM (Disponibile: {hardware.AvailableRamMb / 1024.0:F1} GB)";
+            DetectedRamText = $"{hardware.TotalRamMb / 1024.0:F1} GB RAM (Available: {hardware.AvailableRamMb / 1024.0:F1} GB)";
 
             var tier = _catalog.DetermineRamTier(hardware);
             DetectedRamTierText = tier switch
@@ -278,13 +278,13 @@ public partial class ModelSelectionViewModel : ViewModelBase
                     else
                     {
                         item.GpuCompatibilityBadge = "Vulkan: CPU Only";
-                        item.GpuRecommendationText = "VRAM insufficiente per offload sicuro; esecuzione CPU raccomandata";
+                        item.GpuRecommendationText = "Insufficient VRAM for safe offload; CPU execution recommended";
                     }
                 }
                 else
                 {
                     item.GpuCompatibilityBadge = "CPU Only";
-                    item.GpuRecommendationText = "Nessun dispositivo GPU Vulkan con VRAM dedicata rilevato";
+                    item.GpuRecommendationText = "No Vulkan GPU device with dedicated VRAM detected";
                 }
 
                 RecommendedLocalModels.Add(item);
@@ -319,7 +319,7 @@ public partial class ModelSelectionViewModel : ViewModelBase
         }
         catch (Exception ex)
         {
-            StatusMessage = $"Errore caricamento modelli: {ex.Message}";
+            StatusMessage = $"Model loading error: {ex.Message}";
         }
         finally
         {
@@ -334,7 +334,7 @@ public partial class ModelSelectionViewModel : ViewModelBase
 
         if (!item.IsCompatible)
         {
-            StatusMessage = $"Download bloccato: memoria RAM insufficiente ({item.CompatibilityReason}).";
+            StatusMessage = $"Download blocked: insufficient RAM ({item.CompatibilityReason}).";
             return;
         }
 
@@ -346,12 +346,12 @@ public partial class ModelSelectionViewModel : ViewModelBase
             await _modelManager.DownloadAndInstallModelAsync(item.Model.Id);
             item.IsInstalled = true;
             item.IsDownloading = false;
-            StatusMessage = $"Modello '{item.Model.DisplayName}' scaricato e verificato!";
+            StatusMessage = $"Model '{item.Model.DisplayName}' downloaded and verified!";
         }
         catch (OperationCanceledException)
         {
             item.IsDownloading = false;
-            StatusMessage = $"Download di '{item.Model.DisplayName}' annullato.";
+            StatusMessage = $"Download of '{item.Model.DisplayName}' cancelled.";
         }
         catch (Exception ex)
         {
@@ -384,7 +384,7 @@ public partial class ModelSelectionViewModel : ViewModelBase
         }
 
         IsBusy = true;
-        StatusMessage = "Scaricamento modello attivo dalla memoria RAM/VRAM in corso...";
+        StatusMessage = "Unloading active model from RAM/VRAM in progress...";
         try
         {
             await _localProvider.UnloadModelAsync();
@@ -393,12 +393,12 @@ public partial class ModelSelectionViewModel : ViewModelBase
                 _modelManager.MarkModelInUse(activeId, false);
             }
             await _activeContext.UnloadActiveModelAsync();
-            StatusMessage = "Modello scaricato con successo dalla memoria. È ora possibile selezionare e caricare un nuovo modello.";
+            StatusMessage = "Model successfully unloaded from memory. You can now select and load a new model.";
             SyncFromActiveContext();
         }
         catch (Exception ex)
         {
-            StatusMessage = $"Impossibile scaricare il modello: {ex.Message}";
+            StatusMessage = $"Cannot unload the model: {ex.Message}";
         }
         finally
         {
@@ -412,7 +412,7 @@ public partial class ModelSelectionViewModel : ViewModelBase
         if (item == null) return;
         if (_localProvider.IsModelLoaded && !item.IsActive)
         {
-            StatusMessage = $"Impossibile attivare '{item.Model.DisplayName}': il modello '{ActiveModelDisplayName}' è attualmente caricato in memoria. Scarica prima il modello attivo dalla RAM.";
+            StatusMessage = $"Cannot activate '{item.Model.DisplayName}': model '{ActiveModelDisplayName}' is currently loaded in memory. Unload the active model from RAM first.";
             return;
         }
         SelectedLocalModel = item;
@@ -436,7 +436,7 @@ public partial class ModelSelectionViewModel : ViewModelBase
         {
             if (SelectedLocalModel == null)
             {
-                StatusMessage = "Seleziona un modello locale.";
+                StatusMessage = "Select a local model.";
                 return;
             }
 
@@ -452,19 +452,19 @@ public partial class ModelSelectionViewModel : ViewModelBase
 
             if (_localProvider.IsModelLoaded && !string.Equals(_localProvider.LoadedModelPath, _modelManager.GetModelFilePath(SelectedLocalModel.Model.Id), StringComparison.OrdinalIgnoreCase))
             {
-                StatusMessage = $"Impossibile attivare '{SelectedLocalModel.Model.DisplayName}': il modello '{ActiveModelDisplayName}' è attualmente caricato in memoria. Scarica prima il modello attivo dalla RAM.";
+                StatusMessage = $"Cannot activate '{SelectedLocalModel.Model.DisplayName}': model '{ActiveModelDisplayName}' is currently loaded in memory. Unload the active model from RAM first.";
                 return;
             }
 
             if (!SelectedLocalModel.IsCompatible)
             {
-                StatusMessage = $"Attivazione bloccata: modello incompatibile con questo PC (Selection blocked: Incompatible - {SelectedLocalModel.CompatibilityReason}).";
+                StatusMessage = $"Activation blocked: model incompatible with this PC (Selection blocked: Incompatible - {SelectedLocalModel.CompatibilityReason}).";
                 return;
             }
 
             if (!SelectedLocalModel.IsInstalled)
             {
-                StatusMessage = $"Il modello '{SelectedLocalModel.Model.DisplayName}' non è ancora installato (is not installed). Scaricalo prima di attivarlo.";
+                StatusMessage = $"Model '{SelectedLocalModel.Model.DisplayName}' is not installed yet. Download it before activating.";
                 return;
             }
 
@@ -479,7 +479,7 @@ public partial class ModelSelectionViewModel : ViewModelBase
 
             // Pre-load local model into memory
             IsBusy = true;
-            StatusMessage = $"Caricamento in memoria di '{SelectedLocalModel.Model.DisplayName}'...";
+            StatusMessage = $"Loading '{SelectedLocalModel.Model.DisplayName}' into memory...";
             try
             {
                 var filePath = _modelManager.GetModelFilePath(SelectedLocalModel.Model.Id);
@@ -497,12 +497,12 @@ public partial class ModelSelectionViewModel : ViewModelBase
                 _modelManager.MarkModelInUse(SelectedLocalModel.Model.Id, true);
                 await _configService.UpdateSettingsAsync(current);
                 await _activeContext.SetActiveModelAsync(SelectedLocalModel.Model.Id, "llama.cpp", current.Llm.Endpoint);
-                StatusMessage = $"Modello attivato! Modalità server locale llama.cpp configurata ({current.Llm.Endpoint}) - {ex.Message}. (activated)";
+                StatusMessage = $"Model activated! Local llama.cpp server mode configured ({current.Llm.Endpoint}) - {ex.Message}. (activated)";
                 return;
             }
             catch (Exception ex)
             {
-                StatusMessage = $"Impossibile caricare il modello locale: {ex.Message}";
+                StatusMessage = $"Cannot load the local model: {ex.Message}";
                 return;
             }
             finally
@@ -512,13 +512,13 @@ public partial class ModelSelectionViewModel : ViewModelBase
 
             await _configService.UpdateSettingsAsync(current);
             await _activeContext.SetActiveModelAsync(SelectedLocalModel.Model.Id, "LLamaSharp");
-            StatusMessage = $"Modello locale '{SelectedLocalModel.Model.DisplayName}' attivato con successo! (activated)";
+            StatusMessage = $"Local model '{SelectedLocalModel.Model.DisplayName}' activated successfully! (activated)";
         }
         else
         {
             if (SelectedRemoteItem == null)
             {
-                StatusMessage = "Seleziona un profilo remoto.";
+                StatusMessage = "Select a remote profile.";
                 return;
             }
 

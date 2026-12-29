@@ -80,7 +80,7 @@ public sealed class PeriodicSupervisorTests
 
         // Cycle 3: Periodic VLM Supervisor Checkpoint
         snapshot[2].DecisionSource.Should().Be("VlmSupervisor");
-        snapshot[2].EscalationReason.Should().Contain("Controllo periodico di supervisione strategica VLM (Ciclo #3)");
+        snapshot[2].EscalationReason.Should().Contain("Periodic strategic VLM supervision check (Cycle #3)");
         snapshot[2].LlmLatencyMs.Should().BeGreaterThan(0);
 
         _llmProvider.CapturedRequests.Should().NotBeEmpty("VLM model was invoked on GPU for periodic strategic checkpoint");

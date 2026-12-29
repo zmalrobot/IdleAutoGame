@@ -45,7 +45,7 @@ public class DeviceSelectionViewModelTests
         _viewModel.Devices.Should().ContainSingle();
         _viewModel.SelectedDevice.Should().NotBeNull();
         _viewModel.SelectedDevice!.Serial.Should().Be("device-123");
-        _viewModel.StatusMessage.Should().Contain("1 dispositivo");
+        _viewModel.StatusMessage.Should().Contain("1 connected device");
     }
 
     [Fact]
@@ -64,7 +64,7 @@ public class DeviceSelectionViewModelTests
 
         await _viewModel.SaveSelectionAsync();
 
-        _viewModel.StatusMessage.Should().Contain("non autorizzato");
+        _viewModel.StatusMessage.Should().Contain("device unauthorized");
         _configService.Current.Device.DefaultDeviceSerial.Should().BeNull();
     }
 
@@ -105,7 +105,7 @@ public class DeviceSelectionViewModelTests
 
         await _viewModel.SaveSelectionAsync();
 
-        _viewModel.StatusMessage.Should().Contain("ATTIVO");
+        _viewModel.StatusMessage.Should().Contain("ACTIVE");
         _configService.Current.Device.DefaultDeviceSerial.Should().Be("online-device");
         _activeContext.ActiveDevice.Serial.Should().Be("online-device");
     }
@@ -126,7 +126,7 @@ public class DeviceSelectionViewModelTests
 
         await _viewModel.VerifyDeviceAsync();
 
-        _viewModel.StatusMessage.Should().Contain("Verifica completata");
+        _viewModel.StatusMessage.Should().Contain("Verification complete");
         _viewModel.SelectedDevice.Should().NotBeNull();
         _viewModel.SelectedDevice!.State.Should().Be(DeviceState.Ready);
     }

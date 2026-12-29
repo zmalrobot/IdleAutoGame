@@ -238,90 +238,90 @@ public static class GenericMicroPrompts
         {
             Key = "generic_core",
             Name = "Core & Ruolo Agente",
-            Category = "Generico",
-            Group = "Sistema & Sicurezza",
-            Description = "Definisce il ruolo fondamentale dell'agente autonomo Android, il ciclo continuo OBSERVE-ACT e lo screenshot come unica fonte di verità.",
+            Category = "Generic",
+            Group = "System & Security",
+            Description = "Defines the fundamental role of the Android autonomous agent, the continuous OBSERVE-ACT cycle and the screenshot as the single source of truth.",
             DefaultContent = Core
         },
         new()
         {
             Key = "generic_safety",
-            Name = "Sicurezza Sistema & Dialog",
-            Category = "Generico",
-            Group = "Sistema & Sicurezza",
-            Description = "Impedisce qualsiasi interazione con la barra di sistema Android, impostazioni OS o dialog non correlati al gioco.",
+            Name = "System Security & Dialog",
+            Category = "Generic",
+            Group = "System & Security",
+            Description = "Prevents any interaction with the Android system bar, OS settings or dialogs unrelated to the game.",
             DefaultContent = Safety
         },
         new()
         {
             Key = "generic_visual_grounding",
             Name = "Visual Grounding & Coordinate",
-            Category = "Generico",
+            Category = "Generic",
             Group = "Percezione Visiva",
-            Description = "Obbliga il calcolo geometrico del centro del bersaglio in coordinate normalizzate (0.0 - 1.0) senza coordinate hard-coded.",
+            Description = "Forces geometric calculation of the target center in normalized coordinates (0.0 - 1.0) with no hard-coded coordinates.",
             DefaultContent = VisualGrounding
         },
         new()
         {
             Key = "generic_state_classifier",
-            Name = "Classificatore Stato di Gioco",
-            Category = "Generico",
+            Name = "Game state classifier",
+            Category = "Generic",
             Group = "Percezione Visiva",
-            Description = "Classifica lo stato visivo corrente (normal, boss_fight, menu, dialog, loading, reward, ad, shop, unknown) senza assumere strategie.",
+            Description = "Classifies the current visual state (normal, boss_fight, menu, dialog, loading, reward, ad, shop, unknown) without assuming strategies.",
             DefaultContent = StateClassifier
         },
         new()
         {
             Key = "generic_priority",
-            Name = "Gerarchia Priorità Azioni",
-            Category = "Generico",
+            Name = "Action priority hierarchy",
+            Category = "Generic",
             Group = "Strategia & Regole",
-            Description = "Definisce l'ordine di priorità decisionale generale (Safety/Dialog > Time-Critical > Progression > Upgrades > Rewards > Normal Activity > Wait).",
+            Description = "Defines the general decision priority order (Safety/Dialog > Time-Critical > Progression > Upgrades > Rewards > Normal Activity > Wait).",
             DefaultContent = Priority
         },
         new()
         {
             Key = "generic_action_executor",
-            Name = "Esecuzione Singola Azione",
-            Category = "Generico",
-            Group = "Esecuzione & Controllo",
-            Description = "Trasforma una decisione tattica in esattamente una singola azione fisica o di sistema conforme allo schema JSON di esecuzione.",
+            Name = "Single action execution",
+            Category = "Generic",
+            Group = "Execution & Control",
+            Description = "Transforms a tactical decision into exactly one physical or system action compliant with the execution JSON schema.",
             DefaultContent = ActionExecutor
         },
         new()
         {
             Key = "generic_action_verifier",
-            Name = "Verifica Esito Post-Azione",
-            Category = "Generico",
-            Group = "Esecuzione & Controllo",
-            Description = "Verifica nel frame successivo se l'azione eseguita ha prodotto il cambiamento visivo atteso o se è fallita.",
+            Name = "Post-action outcome verification",
+            Category = "Generic",
+            Group = "Execution & Control",
+            Description = "Verifies in the next frame whether the executed action produced the expected visual change or failed.",
             DefaultContent = ActionVerifier
         },
         new()
         {
             Key = "generic_anti_stuck",
             Name = "Meccanismo Anti-Stuck",
-            Category = "Generico",
-            Group = "Esecuzione & Controllo",
-            Description = "Rileva e sblocca schermate invariate, menu rimasti aperti o azioni ripetute a vuoto, applicando fallback sicuri.",
+            Category = "Generic",
+            Group = "Execution & Control",
+            Description = "Detects and unblocks unchanged screens, menus left open or empty repeated actions, applying safe fallbacks.",
             DefaultContent = AntiStuck
         },
         new()
         {
             Key = "generic_resource_check",
             Name = "Controllo Risorse & Costi",
-            Category = "Generico",
+            Category = "Generic",
             Group = "Strategia & Regole",
-            Description = "Verifica la condizione (risorsa >= costo) prima di emettere qualsiasi acquisto o potenziamento di gioco.",
+            Description = "Verify the condition (resource >= cost) before making any purchase or game upgrade.",
             DefaultContent = ResourceCheck
         },
         new()
         {
             Key = "generic_purchase_policy",
-            Name = "Politica di Spesa & Valute",
-            Category = "Generico",
-            Group = "Sistema & Sicurezza",
-            Description = "Applica la distinzione fondamentale tra valuta normale, valuta premium e acquisti in denaro reale secondo i flag autorizzativi.",
+            Name = "Spending policy & currencies",
+            Category = "Generic",
+            Group = "System & Security",
+            Description = "Applies the fundamental distinction between normal currency, premium currency and real-money purchases according to the authorization flags.",
             DefaultContent = PurchasePolicy
         }
     };

@@ -88,10 +88,10 @@ public partial class SettingsViewModel : ViewModelBase
     private bool _isVulkanAvailable = false;
 
     [ObservableProperty]
-    private string _detectedGpuSummary = "Rilevamento GPU Vulkan...";
+    private string _detectedGpuSummary = "Vulkan GPU detection...";
 
     [ObservableProperty]
-    private string _activeVramProfile = "Nessun profilo attivo";
+    private string _activeVramProfile = "No active profile";
 
     [ObservableProperty]
     private string _locale = "system";
@@ -163,7 +163,7 @@ public partial class SettingsViewModel : ViewModelBase
     public void ResetGenericSystemPrompt()
     {
         GenericSystemPrompt = LlmSettings.DefaultGenericSystemPrompt;
-        StatusMessage = "Prompt generico ripristinato al default.";
+        StatusMessage = "Generic prompt restored to default.";
     }
 
     [ObservableProperty]
@@ -291,7 +291,7 @@ public partial class SettingsViewModel : ViewModelBase
     [ObservableProperty]
     private string _promptSearchText = string.Empty;
 
-    public IReadOnlyList<string> PromptCategories { get; private set; } = new[] { "Tutti", "Generico", "Tap Titans 2" };
+    public IReadOnlyList<string> PromptCategories { get; private set; } = new[] { "All", "Generic", "Tap Titans 2" };
 
     public IReadOnlyList<string> PromptGroups { get; private set; } = new[] { "Tutti" };
 
@@ -541,14 +541,14 @@ public partial class SettingsViewModel : ViewModelBase
             }
             else
             {
-                DetectedGpuSummary = "Nessun dispositivo GPU Vulkan compatibile rilevato.";
-                ActiveVramProfile = "Nessun profilo attivo (CPU Only)";
+                DetectedGpuSummary = "No compatible Vulkan GPU device detected.";
+                ActiveVramProfile = "No active profile (CPU only)";
                 SelectedGpuDevice = null;
             }
         }
         catch (Exception ex)
         {
-            DetectedGpuSummary = $"Errore rilevamento Vulkan: {ex.Message}";
+            DetectedGpuSummary = $"Vulkan detection error: {ex.Message}";
         }
     }
 
@@ -663,7 +663,7 @@ public partial class SettingsViewModel : ViewModelBase
 
         if (_localProvider.IsModelLoaded && !string.Equals(_localProvider.LoadedModelPath, _modelManager.GetModelFilePath(model.Id), StringComparison.OrdinalIgnoreCase))
         {
-            StatusMessage = $"Impossibile attivare '{model.DisplayName}': un altro modello è attualmente caricato in memoria. Scarica prima il modello attivo dalla RAM.";
+            StatusMessage = $"Cannot activate '{model.DisplayName}': another model is currently loaded in memory. Unload the active model from RAM first.";
             return;
         }
 
@@ -925,7 +925,7 @@ public partial class SettingsViewModel : ViewModelBase
             p.ResetToDefault();
         }
         OnPropertyChanged(nameof(ModifiedMicroPromptsCount));
-        StatusMessage = "Tutti i micro-prompt sono stati ripristinati al default.";
+        StatusMessage = "All micro-prompts have been restored to defaults.";
     }
 
     [RelayCommand]
@@ -943,7 +943,7 @@ public partial class SettingsViewModel : ViewModelBase
     {
         if (_guard != null && _guard.IsExecutionLocked)
         {
-            StatusMessage = "Impossibile ripristinare le impostazioni predefinite durante l'esecuzione attiva. Arresta prima l'agente.";
+            StatusMessage = "Cannot restore default settings while execution is active. Stop the agent first.";
             return;
         }
 

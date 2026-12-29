@@ -104,10 +104,10 @@ public sealed record CycleRecord
     /// Gets a user-facing status badge for this cycle in telemetry logs.
     /// </summary>
     public string StatusBadge => ActionExecuted
-        ? "✅ ESEGUITO"
+        ? "✅ EXECUTED"
         : (ValidationPassed == false && Errors.Any(e => e.Contains("Policy", StringComparison.OrdinalIgnoreCase))
-            ? "🛡️ BLOCCO POLICY"
-            : (Errors.Count > 0 ? "❌ ERRORE" : "⚠️ INTERROTTO"));
+            ? "🛡️ POLICY BLOCK"
+            : (Errors.Count > 0 ? "❌ ERROR" : "⚠️ INTERRUPTED"));
 
     /// <summary>
     /// Gets the badge foreground color brush or hex string.

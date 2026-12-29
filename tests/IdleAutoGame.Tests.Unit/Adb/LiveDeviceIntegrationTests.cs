@@ -30,20 +30,20 @@ public class LiveDeviceIntegrationTests
     {
         var adbClient = new AdbClient();
         var devices = adbClient.GetDevices();
-        devices.Should().NotBeEmpty("Almeno un dispositivo fisico deve essere collegato via ADB");
+        devices.Should().NotBeEmpty("At least one physical device must be connected via ADB");
 
         var targetDevice = devices.FirstOrDefault(d => d.Serial == TargetSerial) ?? devices.First();
-        _output.WriteLine($"Dispositivo rilevato: {targetDevice.Serial} (Stato: {targetDevice.State})");
+        _output.WriteLine($"Device detected: {targetDevice.Serial} (Status: {targetDevice.State})");
         targetDevice.State.Should().Be(AdvancedSharpAdbClient.Models.DeviceState.Online);
 
         var controller = new AdbDeviceController(adbClient);
         var resolution = await controller.GetScreenResolutionAsync(targetDevice.Serial);
-        _output.WriteLine($"Risoluzione schermo: {resolution.Width}x{resolution.Height}");
+        _output.WriteLine($"Screen resolution: {resolution.Width}x{resolution.Height}");
         resolution.Width.Should().BeGreaterThan(0);
         resolution.Height.Should().BeGreaterThan(0);
 
         var foreground = await controller.GetForegroundAppAsync(targetDevice.Serial);
-        _output.WriteLine($"App in primo piano: {foreground.PackageName} / {foreground.ActivityName}");
+        _output.WriteLine($"App in foreground: {foreground.PackageName} / {foreground.ActivityName}");
         if (string.IsNullOrEmpty(foreground.PackageName) || !foreground.PackageName.Contains("taptitans2"))
         {
             var deviceData = new AdvancedSharpAdbClient.Models.DeviceData { Serial = targetDevice.Serial };
@@ -52,7 +52,7 @@ public class LiveDeviceIntegrationTests
             await Task.Delay(3000);
             foreground = await controller.GetForegroundAppAsync(targetDevice.Serial);
         }
-        foreground.PackageName.Should().Contain("taptitans2", "Tap Titans 2 deve essere in esecuzione e in primo piano");
+        foreground.PackageName.Should().Contain("taptitans2", "Tap Titans 2 must be running and in the foreground");
     }
 
     [Fact]
@@ -71,7 +71,7 @@ public class LiveDeviceIntegrationTests
 
         // 2. Elaborazione tramite ScreenshotPipeline (downscaling in-memory e conversione Base64)
         bool processed = ScreenshotPipeline.Process(rawScreenshot, out string base64Payload, out string? error);
-        processed.Should().BeTrue($"Screenshot deve essere processato correttamente: {error}");
+        processed.Should().BeTrue($"Screenshot must be processed correctly: {error}");
         base64Payload.Should().NotBeNullOrWhiteSpace();
         _output.WriteLine($"Screenshot processato e convertito in Base64 (lunghezza stringa: {base64Payload.Length})");
     }
@@ -117,8 +117,8 @@ public class LiveDeviceIntegrationTests
         userPrompt.Should().Contain("\"upgrade_check_due\":true");
 
         _output.WriteLine("System Prompt Modulare generato correttamente:");
-        _output.WriteLine($"Lunghezza prompt di sistema: {systemPrompt.Length} caratteri (~{systemPrompt.Length / 4} token)");
-        _output.WriteLine($"Lunghezza prompt utente: {userPrompt.Length} caratteri");
+        _output.WriteLine($"Lunghezza prompt di sistema: {systemPrompt.Length} characters (~{systemPrompt.Length / 4} token)");
+        _output.WriteLine($"User prompt length: {userPrompt.Length} characters");
     }
 
     [Fact]
@@ -131,14 +131,14 @@ public class LiveDeviceIntegrationTests
         var beforeShot = await controller.CaptureScreenshotAsync(TargetSerial);
         beforeShot.Should().NotBeNull();
 
-        // 2. Esecuzione di un tocco di attacco sicuro nell'arena centrale dei titani (x: 0.50, y: 0.45)
+        // 2. Execution of a safe attack touch in the central titan arena (x: 0.50, y: 0.45)
         // Calcolo coordinate fisiche
         int targetX = (int)(beforeShot.Width * 0.50);
         int targetY = (int)(beforeShot.Height * 0.45);
-        _output.WriteLine($"Esecuzione tocco fisico sul dispositivo a ({targetX}, {targetY})...");
+        _output.WriteLine($"Executing physical touch on device at ({targetX}, {targetY})...");
 
         Func<Task> act = async () => await controller.TapAsync(TargetSerial, targetX, targetY);
-        await act.Should().NotThrowAsync("Il comando di tocco ADB deve essere completato con successo");
+        await act.Should().NotThrowAsync("The ADB touch command must complete successfully");
 
         // Breve attesa per permettere al motore di gioco di registrare il frame
         await Task.Delay(400);
@@ -157,7 +157,7 @@ public class LiveDeviceIntegrationTests
         sessionState.StuckCount.Should().Be(0);
         sessionState.FarmingBurstsSinceCheck.Should().Be(1);
 
-        _output.WriteLine($"Verifica completata con successo! Stato di sessione: {sessionState.ToCompactJson(false, false)}");
+        _output.WriteLine($"Verification completed successfully! Session state: {sessionState.ToCompactJson(false, false)}");
     }
 
     [Fact]
@@ -224,13 +224,13 @@ public class LiveDeviceIntegrationTests
 
         _output.WriteLine($"Cycle 1 finished in {response.LatencyMs}ms. IsSuccess: {response.IsSuccess}");
         _output.WriteLine($"RawContent 1:\n{response.RawContent}");
-        response.IsSuccess.Should().BeTrue($"Ciclo 1 deve avere successo: {response.Error}");
+        response.IsSuccess.Should().BeTrue($"Cycle 1 must succeed: {response.Error}");
 
         _output.WriteLine("Starting inference cycle 2...");
         var response2 = await provider.AnalyzeAsync(request);
         _output.WriteLine($"Cycle 2 finished in {response2.LatencyMs}ms. IsSuccess: {response2.IsSuccess}");
         _output.WriteLine($"RawContent 2:\n{response2.RawContent}");
-        response2.IsSuccess.Should().BeTrue($"Ciclo 2 deve avere successo: {response2.Error}");
+        response2.IsSuccess.Should().BeTrue($"Cycle 2 must succeed: {response2.Error}");
     }
 
     [Fact]

@@ -27,13 +27,13 @@ public sealed class ModelMemoryEstimator : IModelMemoryEstimator
         // 1. Check if GPU usage is disabled
         if (!settings.UseGpu || settings.OffloadMode == GpuOffloadMode.CpuOnly)
         {
-            return ModelMemoryEstimate.CreateCpuOnly("GPU disabilitata nelle impostazioni (CPU only).", totalLayers);
+            return ModelMemoryEstimate.CreateCpuOnly("GPU disabled in settings (CPU only).", totalLayers);
         }
 
         // 2. Check if a valid Vulkan device is present
         if (device == null || !device.SupportsVulkan)
         {
-            return ModelMemoryEstimate.CreateCpuOnly("Nessuna GPU compatibile Vulkan disponibile per l'offload.", totalLayers);
+            return ModelMemoryEstimate.CreateCpuOnly("No compatible Vulkan GPU available for offload.", totalLayers);
         }
 
         // 3. Obtain weights file size
@@ -80,7 +80,7 @@ public sealed class ModelMemoryEstimator : IModelMemoryEstimator
         if (availableVramBytes < minFreeBytes)
         {
             return ModelMemoryEstimate.CreateCpuOnly(
-                $"VRAM disponibile ({availableVramBytes / (1024 * 1024)} MB) inferiore alla riserva minima di sicurezza ({settings.GpuMinFreeMemoryMb} MB).",
+                $"Available VRAM ({availableVramBytes / (1024 * 1024)} MB) is below the minimum safety reserve ({settings.GpuMinFreeMemoryMb} MB).",
                 totalLayers);
         }
 
@@ -100,7 +100,7 @@ public sealed class ModelMemoryEstimator : IModelMemoryEstimator
                 EstimatedTotalMemoryBytes = fullGpuRequiredBytes,
                 MemoryMarginBytes = margin,
                 RecommendedOffloadMode = GpuOffloadMode.Full,
-                Reason = $"Il modello entra completamente in VRAM ({fullGpuRequiredBytes / (1024 * 1024):F0} MB stimati su {totalVramBytes / (1024 * 1024):F0} MB disponibili, margine {margin / (1024 * 1024):F0} MB)."
+                Reason = $"The model fits entirely in VRAM ({fullGpuRequiredBytes / (1024 * 1024):F0} MB estimated on {totalVramBytes / (1024 * 1024):F0} MB available, margin {margin / (1024 * 1024):F0} MB)."
             };
         }
 
@@ -141,7 +141,7 @@ public sealed class ModelMemoryEstimator : IModelMemoryEstimator
 
         // 9. VRAM insufficient even for minimal partial offload
         return ModelMemoryEstimate.CreateCpuOnly(
-            $"VRAM insufficiente ({availableVramBytes / (1024 * 1024)} MB disponibili per offload) per sostenere il numero minimo di layer. Esecuzione su CPU.",
+            $"Insufficient VRAM ({availableVramBytes / (1024 * 1024)} MB available for offload) to sustain the minimum number of layers. Running on CPU.",
             totalLayers);
     }
 

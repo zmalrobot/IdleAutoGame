@@ -10,22 +10,22 @@
             <DockPanel>
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8">
                     <CheckBox IsChecked="{Binding EnableFastLoop}" Content="Fast-Loop (0 token)"
-                              ToolTip.Tip="Abilita il ciclo di gioco veloce deterministico locale (sub-secondo a 0 token). Cede il controllo al VLM supervisore per dialoghi o stalli." VerticalAlignment="Center" Margin="0,0,8,0"/>
+                              ToolTip.Tip="Enable the local deterministic fast game cycle (sub-second, 0 tokens). Hands control over to the supervisor VLM for dialogs or stalls." VerticalAlignment="Center" Margin="0,0,8,0"/>
                     <Button Classes="primary" Content="Avvia" Command="{Binding StartAutomationCommand}" IsEnabled="{Binding CanStart}" Padding="14,8"/>
-                    <Button Classes="tonal" Content="Pausa" Command="{Binding PauseAutomationCommand}" IsEnabled="{Binding CanPause}" Padding="12,8"/>
-                    <Button Classes="tonal" Content="Riprendi" Command="{Binding ResumeAutomationCommand}" IsEnabled="{Binding CanResume}" Padding="12,8"/>
+                    <Button Classes="tonal" Content="Pause" Command="{Binding PauseAutomationCommand}" IsEnabled="{Binding CanPause}" Padding="12,8"/>
+                    <Button Classes="tonal" Content="Resume" Command="{Binding ResumeAutomationCommand}" IsEnabled="{Binding CanResume}" Padding="12,8"/>
                     <Button Classes="tonal" Content="Arresta" Command="{Binding StopAutomationCommand}" IsEnabled="{Binding CanStop}" Padding="12,8"/>
-                    <Button Classes="danger" Content="Emergenza" Command="{Binding EmergencyStopAutomationCommand}" IsEnabled="{Binding CanEmergencyStop}" Padding="14,8"/>
+                    <Button Classes="danger" Content="Emergency" Command="{Binding EmergencyStopAutomationCommand}" IsEnabled="{Binding CanEmergencyStop}" Padding="14,8"/>
                 </StackPanel>
 
                 <StackPanel Orientation="Horizontal" Spacing="16" VerticalAlignment="Center">
                     <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                        <TextBlock Classes="caption" Text="Stato agente" VerticalAlignment="Center"/>
+                        <TextBlock Classes="caption" Text="Agent status" VerticalAlignment="Center"/>
                         <Border Classes="chip" Padding="10,4">
                             <TextBlock Classes="chip-text" Text="{Binding AgentStateText}"/>
                         </Border>
                         <Border Classes="chip" Padding="8,4" IsVisible="{Binding IsLlmWarmingUp}">
-                            <TextBlock Classes="chip-text warning-text" Text="Warmup in corso"/>
+                            <TextBlock Classes="chip-text warning-text" Text="Warmup in progress"/>
                         </Border>
                     </StackPanel>
 
@@ -49,20 +49,20 @@
             <Grid RowDefinitions="Auto,Auto">
                 <!-- Title Strip with Refresh -->
                 <DockPanel Grid.Row="0" Margin="0,0,0,10">
-                    <Button Classes="tonal" DockPanel.Dock="Right" Content="Verifica Foreground Device" Command="{Binding RefreshForegroundCommand}" Padding="10,4"/>
+                    <Button Classes="tonal" DockPanel.Dock="Right" Content="Verify foreground device" Command="{Binding RefreshForegroundCommand}" Padding="10,4"/>
                     <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
                         <TextBlock Classes="section-title" Text="Contesto operativo"/>
-                        <TextBlock Classes="caption" Text="(Autoritativo e sincronizzato in tempo reale)" VerticalAlignment="Center"/>
+                        <TextBlock Classes="caption" Text="(Authoritative and synced in real time)" VerticalAlignment="Center"/>
                     </StackPanel>
                 </DockPanel>
 
                 <!-- 4 Core Context Cards -->
                 <Grid Grid.Row="1" ColumnDefinitions="*,*,*,*">
-                    <!-- 1. Modello LLM -->
+                    <!-- 1. LLM model -->
                     <Border Classes="card" Grid.Column="0" Padding="12,10" Margin="0,0,8,0">
                         <StackPanel Spacing="6">
                             <DockPanel>
-                                <TextBlock Classes="section-title" Text="Modello LLM"/>
+                                <TextBlock Classes="section-title" Text="LLM model"/>
                                 <Border Classes="chip" DockPanel.Dock="Right" Padding="6,1">
                                     <TextBlock Classes="chip-text" Text="{Binding LlmPhaseText}"/>
                                 </Border>
@@ -97,11 +97,11 @@
                         </StackPanel>
                     </Border>
 
-                    <!-- 3. Gioco Attivo -->
+                    <!-- 3. Active Game -->
                     <Border Classes="card" Grid.Column="2" Padding="12,10" Margin="0,0,8,0">
                         <StackPanel Spacing="6">
                             <DockPanel>
-                                <TextBlock Classes="section-title" Text="Gioco attivo"/>
+                                <TextBlock Classes="section-title" Text="Active game"/>
                                 <Border Classes="chip" DockPanel.Dock="Right" Padding="6,1">
                                     <TextBlock Classes="chip-text" Text="{Binding ActiveGamePackage}" TextTrimming="CharacterEllipsis" MaxWidth="110"/>
                                 </Border>
@@ -121,7 +121,7 @@
                                 </Border>
                             </DockPanel>
                             <TextBlock Classes="mono" Text="{Binding GuardDetailText}" FontFamily="Consolas, monospace" TextTrimming="CharacterEllipsis"/>
-                            <TextBlock Classes="body" Text="Fail-safe attivo: gesti bloccati se fuori gioco"/>
+                            <TextBlock Classes="body" Text="Fail-safe active: gestures blocked outside the game"/>
                         </StackPanel>
                     </Border>
                 </Grid>
@@ -166,19 +166,19 @@
                     </Border>
                     <TextBlock Grid.Column="5" Text="" VerticalAlignment="Center" Margin="4,0"/>
 
-                    <!-- Step 4: Validazione Policy -->
+                    <!-- Step 4: Policy Validation -->
                     <Border Grid.Column="6" Classes="step-card" Classes.active="{Binding IsStep4Active}">
                         <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="2">
-                            <TextBlock Text="4. Validazione" HorizontalAlignment="Center"/>
+                            <TextBlock Text="4. Validation" HorizontalAlignment="Center"/>
                             <TextBlock Classes="caption" Text="Policy e limiti" HorizontalAlignment="Center"/>
                         </StackPanel>
                     </Border>
                     <TextBlock Grid.Column="7" Text="" VerticalAlignment="Center" Margin="4,0"/>
 
-                    <!-- Step 5: Esecuzione ADB -->
+                    <!-- Step 5: ADB Execution -->
                     <Border Grid.Column="8" Classes="step-card" Classes.active="{Binding IsStep5Active}">
                         <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="2">
-                            <TextBlock Text="5. Esecuzione" HorizontalAlignment="Center"/>
+                            <TextBlock Text="5. Execution" HorizontalAlignment="Center"/>
                             <TextBlock Classes="caption" Text="Touch / Key ADB" HorizontalAlignment="Center"/>
                         </StackPanel>
                     </Border>
@@ -200,7 +200,7 @@
             <Grid ColumnDefinitions="Auto,*">
                 <TextBlock Grid.Column="0" Text="" Margin="0,0,10,0" VerticalAlignment="Center"/>
                 <StackPanel Grid.Column="1" Spacing="2">
-                    <TextBlock Classes="section-title" Text="Automazione in pausa o segnalazione agente"/>
+                    <TextBlock Classes="section-title" Text="Automation paused or agent reporting"/>
                     <TextBlock Classes="body" Text="{Binding AgentDetailText, StringFormat='Dettaglio: {0}'}"/>
                 </StackPanel>
             </Grid>
@@ -216,34 +216,34 @@
                         <DockPanel>
                             <TextBlock Classes="section-title" Text="Ultima decisione AI"/>
                             <Border Classes="chip" DockPanel.Dock="Right" Padding="6,2">
-                                <TextBlock Classes="chip-text" Text="{Binding LastActionConfidence, StringFormat='Confidenza: {0:P0}'}"/>
+                                <TextBlock Classes="chip-text" Text="{Binding LastActionConfidence, StringFormat='Confidence: {0:P0}'}"/>
                             </Border>
                         </DockPanel>
 
                         <Grid ColumnDefinitions="Auto,*">
-                            <TextBlock Classes="caption" Grid.Column="0" Text="Azione" Margin="0,0,8,0"/>
+                            <TextBlock Classes="caption" Grid.Column="0" Text="Action" Margin="0,0,8,0"/>
                             <TextBlock Grid.Column="1" Text="{Binding LastActionType}"/>
                         </Grid>
 
                         <Grid ColumnDefinitions="Auto,*">
-                            <TextBlock Classes="caption" Grid.Column="0" Text="Sorgente" Margin="0,0,8,0"/>
+                            <TextBlock Classes="caption" Grid.Column="0" Text="Source" Margin="0,0,8,0"/>
                             <TextBlock Grid.Column="1" Text="{Binding DecisionSourceBadgeText}" Foreground="{Binding DecisionSourceBadgeColor}"/>
                         </Grid>
 
                         <Grid ColumnDefinitions="Auto,*,Auto,*">
-                            <TextBlock Classes="caption" Grid.Column="0" Text="Stato gioco" Margin="0,0,8,0"/>
+                            <TextBlock Classes="caption" Grid.Column="0" Text="Game state" Margin="0,0,8,0"/>
                             <TextBlock Grid.Column="1" Text="{Binding LastGameState}"/>
-                            <TextBlock Classes="caption" Grid.Column="2" Text="Diff Visivo" Margin="8,0,8,0"/>
+                            <TextBlock Classes="caption" Grid.Column="2" Text="Visual diff" Margin="8,0,8,0"/>
                             <TextBlock Grid.Column="3" Text="{Binding LastVisualDiffText}"/>
                         </Grid>
 
-                        <TextBlock Classes="caption" Text="Spiegazione LLM"/>
+                        <TextBlock Classes="caption" Text="LLM explanation"/>
                         <Border Padding="10">
                             <TextBlock Classes="body" Text="{Binding LastActionExplanation}" TextWrapping="Wrap"/>
                         </Border>
 
                         <!-- Live Inspection of Prompts Sent to LLM -->
-                        <Expander Header="Prompt inviati all'LLM (Ciclo Selezionato)" IsExpanded="False" Padding="8">
+                        <Expander Header="Prompts sent to the LLM (selected cycle)" IsExpanded="False" Padding="8">
                             <StackPanel Spacing="8" Margin="0,6,0,0">
                                 <!-- System Prompt -->
                                 <Border Classes="code-panel" Padding="8">
@@ -252,7 +252,7 @@
                                             <TextBlock Text="System prompt (modulare)"/>
                                             <Button Classes="tonal" DockPanel.Dock="Right" Content="Copia" Command="{Binding CopyLastSystemPromptCommand}" Padding="6,2"/>
                                         </DockPanel>
-                                        <TextBox Text="{Binding SelectedCycleSystemPrompt, FallbackValue='(Nessun system prompt registrato)', TargetNullValue='(Nessun system prompt registrato)'}"
+                                        <TextBox Text="{Binding SelectedCycleSystemPrompt, FallbackValue='(No system prompt recorded)', TargetNullValue='(No system prompt recorded)'}"
                                                  IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap"
                                                  FontFamily="Consolas, monospace" MaxHeight="120"/>
                                     </StackPanel>
@@ -261,10 +261,10 @@
                                 <Border Classes="code-panel" Padding="8">
                                     <StackPanel Spacing="4">
                                         <DockPanel>
-                                            <TextBlock Text="User prompt (payload ciclo)"/>
+                                            <TextBlock Text="User prompt (cycle payload)"/>
                                             <Button Classes="tonal" DockPanel.Dock="Right" Content="Copia" Command="{Binding CopyLastUserPromptCommand}" Padding="6,2"/>
                                         </DockPanel>
-                                        <TextBox Text="{Binding SelectedCycleUserPrompt, FallbackValue='(Nessun user prompt registrato)', TargetNullValue='(Nessun user prompt registrato)'}"
+                                        <TextBox Text="{Binding SelectedCycleUserPrompt, FallbackValue='(No user prompt recorded)', TargetNullValue='(No user prompt recorded)'}"
                                                  IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap"
                                                  FontFamily="Consolas, monospace" MaxHeight="120"/>
                                     </StackPanel>
@@ -280,7 +280,7 @@
                                     <TextBlock Classes="chip-text" Text="{Binding AiDecisionDetails.StreamTokensCount, StringFormat='Tokens: {0}'}"/>
                                 </Border>
                                 <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
-                                    <TextBlock Text="Streaming token live in corso..."/>
+                                    <TextBlock Text="Live token streaming in progress..."/>
                                 </StackPanel>
                             </DockPanel>
                         </Border>
@@ -293,12 +293,12 @@
                                     <TextBlock Classes="mono" Text="{Binding AiDecisionDetails.LatestScreenshotResolution}" FontFamily="Consolas, monospace"/>
                                 </Border>
                                 <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
-                                    <TextBlock Text="Ultimo frame acquisito"/>
+                                    <TextBlock Text="Last captured frame"/>
                                 </StackPanel>
                             </DockPanel>
                         </Border>
 
-                        <Button Classes="tonal" Content="Dettaglio Esecuzione in Tempo Reale" Command="{Binding OpenAiDecisionDetailsCommand}"
+                        <Button Classes="tonal" Content="Real-time execution details" Command="{Binding OpenAiDecisionDetailsCommand}"
                                 HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Padding="10,8" Margin="0,4,0,0"/>
                     </StackPanel>
                 </Border>
@@ -307,7 +307,7 @@
                 <Border Classes="card" Padding="16">
                     <StackPanel Spacing="10">
                         <DockPanel>
-                            <TextBlock Classes="section-title" Text="Politica di sicurezza runtime"/>
+                            <TextBlock Classes="section-title" Text="Runtime security policy"/>
                             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="6">
                                 <Border Classes="chip" Padding="6,2">
                                     <TextBlock Classes="chip-text" Text="{Binding PremiumCurrencyStatusText, StringFormat='Premium: {0}'}"/>
@@ -318,18 +318,18 @@
                             </StackPanel>
                         </DockPanel>
 
-                        <CheckBox IsChecked="{Binding AllowPremiumCurrency}" Content="Permetti all'LLM di usare currency premium"/>
-                        <CheckBox IsChecked="{Binding AllowCreditPurchases}" Content="Permetti all'LLM di acquistare crediti"/>
+                        <CheckBox IsChecked="{Binding AllowPremiumCurrency}" Content="Allow the LLM to use premium currency"/>
+                        <CheckBox IsChecked="{Binding AllowCreditPurchases}" Content="Allow the LLM to purchase credits"/>
                     </StackPanel>
                 </Border>
 
                 <!-- User Overrides Panel -->
                 <Border Classes="card-alt" Padding="16">
                     <StackPanel Spacing="10">
-                        <TextBlock Classes="section-title" Text="Istruzioni Utente Runtime (Overrides)"/>
+                        <TextBlock Classes="section-title" Text="Runtime User Instructions (Overrides)"/>
 
                         <Grid ColumnDefinitions="*,Auto">
-                            <TextBox Grid.Column="0" Text="{Binding NewOverrideText}" Watermark="es. Non toccare la fata" Margin="0,0,8,0"/>
+                            <TextBox Grid.Column="0" Text="{Binding NewOverrideText}" Watermark="e.g. Do not touch the fairy" Margin="0,0,8,0"/>
                             <Button Classes="tonal" Grid.Column="1" Content="Invia" Command="{Binding AddOverrideCommand}" Padding="12,6"/>
                         </Grid>
 
@@ -357,13 +357,13 @@
                 <Grid Grid.Row="0" ColumnDefinitions="*,*,*,*" Margin="0,0,0,16">
                     <Border Classes="card" Grid.Column="0" Padding="14" Margin="0,0,8,0">
                         <StackPanel Spacing="4">
-                            <TextBlock Classes="caption" Text="Cicli"/>
+                            <TextBlock Classes="caption" Text="Cycles"/>
                             <TextBlock Classes="page-title" Text="{Binding CyclesCount}"/>
                         </StackPanel>
                     </Border>
                     <Border Classes="card" Grid.Column="1" Padding="14" Margin="0,0,8,0">
                         <StackPanel Spacing="4">
-                            <TextBlock Classes="caption" Text="Azioni"/>
+                            <TextBlock Classes="caption" Text="Actions"/>
                             <TextBlock Classes="page-title" Text="{Binding ActionsCount}"/>
                         </StackPanel>
                     </Border>
@@ -375,7 +375,7 @@
                     </Border>
                     <Border Classes="card" Grid.Column="3" Padding="14">
                         <StackPanel Spacing="4">
-                            <TextBlock Classes="caption" Text="Latenza"/>
+                            <TextBlock Classes="caption" Text="Latency"/>
                             <TextBlock Classes="page-title" Text="{Binding LastLatencyMs, StringFormat='{}{0} ms'}"/>
                         </StackPanel>
                     </Border>
@@ -384,7 +384,7 @@
                 <!-- Cycle History Table -->
                 <Border Classes="card" Grid.Row="1" Padding="16">
                     <Grid RowDefinitions="Auto,*">
-                        <TextBlock Classes="section-title" Grid.Row="0" Text="Registro e cicli di gioco" Margin="0,0,0,12"/>
+                        <TextBlock Classes="section-title" Grid.Row="0" Text="Log and game cycles" Margin="0,0,0,12"/>
                         <ListBox Grid.Row="1" ItemsSource="{Binding RecentCycles}" SelectedItem="{Binding SelectedRecentCycle}">
                             <ListBox.ItemTemplate>
                                 <DataTemplate>

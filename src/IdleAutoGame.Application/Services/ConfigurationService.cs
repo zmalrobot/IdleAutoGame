@@ -120,7 +120,7 @@ public sealed class ConfigurationService : IConfigurationService
             if (!Equals(currentSnapshot.Device.DefaultDeviceSerial, newSettings.Device.DefaultDeviceSerial) ||
                 !Equals(currentSnapshot.Device.ConnectionPreference, newSettings.Device.ConnectionPreference))
             {
-                errors.Add("Impossibile modificare le impostazioni del dispositivo durante l'esecuzione attiva.");
+                errors.Add("Cannot modify device settings while execution is active.");
             }
 
             // Check LLM
@@ -145,7 +145,7 @@ public sealed class ConfigurationService : IConfigurationService
                 currentSnapshot.Llm.Gpu.FallbackToCpu != newSettings.Llm.Gpu.FallbackToCpu ||
                 currentSnapshot.Llm.Gpu.FallbackToGpu != newSettings.Llm.Gpu.FallbackToGpu)
             {
-                errors.Add("Impossibile modificare le impostazioni LLM durante l'esecuzione attiva.");
+                errors.Add("Cannot modify LLM settings while execution is active.");
             }
 
             // Check Automation
@@ -156,13 +156,13 @@ public sealed class ConfigurationService : IConfigurationService
                 currentSnapshot.Automation.ActivityCancellationTimeoutMs != newSettings.Automation.ActivityCancellationTimeoutMs ||
                 currentSnapshot.Automation.EmergencyStopTimeoutMs != newSettings.Automation.EmergencyStopTimeoutMs)
             {
-                errors.Add("Impossibile modificare le impostazioni di automazione durante l'esecuzione attiva.");
+                errors.Add("Cannot modify automation settings while execution is active.");
             }
 
             // Check Games
             if (currentSnapshot.Games.DefaultGameId != newSettings.Games.DefaultGameId)
             {
-                errors.Add("Impossibile modificare il gioco attivo durante l'esecuzione attiva.");
+                errors.Add("Cannot modify the active game while execution is active.");
             }
 
             // Check Logging (SaveRawLlmOutput and Level are mutable, others locked)
@@ -170,7 +170,7 @@ public sealed class ConfigurationService : IConfigurationService
                 currentSnapshot.Logging.HistoryLength != newSettings.Logging.HistoryLength ||
                 currentSnapshot.Logging.RetentionDays != newSettings.Logging.RetentionDays)
             {
-                errors.Add("Impossibile modificare i parametri di ritenzione log e screenshot durante l'esecuzione attiva.");
+                errors.Add("Cannot modify log and screenshot retention parameters while execution is active.");
             }
 
             if (errors.Count > 0)
@@ -202,7 +202,7 @@ public sealed class ConfigurationService : IConfigurationService
             var norm = category.Trim().ToLowerInvariant().Replace(" ", "").Replace("/", "");
             if (norm != "ui" && norm != "interfaccia" && norm != "interface")
             {
-                throw new InvalidOperationException($"Impossibile ripristinare la categoria '{category}' mentre l'esecuzione è bloccata.");
+                throw new InvalidOperationException($"Cannot restore the '{category}' category while execution is blocked.");
             }
         }
 
@@ -275,7 +275,7 @@ public sealed class ConfigurationService : IConfigurationService
     {
         if (_guard != null && _guard.IsExecutionLocked)
         {
-            throw new InvalidOperationException("Impossibile ripristinare tutte le impostazioni mentre l'esecuzione è bloccata.");
+            throw new InvalidOperationException("Cannot restore all settings while execution is blocked.");
         }
 
         var defaults = new AppSettings();

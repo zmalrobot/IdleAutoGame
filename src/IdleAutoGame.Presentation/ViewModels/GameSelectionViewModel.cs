@@ -67,7 +67,7 @@ public partial class GameSelectionViewModel : ViewModelBase
     private bool _allowCreditPurchases;
 
     [ObservableProperty]
-    private string _statusMessage = "Seleziona un gioco da impostare come attivo.";
+    private string _statusMessage = "Select a game to set as active.";
 
     public GameSelectionViewModel(
         IGameRegistry gameRegistry,
@@ -152,7 +152,7 @@ public partial class GameSelectionViewModel : ViewModelBase
         }
 
         SelectedGame = Games.FirstOrDefault(g => g.Id == currentActiveId) ?? Games.FirstOrDefault();
-        StatusMessage = $"{Games.Count} modulo/i di gioco disponibile/i.";
+        StatusMessage = $"{Games.Count} game module(s) available.";
     }
 
     [RelayCommand]
@@ -168,7 +168,7 @@ public partial class GameSelectionViewModel : ViewModelBase
     {
         if (SelectedGame == null)
         {
-            StatusMessage = "Seleziona un gioco.";
+            StatusMessage = "Select a game.";
             return;
         }
 
@@ -197,6 +197,6 @@ public partial class GameSelectionViewModel : ViewModelBase
         await _configService.UpdateSettingsAsync(current);
         await _activeContext.SetActiveGameAsync(SelectedGame.Id);
 
-        StatusMessage = $"Gioco '{SelectedGame.Name}' impostato come ATTIVO.";
+        StatusMessage = $"Game '{SelectedGame.Name}' set as ACTIVE.";
     }
 }

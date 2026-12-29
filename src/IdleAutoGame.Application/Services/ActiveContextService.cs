@@ -88,10 +88,10 @@ public sealed class ActiveContextService : IActiveContextService
         _deviceService = deviceService;
         _guard = guard;
 
-        _activeModel = new ActiveModelContext("None", "Nessun modello", "None", "Non pronto", false);
-        _activeDevice = new ActiveDeviceContext("None", "Nessun dispositivo", ConnectionType.USB, DeviceState.Offline, false);
+        _activeModel = new ActiveModelContext("None", "No model", "None", "Not ready", false);
+        _activeDevice = new ActiveDeviceContext("None", "No device", ConnectionType.USB, DeviceState.Offline, false);
         _activeGame = new ActiveGameContext("tap-titans-2", "Tap Titans 2", "com.gamehivecorp.taptitans2", [], "Inizializzazione...", false);
-        _activeAgent = new ActiveAgentContext(AutomationState.Idle, null, "In attesa di avvio");
+        _activeAgent = new ActiveAgentContext(AutomationState.Idle, null, "Waiting to start");
         _activeGuard = new ActiveGuardContext(ActivityCheckStatus.Unknown, null, null, null, null, "Inizializzazione...", false);
     }
 
@@ -113,7 +113,7 @@ public sealed class ActiveContextService : IActiveContextService
                 game.Name,
                 game.ExpectedPackageName,
                 game.ValidActivities,
-                "In attesa di verifica",
+                "Waiting for verification",
                 false);
         }
 
@@ -129,7 +129,7 @@ public sealed class ActiveContextService : IActiveContextService
         var isInstalled = await _modelManager.IsModelInstalledAsync(modelId, ct).ConfigureAwait(false);
         var profile = _catalog.GetAllModels().FirstOrDefault(m => m.Id == modelId);
         var modelName = profile?.Name ?? modelId;
-        var statusStr = isInstalled ? "Pronto / Installato" : "Non scaricato";
+        var statusStr = isInstalled ? "Ready / Installed" : "Not downloaded";
 
         ActiveModel = new ActiveModelContext(
             modelId,
@@ -170,7 +170,7 @@ public sealed class ActiveContextService : IActiveContextService
         }
 
         // 4. Initial Agent State
-        ActiveAgent = new ActiveAgentContext(AutomationState.Idle, null, "Pronto all'avvio");
+        ActiveAgent = new ActiveAgentContext(AutomationState.Idle, null, "Ready to start");
 
         // 5. Initial Guard & Foreground Check
         if (ActiveDevice.IsConnected && !string.IsNullOrWhiteSpace(ActiveDevice.Serial) && ActiveDevice.Serial != "None")
@@ -185,7 +185,7 @@ public sealed class ActiveContextService : IActiveContextService
                 null,
                 ActiveGame.ExpectedPackageName,
                 ActiveGame.ValidActivities.FirstOrDefault(),
-                "Nessun dispositivo connesso",
+                "No device connected",
                 false);
             RaiseContextChanged();
         }
@@ -306,7 +306,7 @@ public sealed class ActiveContextService : IActiveContextService
         var isInstalled = await _modelManager.IsModelInstalledAsync(modelId, ct).ConfigureAwait(false);
         var profile = _catalog.GetAllModels().FirstOrDefault(m => m.Id == modelId);
         var modelName = profile?.Name ?? modelId;
-        var statusStr = isInstalled ? "Pronto / Installato" : "Non scaricato";
+        var statusStr = isInstalled ? "Ready / Installed" : "Not downloaded";
 
         ActiveModel = new ActiveModelContext(
             modelId,
@@ -334,9 +334,9 @@ public sealed class ActiveContextService : IActiveContextService
 
         ActiveModel = new ActiveModelContext(
             "None",
-            "Nessun modello",
+            "No model",
             "None",
-            "Non caricato",
+            "Not loaded",
             false);
 
         RaiseContextChanged();
@@ -368,7 +368,7 @@ public sealed class ActiveContextService : IActiveContextService
                 game.Name,
                 game.ExpectedPackageName,
                 game.ValidActivities,
-                "In attesa di verifica",
+                "Waiting for verification",
                 false);
 
             await RefreshForegroundStatusAsync(ct).ConfigureAwait(false);
@@ -380,14 +380,14 @@ public sealed class ActiveContextService : IActiveContextService
     {
         if (string.IsNullOrWhiteSpace(ActiveDevice.Serial) || ActiveDevice.Serial == "None")
         {
-            ActiveGame = ActiveGame with { DetectionStatus = "Nessun dispositivo connesso", IsForeground = false };
+            ActiveGame = ActiveGame with { DetectionStatus = "No device connected", IsForeground = false };
             ActiveGuard = new ActiveGuardContext(
                 ActivityCheckStatus.Unknown,
                 null,
                 null,
                 ActiveGame.ExpectedPackageName,
                 ActiveGame.ValidActivities.FirstOrDefault(),
-                "Nessun dispositivo selezionato",
+                "No device selected",
                 false);
             RaiseContextChanged();
             return;
@@ -412,7 +412,7 @@ public sealed class ActiveContextService : IActiveContextService
                 new ForegroundAppInfo(null, null),
                 game.ExpectedPackageName,
                 game.ExpectedActivity,
-                $"Errore comunicazione device: {ex.Message}");
+                $"Device communication error: {ex.Message}");
         }
 
         UpdateGuardState(checkResult);
@@ -423,20 +423,20 @@ public sealed class ActiveContextService : IActiveContextService
     {
         var desc = state switch
         {
-            AutomationState.Idle => "In attesa di avvio (Idle)",
-            AutomationState.Starting => "Avvio sessione in corso...",
-            AutomationState.Observing => "Cattura schermata in corso...",
-            AutomationState.Analyzing => "Inferenza LLM in corso...",
-            AutomationState.Deciding => "Estrazione decisione dal modello...",
-            AutomationState.Validating => "Validazione sicurezza e limiti...",
-            AutomationState.Executing => "Esecuzione tocco/gesto ADB...",
-            AutomationState.Waiting => "Pausa tra cicli...",
-            AutomationState.Paused => $"In pausa: {reason ?? "Nessun motivo specificato"}",
-            AutomationState.ActivityLost => $"In pausa (Activity non valida): {reason}",
-            AutomationState.PolicyBlocked => $"In pausa (Policy bloccata): {reason}",
-            AutomationState.Stopping => "Arresto in corso...",
+            AutomationState.Idle => "Waiting to start (idle)",
+            AutomationState.Starting => "Session starting...",
+            AutomationState.Observing => "Capturing screenshot...",
+            AutomationState.Analyzing => "LLM inference in progress...",
+            AutomationState.Deciding => "Extracting decision from model...",
+            AutomationState.Validating => "Validating security and limits...",
+            AutomationState.Executing => "Executing ADB touch/gesture...",
+            AutomationState.Waiting => "Pause between cycles...",
+            AutomationState.Paused => $"Paused: {reason ?? "No reason specified"}",
+            AutomationState.ActivityLost => $"Paused (invalid activity): {reason}",
+            AutomationState.PolicyBlocked => $"Paused (policy blocked): {reason}",
+            AutomationState.Stopping => "Stopping...",
             AutomationState.Stopped => "Automazione arrestata",
-            AutomationState.Error => $"Errore: {reason}",
+            AutomationState.Error => $"Error: {reason}",
             _ => state.ToString()
         };
 
@@ -451,12 +451,12 @@ public sealed class ActiveContextService : IActiveContextService
 
         string detectionStatus = checkResult.Status switch
         {
-            ActivityCheckStatus.Valid => $"In primo piano ({checkResult.CurrentApp.ActivityName ?? "OK"})",
+            ActivityCheckStatus.Valid => $"In foreground ({checkResult.CurrentApp.ActivityName ?? "OK"})",
             ActivityCheckStatus.TransientAcceptable => $"Transitoria consentita ({checkResult.CurrentApp.ActivityName ?? "OK"})",
             ActivityCheckStatus.PackageMismatch => $"Package errato ({checkResult.CurrentApp.PackageName ?? "Home/Desktop"})",
             ActivityCheckStatus.ActivityMismatch => $"Activity non valida ({checkResult.CurrentApp.ActivityName})",
             ActivityCheckStatus.Unknown => "Non rilevato (schermata spenta o lock)",
-            _ => checkResult.Reason ?? "Errore controllo"
+            _ => checkResult.Reason ?? "Check error"
         };
 
         ActiveGuard = new ActiveGuardContext(

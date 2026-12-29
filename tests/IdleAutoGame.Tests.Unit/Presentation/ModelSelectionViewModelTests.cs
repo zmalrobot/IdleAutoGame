@@ -153,14 +153,14 @@ public class ModelSelectionViewModelTests
     [Fact]
     public async Task UnloadActiveModelAsync_UnloadsLocalProviderAndMarksModelNotInUse()
     {
-        _activeContext.ActiveModel = new ActiveModelContext("test-model-1", "Test Model", "LLamaSharp", "Pronto", true);
+        _activeContext.ActiveModel = new ActiveModelContext("test-model-1", "Test Model", "LLamaSharp", "Ready", true);
         var vm = new ModelSelectionViewModel(_catalog, _modelManager, _hardwareDetector, _configService, _activeContext, _localProvider);
 
         await vm.UnloadActiveModelAsync();
 
         _modelManager.Received(1).MarkModelInUse("test-model-1", false);
         _activeContext.ActiveModel.ModelId.Should().Be("None");
-        vm.StatusMessage.Should().Contain("scaricato con successo");
+        vm.StatusMessage.Should().Contain("successfully unloaded");
     }
 
     [Fact]

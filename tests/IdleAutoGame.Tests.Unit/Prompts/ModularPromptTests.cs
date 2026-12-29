@@ -280,7 +280,7 @@ public class ModularPromptTests
         {
             def.Key.Should().NotBeNullOrWhiteSpace();
             def.Name.Should().NotBeNullOrWhiteSpace();
-            def.Category.Should().Be("Generico");
+            def.Category.Should().Be("Generic");
             def.Group.Should().NotBeNullOrWhiteSpace();
             def.Description.Should().NotBeNullOrWhiteSpace();
             def.DefaultContent.Should().NotBeNullOrWhiteSpace();
@@ -309,13 +309,13 @@ public class ModularPromptTests
         var sessionState = new SessionState { InitializationComplete = true, UpgradeCheckDue = false };
         var custom = new Dictionary<string, string>
         {
-            ["generic_core"] = "CUSTOM_GENERIC_CORE_INSTRUCTION: Sei un bot personalizzato per test.",
+            ["generic_core"] = "CUSTOM_GENERIC_CORE_INSTRUCTION: You are a custom bot for testing.",
             ["tt2_boss"] = "CUSTOM_TT2_BOSS_INSTRUCTION: Attacca il boss con tap ultrarapidi personalizzati."
         };
 
         var prompt = PromptBuilder.BuildModularSystemPrompt(game, sessionState, customPrompts: custom);
 
-        prompt.Should().Contain("CUSTOM_GENERIC_CORE_INSTRUCTION: Sei un bot personalizzato per test.");
+        prompt.Should().Contain("CUSTOM_GENERIC_CORE_INSTRUCTION: You are a custom bot for testing.");
         prompt.Should().Contain("CUSTOM_TT2_BOSS_INSTRUCTION: Attacca il boss con tap ultrarapidi personalizzati.");
         // Unmodified modules should still retain their default content
         prompt.Should().Contain("NEVER interact with Android OS");
@@ -328,20 +328,20 @@ public class ModularPromptTests
         var item = new IdleAutoGame.Presentation.ViewModels.MicroPromptEditorItemViewModel(
             key: "test_key",
             name: "Test Name",
-            category: "Generico",
-            group: "Sistema & Sicurezza",
+            category: "Generic",
+            group: "System & Security",
             description: "Test description",
             defaultContent: "Default content 12345");
 
         item.IsModified.Should().BeFalse();
-        item.StatusBadge.Should().Be("Predefinito");
+        item.StatusBadge.Should().Be("Default");
         item.CharCount.Should().Be("Default content 12345".Length);
         item.EstimatedTokens.Should().Be((int)Math.Ceiling("Default content 12345".Length / 4.0));
 
         // Modify content
         item.Content = "New modified content for test prompt";
         item.IsModified.Should().BeTrue();
-        item.StatusBadge.Should().Be("Personalizzato");
+        item.StatusBadge.Should().Be("Customized");
 
         // Reset to default
         item.ResetToDefault();

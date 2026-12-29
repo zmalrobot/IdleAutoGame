@@ -289,7 +289,7 @@ public class AutomationEngineTests
         await engine.StopAsync();
 
         engine.State.Should().Be(AutomationState.Stopped);
-        engine.PauseReason.Should().Contain("arrestata dall'utente");
+        engine.PauseReason.Should().Contain("stopped by the user");
     }
 
     [Fact]
@@ -303,7 +303,7 @@ public class AutomationEngineTests
         await engine.EmergencyStopAsync();
 
         engine.State.Should().Be(AutomationState.Stopped);
-        engine.PauseReason.Should().Contain("emergenza");
+        engine.PauseReason.Should().Contain("Emergency shutdown");
     }
 
     [Fact]
@@ -392,7 +392,7 @@ public class AutomationEngineTests
     public async Task Engine_WithDefaultAppSettings_HasFastLoopEnabledByDefault()
     {
         var defaultSettings = new AppSettings();
-        defaultSettings.Automation.EnableFastLoop.Should().BeTrue("FastLoop deve essere attivo di default nell'applicazione reale");
+        defaultSettings.Automation.EnableFastLoop.Should().BeTrue("FastLoop must be enabled by default in the real application");
         defaultSettings.Automation.ObservationIntervalSeconds = 0.01;
 
         using var engine = new AutomationEngine(_deviceController, _llmProvider, _gameRegistry, _sessionRecorder, defaultSettings);

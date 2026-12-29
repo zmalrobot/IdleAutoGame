@@ -256,16 +256,16 @@ public static class TapTitans2MicroPrompts
             Name = "Inizializzazione Startup Obbligatoria",
             Category = "Tap Titans 2",
             Group = "Fase Iniziale & Controlli",
-            Description = "Sequenza obbligatoria all'avvio: apertura e ispezione Maestro Spada ed Eroi prima di qualsiasi farming.",
+            Description = "Mandatory startup sequence: open and inspect Sword Master and Heroes before any farming.",
             DefaultContent = Initialization
         },
         new()
         {
             Key = "tt2_upgrade_trigger",
-            Name = "Trigger Controllo Upgrade",
+            Name = "Upgrade check trigger",
             Category = "Tap Titans 2",
             Group = "Fase Iniziale & Controlli",
-            Description = "Condizioni per avviare il controllo upgrade (boss sconfitto, timeout, badge rosso, surge oro, 4+ burst).",
+            Description = "Conditions to start the upgrade check (boss defeated, timeout, red badge, gold surge, 4+ bursts).",
             DefaultContent = UpgradeTrigger
         },
         new()
@@ -274,7 +274,7 @@ public static class TapTitans2MicroPrompts
             Name = "Controllo Upgrade Maestro Spada",
             Category = "Tap Titans 2",
             Group = "Progressione & Potenziamenti",
-            Description = "Apertura tab Maestro Spada, lettura oro, acquisto 'Livello successivo' e potenziamento Incantesimi.",
+            Description = "Open Sword Master tab, read gold, buy 'Next level' and upgrade Spells.",
             DefaultContent = UpgradeCheck
         },
         new()
@@ -283,7 +283,7 @@ public static class TapTitans2MicroPrompts
             Name = "Potenziamento & Arruolamento Eroi",
             Category = "Tap Titans 2",
             Group = "Progressione & Potenziamenti",
-            Description = "Apertura tab Eroi, acquisto 'Arruola' (Lv 0) e 'Livello successivo' (Lv >= 1), con scrolling controllato.",
+            Description = "Open Heroes tab, buy 'Recruit' (Lv 0) and 'Next level' (Lv >= 1), with controlled scrolling.",
             DefaultContent = HeroUpgrade
         },
         new()
@@ -291,17 +291,17 @@ public static class TapTitans2MicroPrompts
             Key = "tt2_boss",
             Name = "Combattimento Boss & Divieto Ritirata",
             Category = "Tap Titans 2",
-            Group = "Combattimento & Abilità",
-            Description = "Ingaggio con 'COMBATTI IL BOSS', attacchi rapidi e divieto assoluto di toccare 'ABBANDONA LA BATTAGLIA'.",
+            Group = "Combat & abilities",
+            Description = "Engage with 'COMBATTI IL BOSS', rapid attacks, and an absolute ban on touching 'ABBANDONA LA BATTAGLIA'.",
             DefaultContent = Boss
         },
         new()
         {
             Key = "tt2_skills",
-            Name = "Gestione Incantesimi & Abilità",
+            Name = "Spells & abilities management",
             Category = "Tap Titans 2",
-            Group = "Combattimento & Abilità",
-            Description = "Riconoscimento prontezza abilità, attivazione di massa nei boss e priorità a Mano di Mida e Clone d'ombra.",
+            Group = "Combat & abilities",
+            Description = "Ability readiness recognition, mass activation in boss fights and priority to Midas Hand and Shadow Clone.",
             DefaultContent = Skills
         },
         new()
@@ -309,8 +309,8 @@ public static class TapTitans2MicroPrompts
             Key = "tt2_farming",
             Name = "Farming Normale su Titani",
             Category = "Tap Titans 2",
-            Group = "Combattimento & Abilità",
-            Description = "Burst controllati (8-12 tap) nell'arena di combattimento con osservazione immediata dopo ogni sequenza.",
+            Group = "Combat & abilities",
+            Description = "Controlled bursts (8-12 taps) in the combat arena with immediate observation after each sequence.",
             DefaultContent = Farming
         },
         new()
@@ -328,7 +328,7 @@ public static class TapTitans2MicroPrompts
             Name = "Regole Visive Controlli TT2",
             Category = "Tap Titans 2",
             Group = "Interfaccia & Ricompense",
-            Description = "Distingue controlli cliccabili ('Arruola', 'Livello successivo') da testi di avanzamento o badge.",
+            Description = "Distinguishes clickable controls ('Recruit', 'Next level') from progression text or badges.",
             DefaultContent = UiRules
         },
         new()

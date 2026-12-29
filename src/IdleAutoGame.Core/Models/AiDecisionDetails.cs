@@ -61,7 +61,7 @@ public sealed record AiDecisionDetails
     /// <summary>
     /// Gets the safety and security policy compliance status.
     /// </summary>
-    public string PolicyStatus { get; init; } = "Conforme";
+    public string PolicyStatus { get; init; } = "Compliant";
 
     /// <summary>
     /// Gets whether the action passed all multi-stage pipeline validation checks.

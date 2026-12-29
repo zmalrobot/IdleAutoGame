@@ -96,7 +96,7 @@ public sealed class ExecutionStateGuard : IExecutionStateGuard
                 var mod = _activeSessionSnapshot.ModelId;
                 var game = _activeSessionSnapshot.GameName;
 
-                return $"🔒 Esecuzione attiva | Device: {dev} | Model: {mod} | Game: {game}";
+                return $"🔒 Execution active | Device: {dev} | Model: {mod} | Game: {game}";
             }
         }
     }
@@ -123,7 +123,7 @@ public sealed class ExecutionStateGuard : IExecutionStateGuard
                 return ExecutionOperationResult.Rejected(
                     ExecutionLockReason.DeviceInUse,
                     _currentState,
-                    "Impossibile cambiare dispositivo o modificare la connessione ADB durante l'esecuzione attiva. Arresta prima l'agente.");
+                    "Cannot change device or modify the ADB connection while execution is active. Stop the agent first.");
             }
 
             return ExecutionOperationResult.Allowed(_currentState);
@@ -140,7 +140,7 @@ public sealed class ExecutionStateGuard : IExecutionStateGuard
                 return ExecutionOperationResult.Rejected(
                     ExecutionLockReason.ModelInUse,
                     _currentState,
-                    "Impossibile cambiare modello o provider LLM durante l'esecuzione attiva. Arresta prima l'agente.");
+                    "Cannot change model or LLM provider while execution is active. Stop the agent first.");
             }
 
             return ExecutionOperationResult.Allowed(_currentState);
@@ -157,7 +157,7 @@ public sealed class ExecutionStateGuard : IExecutionStateGuard
                 return ExecutionOperationResult.Rejected(
                     ExecutionLockReason.ModelInUse,
                     _currentState,
-                    "Impossibile scaricare dalla memoria il modello LLM mentre la sessione di automazione è attiva o in pausa. Arresta prima l'agente.");
+                    "Cannot unload the LLM model from memory while the automation session is active or paused. Stop the agent first.");
             }
 
             return ExecutionOperationResult.Allowed(_currentState);
@@ -174,7 +174,7 @@ public sealed class ExecutionStateGuard : IExecutionStateGuard
                 return ExecutionOperationResult.Rejected(
                     ExecutionLockReason.GameInUse,
                     _currentState,
-                    "Impossibile cambiare gioco o modificare il target package durante l'esecuzione attiva. Arresta prima l'agente.");
+                    "Cannot change game or modify the target package while execution is active. Stop the agent first.");
             }
 
             return ExecutionOperationResult.Allowed(_currentState);
@@ -208,7 +208,7 @@ public sealed class ExecutionStateGuard : IExecutionStateGuard
             return ExecutionOperationResult.Rejected(
                 ExecutionLockReason.SettingLocked,
                 _currentState,
-                $"La modifica all'impostazione '{category}.{propertyName}' è bloccata durante l'esecuzione attiva. Arresta l'agente per applicarla.");
+                $"Modifying the '{category}.{propertyName}' setting is blocked while execution is active. Stop the agent to apply it.");
         }
     }
 
@@ -228,7 +228,7 @@ public sealed class ExecutionStateGuard : IExecutionStateGuard
                 return ExecutionOperationResult.Rejected(
                     ExecutionLockReason.NavigationBlocked,
                     _currentState,
-                    "L'applicazione è in esecuzione. Le impostazioni e la selezione di dispositivo/modello sono temporaneamente bloccate. Arresta l'agente per modificarle.");
+                    "The application is running. Settings and device/model selection are temporarily blocked. Stop the agent to modify them.");
             }
 
             return ExecutionOperationResult.Allowed(_currentState);
@@ -247,7 +247,7 @@ public sealed class ExecutionStateGuard : IExecutionStateGuard
                 return Task.FromResult(ExecutionOperationResult.Rejected(
                     ExecutionLockReason.ExecutionActive,
                     _currentState,
-                    $"Impossibile avviare una nuova sessione: l'applicazione è già in stato '{_currentState}'."));
+                    $"Cannot start a new session: the application is already in state '{_currentState}'."));
             }
 
             _activeSessionSnapshot = snapshot;

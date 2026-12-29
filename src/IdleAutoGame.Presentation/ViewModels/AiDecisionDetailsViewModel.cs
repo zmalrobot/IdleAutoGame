@@ -52,7 +52,7 @@ public partial class AiDecisionDetailsViewModel : ViewModelBase, IDisposable
     }
 
     [ObservableProperty]
-    private string _latestScreenshotStatus = "Nessuno screenshot disponibile";
+    private string _latestScreenshotStatus = "No screenshot available";
 
     [ObservableProperty]
     private string _latestScreenshotTimestamp = "-";
@@ -85,7 +85,7 @@ public partial class AiDecisionDetailsViewModel : ViewModelBase, IDisposable
     private string _zoomButtonText = "Adatta";
 
     [ObservableProperty]
-    private string _zoomButtonToolTip = "Modalità attiva: Adatta Schermo. Clicca per passare al 100% (Dimensione Originale)";
+    private string _zoomButtonToolTip = "Active mode: fit to screen. Click to switch to 100% (original size)";
 
     [ObservableProperty]
     private string _screenshotStatusBadgeColor = "#8B949E";
@@ -125,7 +125,7 @@ public partial class AiDecisionDetailsViewModel : ViewModelBase, IDisposable
     private bool _autoScrollEnabled = true;
 
     [ObservableProperty]
-    private string _activeStreamProviderBanner = "LLM Pipeline Attiva";
+    private string _activeStreamProviderBanner = "LLM pipeline active";
 
     [ObservableProperty]
     private string? _activeInferenceId;
@@ -142,12 +142,12 @@ public partial class AiDecisionDetailsViewModel : ViewModelBase, IDisposable
     {
         LlmStreamState.Idle => "IDLE",
         LlmStreamState.Preparing => "PREPARAZIONE",
-        LlmStreamState.Inferring => "INFERENZA...",
-        LlmStreamState.Streaming => "STREAMING ATTIVO",
+        LlmStreamState.Inferring => "INFERENCE...",
+        LlmStreamState.Streaming => "STREAMING ACTIVE",
         LlmStreamState.Completed => "COMPLETATO",
-        LlmStreamState.Cancelled => "ANNULLATO",
-        LlmStreamState.Failed => "ERRORE",
-        LlmStreamState.Unavailable => "NON DISPONIBILE",
+        LlmStreamState.Cancelled => "CANCELLED",
+        LlmStreamState.Failed => "ERROR",
+        LlmStreamState.Unavailable => "NOT AVAILABLE",
         _ => StreamState.ToString().ToUpperInvariant()
     };
 
@@ -176,12 +176,12 @@ public partial class AiDecisionDetailsViewModel : ViewModelBase, IDisposable
             {
                 return !string.IsNullOrWhiteSpace(SelectedDecision.RawResponse)
                     ? SelectedDecision.RawResponse
-                    : "(Nessun raw output registrato per questo ciclo storico)";
+                    : "(No raw output recorded for this historical cycle)";
             }
 
             return !string.IsNullOrWhiteSpace(StreamingRawOutput)
                 ? StreamingRawOutput
-                : (IsStreamingActive ? "In attesa dei primi token dal modello..." : "Nessun output in streaming attivo.");
+                : (IsStreamingActive ? "Waiting for the first tokens from the model..." : "No active streaming output.");
         }
     }
 
@@ -245,7 +245,7 @@ public partial class AiDecisionDetailsViewModel : ViewModelBase, IDisposable
     {
         "FastLoop" => "⚡ FAST-LOOP [0 TOKEN]",
         "LoopBreaker" => "🛡️ LOOP BREAKER",
-        _ => "🧠 VLM SUPERVISORE"
+        _ => "🧠 VLM SUPERVISOR"
     };
 
     public string SelectedDecisionSourceBadgeColor => SelectedDecision?.DecisionSource switch
@@ -462,7 +462,7 @@ public partial class AiDecisionDetailsViewModel : ViewModelBase, IDisposable
         var action = cycle.Action;
         var p = action?.Parameters;
 
-        string paramsSummary = "(Nessun parametro)";
+        string paramsSummary = "(No parameters)";
         if (action != null)
         {
             if ((action.Action == ActionType.Tap || action.Action == ActionType.MultiTap) && p?.X != null && p?.Y != null)
@@ -504,12 +504,12 @@ public partial class AiDecisionDetailsViewModel : ViewModelBase, IDisposable
             }
             else if (action.Action == ActionType.KeySequence)
             {
-                var keys = p?.KeyCodes != null ? string.Join(" ➔ ", p.KeyCodes) : "Nessun tasto";
+                var keys = p?.KeyCodes != null ? string.Join(" ➔ ", p.KeyCodes) : "No key";
                 paramsSummary = $"Sequenza: [{keys}] @ {p?.IntervalMs ?? 100}ms";
             }
             else if (action.Action == ActionType.Wait)
             {
-                paramsSummary = $"Attesa {p?.DurationMs ?? action.WaitAfterMs ?? 1000}ms";
+                paramsSummary = $"Wait {p?.DurationMs ?? action.WaitAfterMs ?? 1000}ms";
             }
             else if (action.Action is ActionType.Back or ActionType.Home or ActionType.Recents)
             {
@@ -517,31 +517,31 @@ public partial class AiDecisionDetailsViewModel : ViewModelBase, IDisposable
             }
             else if (action.Action is ActionType.VolumeUp or ActionType.VolumeDown)
             {
-                paramsSummary = $"Controllo hardware: {action.Action}";
+                paramsSummary = $"Hardware control: {action.Action}";
             }
             else if (action.Action == ActionType.DoNothing)
             {
-                paramsSummary = "Nessuna operazione richiesta";
+                paramsSummary = "No operation required";
             }
         }
 
         string obsSummary = !string.IsNullOrWhiteSpace(action?.ObservationSummary)
             ? action.ObservationSummary
-            : (action != null ? "Schermata di gioco analizzata con successo." : "Nessuna osservazione estratta.");
+            : (action != null ? "Game screen analyzed successfully." : "No observation extracted.");
 
         string tacticalObjective = !string.IsNullOrWhiteSpace(action?.Objective)
             ? action.Objective
-            : (action != null ? $"Esecuzione azione {action.Action}" : "Valutazione del contesto di gioco");
+            : (action != null ? $"Executing action {action.Action}" : "Evaluating game context");
 
         string decSummary = !string.IsNullOrWhiteSpace(action?.DecisionSummary)
             ? action.DecisionSummary
-            : (action?.Explanation ?? "Azione selezionata dal modello");
+            : (action?.Explanation ?? "Action selected by the model");
 
         string policyStatus = action?.Category switch
         {
-            ActionCategory.PremiumCurrency => "Verifica Policy: Richiesta Valuta Premium (Sottoposta a controllo)",
-            ActionCategory.CreditPurchase => "Verifica Policy: Acquisto Crediti/Denaro Reale (Sottoposta a controllo)",
-            _ => "Verifica Policy: Azione Standard Consentita"
+            ActionCategory.PremiumCurrency => "Policy check: premium currency requested (subject to review)",
+            ActionCategory.CreditPurchase => "Policy check: credits/real-money purchase (subject to review)",
+            _ => "Policy check: standard action allowed"
         };
 
         var detail = new AiDecisionDetails
@@ -555,7 +555,7 @@ public partial class AiDecisionDetailsViewModel : ViewModelBase, IDisposable
             ObservationSummary = obsSummary,
             Objective = tacticalObjective,
             DecisionSummary = decSummary,
-            SyntheticExplanation = action?.Explanation ?? "Nessuna spiegazione disponibile",
+            SyntheticExplanation = action?.Explanation ?? "No explanation available",
             PolicyStatus = policyStatus,
             ValidationPassed = cycle.ValidationPassed,
             ValidationErrors = cycle.Errors,
@@ -701,17 +701,17 @@ public partial class AiDecisionDetailsViewModel : ViewModelBase, IDisposable
             case "LongPress":
                 HasVisualGesture = d.TargetX.HasValue && d.TargetY.HasValue;
                 GestureHudTitle = "⏱️ PRESSIONE PROLUNGATA";
-                GestureHudDetails = $"Coord: ({FmtCoord(d.TargetX)}, {FmtCoord(d.TargetY)}) | Durata: {d.DurationMs ?? 1000}ms";
+                GestureHudDetails = $"Coord: ({FmtCoord(d.TargetX)}, {FmtCoord(d.TargetY)}) | Duration: {d.DurationMs ?? 1000}ms";
                 break;
             case "Swipe":
                 HasVisualGesture = d.TargetX.HasValue && d.TargetY.HasValue;
                 GestureHudTitle = "➔ SWIPE RAPIDO";
-                GestureHudDetails = $"Inizio: ({FmtCoord(d.TargetX)}, {FmtCoord(d.TargetY)}) ➔ Fine: ({FmtCoord(d.TargetEndX)}, {FmtCoord(d.TargetEndY)}) | Durata: {d.DurationMs ?? 300}ms";
+                GestureHudDetails = $"Start: ({FmtCoord(d.TargetX)}, {FmtCoord(d.TargetY)}) ➔ End: ({FmtCoord(d.TargetEndX)}, {FmtCoord(d.TargetEndY)}) | Duration: {d.DurationMs ?? 300}ms";
                 break;
             case "Drag":
                 HasVisualGesture = d.TargetX.HasValue && d.TargetY.HasValue;
                 GestureHudTitle = "✥ TRASCINAMENTO (DRAG)";
-                GestureHudDetails = $"Origine: ({FmtCoord(d.TargetX)}, {FmtCoord(d.TargetY)}) ➔ Destinazione: ({FmtCoord(d.TargetEndX)}, {FmtCoord(d.TargetEndY)}) | Durata: {d.DurationMs ?? 1000}ms";
+                GestureHudDetails = $"Origin: ({FmtCoord(d.TargetX)}, {FmtCoord(d.TargetY)}) ➔ Destination: ({FmtCoord(d.TargetEndX)}, {FmtCoord(d.TargetEndY)}) | Duration: {d.DurationMs ?? 1000}ms";
                 break;
             case "Scroll":
                 HasVisualGesture = true;
@@ -743,7 +743,7 @@ public partial class AiDecisionDetailsViewModel : ViewModelBase, IDisposable
         {
             void SetError()
             {
-                LatestScreenshotStatus = "Errore: Frame screenshot vuoto o non valido";
+                LatestScreenshotStatus = "Error: screenshot frame empty or invalid";
                 ScreenshotStatusBadgeColor = "#F85149";
             }
             RunOnUi(SetError);
@@ -771,7 +771,7 @@ public partial class AiDecisionDetailsViewModel : ViewModelBase, IDisposable
         {
             void SetDecodeError()
             {
-                LatestScreenshotStatus = $"Errore decodifica immagine: {ex.Message}";
+                LatestScreenshotStatus = $"Image decoding error: {ex.Message}";
                 ScreenshotStatusBadgeColor = "#F85149";
             }
             RunOnUi(SetDecodeError);
@@ -787,9 +787,9 @@ public partial class AiDecisionDetailsViewModel : ViewModelBase, IDisposable
 
             LatestScreenshotTimestamp = screenshot.CapturedAt.ToLocalTime().ToString("HH:mm:ss.fff");
             LatestScreenshotResolution = $"{screenshot.Width} × {screenshot.Height}";
-            LatestScreenshotDevice = !string.IsNullOrWhiteSpace(screenshot.DeviceSerial) ? screenshot.DeviceSerial : "Dispositivo attivo";
-            LatestScreenshotCycle = screenshot.CycleNumber > 0 ? $"Ciclo #{screenshot.CycleNumber}" : "Ciclo iniziale";
-            LatestScreenshotStatus = "Disponibile";
+            LatestScreenshotDevice = !string.IsNullOrWhiteSpace(screenshot.DeviceSerial) ? screenshot.DeviceSerial : "Active device";
+            LatestScreenshotCycle = screenshot.CycleNumber > 0 ? $"Cycle #{screenshot.CycleNumber}" : "Initial cycle";
+            LatestScreenshotStatus = "Available";
             ScreenshotStatusBadgeColor = "#2EA043";
             HasScreenshot = true;
         }
@@ -806,7 +806,7 @@ public partial class AiDecisionDetailsViewModel : ViewModelBase, IDisposable
                 case AutomationState.Observing:
                     if (!HasScreenshot)
                     {
-                        LatestScreenshotStatus = "Acquisizione frame da ADB in corso...";
+                        LatestScreenshotStatus = "Capturing frame from ADB in progress...";
                         ScreenshotStatusBadgeColor = "#E3B341";
                     }
                     break;
@@ -815,7 +815,7 @@ public partial class AiDecisionDetailsViewModel : ViewModelBase, IDisposable
                 case AutomationState.PolicyBlocked:
                     if (HasScreenshot)
                     {
-                        LatestScreenshotStatus = "In pausa (ultimo frame mantenuto)";
+                        LatestScreenshotStatus = "Paused (last frame kept)";
                         ScreenshotStatusBadgeColor = "#D29922";
                     }
                     break;
@@ -841,7 +841,7 @@ public partial class AiDecisionDetailsViewModel : ViewModelBase, IDisposable
         try { oldBitmap?.Dispose(); } catch { /* Defensively ignore disposal errors */ }
 
         HasScreenshot = false;
-        LatestScreenshotStatus = "Nessuno screenshot disponibile";
+        LatestScreenshotStatus = "No screenshot available";
         LatestScreenshotTimestamp = "-";
         LatestScreenshotResolution = "-";
         LatestScreenshotDevice = "-";
@@ -859,7 +859,7 @@ public partial class AiDecisionDetailsViewModel : ViewModelBase, IDisposable
             ScreenshotHorizontalScrollBar = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto;
             ScreenshotVerticalScrollBar = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto;
             ZoomButtonText = "100%";
-            ZoomButtonToolTip = "Modalità attiva: 100% (Pixel-per-Pixel). Clicca per Adattare alla Finestra";
+            ZoomButtonToolTip = "Active mode: 100% (pixel-per-pixel). Click to fit to window";
         }
         else
         {
@@ -867,7 +867,7 @@ public partial class AiDecisionDetailsViewModel : ViewModelBase, IDisposable
             ScreenshotHorizontalScrollBar = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled;
             ScreenshotVerticalScrollBar = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled;
             ZoomButtonText = "Adatta";
-            ZoomButtonToolTip = "Modalità attiva: Adatta Schermo. Clicca per passare al 100% (Dimensione Originale)";
+            ZoomButtonToolTip = "Active mode: fit to screen. Click to switch to 100% (original size)";
         }
     }
 
@@ -926,12 +926,12 @@ public partial class AiDecisionDetailsViewModel : ViewModelBase, IDisposable
                 {
                     var file = await topLevel.StorageProvider.SaveFilePickerAsync(new Avalonia.Platform.Storage.FilePickerSaveOptions
                     {
-                        Title = "Salva Ultimo Screenshot Dispositivo",
+                        Title = "Save last device screenshot",
                         DefaultExtension = "png",
                         SuggestedFileName = $"screenshot_{DateTime.Now:yyyyMMdd_HHmmss}.png",
                         FileTypeChoices = new[]
                         {
-                            new Avalonia.Platform.Storage.FilePickerFileType("Immagine PNG") { Patterns = new[] { "*.png" } }
+                            new Avalonia.Platform.Storage.FilePickerFileType("PNG image") { Patterns = new[] { "*.png" } }
                         }
                     });
 
