@@ -684,7 +684,7 @@ public partial class DashboardViewModel : ViewModelBase
 
         var modelId = !string.IsNullOrWhiteSpace(_activeContext.ActiveModel.ModelId) && _activeContext.ActiveModel.ModelId != "None"
             ? _activeContext.ActiveModel.ModelId
-            : (!string.IsNullOrWhiteSpace(settings.Llm.SelectedModelId) ? settings.Llm.SelectedModelId : "llava-v1.6-7b-q4");
+            : (string.IsNullOrWhiteSpace(settings.Llm.SelectedModelId) ? string.Empty : settings.Llm.SelectedModelId);
 
         ActiveGameId = gameId;
         var game = _gameRegistry.GetById(gameId);

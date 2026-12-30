@@ -117,27 +117,30 @@ public sealed class ActiveContextService : IActiveContextService
                 false);
         }
 
-        // 2. Initialize Model
-        var modelId = !string.IsNullOrWhiteSpace(settings.Llm.SelectedModelId)
-            ? settings.Llm.SelectedModelId
-            : "qwen2.5-vl-7b-q6";
+        // 2. Initialize Model - only activate a model if one is actually configured.
+        // If nothing is selected, keep the "None" context seeded by the constructor so
+        // the app never reports a phantom active model at startup.
+        var modelId = settings.Llm.SelectedModelId;
+        if (!string.IsNullOrWhiteSpace(modelId))
+        {
+            var provider = !string.IsNullOrWhiteSpace(settings.Llm.Provider)
+                ? settings.Llm.Provider
+                : "LLamaSharp";
 
-        var provider = !string.IsNullOrWhiteSpace(settings.Llm.Provider)
-            ? settings.Llm.Provider
-            : "LLamaSharp";
+            var isInstalled = await _modelManager.IsModelInstalledAsync(modelId, ct).ConfigureAwait(false);
+            var profile = _catalog.GetAllModels().FirstOrDefault(m => m.Id == modelId);
+            var modelName = profile?.Name ?? modelId;
+            var statusStr = isInstalled ? "Ready / Installed" : "Not downloaded";
 
-        var isInstalled = await _modelManager.IsModelInstalledAsync(modelId, ct).ConfigureAwait(false);
-        var profile = _catalog.GetAllModels().FirstOrDefault(m => m.Id == modelId);
-        var modelName = profile?.Name ?? modelId;
-        var statusStr = isInstalled ? "Ready / Installed" : "Not downloaded";
-
-        ActiveModel = new ActiveModelContext(
-            modelId,
-            modelName,
-            provider,
-            statusStr,
-            isInstalled,
-            settings.Llm.Endpoint);
+            ActiveModel = new ActiveModelContext(
+                modelId,
+                modelName,
+                provider,
+                statusStr,
+                isInstalled,
+                settings.Llm.Endpoint);
+        }
+        // else: ActiveModel keeps the "None" context from the constructor.
 
         // 3. Initialize Device
         var defaultSerial = settings.Device.DefaultDeviceSerial;

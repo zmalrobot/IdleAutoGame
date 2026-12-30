@@ -246,13 +246,14 @@ public partial class ModelSelectionViewModel : ViewModelBase
                 _ => "RAM Tier: Performance (16–32+ GB)"
             };
 
-            var activeId = _activeContext.ActiveModel.ModelId;
+            // Migrate legacy IDs so saved selections keep matching after catalog updates.
+            var activeId = _catalog.MigrateModelId(_activeContext.ActiveModel.ModelId);
 
-            // 1. Load Recommended Local Models
-            var recommended = _catalog.GetRecommendedModelsForTier(tier);
+            // 1. Load ALL local models - no hardware-based filtering (the user decides).
+            var allLocal = _catalog.GetAllLocalModels();
             RecommendedLocalModels.Clear();
 
-            foreach (var lm in recommended)
+            foreach (var lm in allLocal)
             {
                 var compatible = lm.IsCompatibleWith(hardware, out var reason);
                 var installed = await _modelManager.IsModelInstalledAsync(lm.Id);
@@ -307,13 +308,10 @@ public partial class ModelSelectionViewModel : ViewModelBase
             IsLocalMode = currentSettings.Provider.Equals("LLamaSharp", StringComparison.OrdinalIgnoreCase) ||
                           currentSettings.Provider.Equals("local", StringComparison.OrdinalIgnoreCase);
 
-            SelectedLocalModel = RecommendedLocalModels.FirstOrDefault(i => i.Model.Id == activeId)
-                                 ?? RecommendedLocalModels.FirstOrDefault(i => i.IsCompatible && i.IsInstalled)
-                                 ?? RecommendedLocalModels.FirstOrDefault(i => i.IsCompatible)
-                                 ?? RecommendedLocalModels.FirstOrDefault();
-
-            SelectedRemoteItem = AvailableRemoteModels.FirstOrDefault(i => i.Profile.Id == activeId)
-                                 ?? AvailableRemoteModels.FirstOrDefault();
+            // Pre-select only the currently active model; never auto-pick a model the
+            // user hasn't chosen (fixes phantom selection when nothing is active).
+            SelectedLocalModel = RecommendedLocalModels.FirstOrDefault(i => i.Model.Id == activeId);
+            SelectedRemoteItem = AvailableRemoteModels.FirstOrDefault(i => i.Profile.Id == activeId);
 
             StatusMessage = "Modelli e specifiche hardware caricati correttamente.";
         }

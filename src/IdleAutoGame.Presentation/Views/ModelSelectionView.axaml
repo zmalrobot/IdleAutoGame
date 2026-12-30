@@ -62,7 +62,7 @@
                             </Border>
                             <TextBlock Text="{Binding DetectedRamText}" VerticalAlignment="Center"/>
                         </StackPanel>
-                        <TextBlock Classes="section-title" Grid.Column="2" Text="Recommended models for your RAM profile" VerticalAlignment="Center"/>
+                        <TextBlock Classes="section-title" Grid.Column="2" Text="All available models - choose the one that fits your hardware." VerticalAlignment="Center"/>
                     </Grid>
                 </Border>
 

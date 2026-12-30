@@ -79,6 +79,24 @@ public class ActiveContextServiceTests
     }
 
     [Fact]
+    public async Task InitializeAsync_WhenNoModelConfigured_DoesNotMarkAModelActive()
+    {
+        var cur = _configService.Current;
+        cur.Llm.SelectedModelId = string.Empty;
+        cur.Llm.Provider = string.Empty;
+        await _configService.UpdateSettingsAsync(cur);
+
+        _discovery.GetDevicesAsync(Arg.Any<CancellationToken>()).Returns([]);
+
+        await _service.InitializeAsync();
+
+        // Nothing configured => no model must be reported as active.
+        _service.ActiveModel.ModelId.Should().Be("None");
+        _service.ActiveModel.DisplayName.Should().Be("No model");
+        _service.ActiveModel.IsReady.Should().BeFalse();
+    }
+
+    [Fact]
     public async Task SetActiveDeviceAsync_FiresContextChanged_AndUpdatesSettings()
     {
         var device = new DeviceInfo

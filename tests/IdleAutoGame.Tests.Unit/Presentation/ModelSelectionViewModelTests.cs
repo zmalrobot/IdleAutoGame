@@ -34,13 +34,14 @@ public class ModelSelectionViewModelTests
     }
 
     [Fact]
-    public async Task LoadModelsAsync_PopulatesTwoRecommendedLocalModelsForHardwareTier()
+    public async Task LoadModelsAsync_ShowsAllLocalModels_RegardlessOfHardware()
     {
-        // 16 GB hardware -> Tier16Gb
+        // Low-RAM hardware: before Bug 3 this filtered the list down to one RAM tier.
+        // Now every local model must be listed so the user can decide.
         _hardwareDetector.DetectAsync().Returns(new HardwareInfo
         {
-            TotalRamMb = 16384,
-            AvailableRamMb = 12000,
+            TotalRamMb = 8192,
+            AvailableRamMb = 6000,
             CpuCores = 8
         });
 
@@ -48,9 +49,11 @@ public class ModelSelectionViewModelTests
 
         await vm.LoadModelsAsync();
 
-        vm.DetectedRamTierText.Should().Contain("16 GB");
-        vm.RecommendedLocalModels.Should().HaveCount(2);
-        vm.RecommendedLocalModels.Should().Contain(m => m.Model.Id == "qwen2.5-vl-7b-instruct");
+        // The RAM tier banner is still informational (not a filter).
+        vm.DetectedRamTierText.Should().NotBeNullOrWhiteSpace();
+
+        // All catalog local models are listed - no hardware-based filtering.
+        vm.RecommendedLocalModels.Should().HaveCount(_catalog.GetAllLocalModels().Count);
     }
 
     [Fact]
@@ -105,7 +108,12 @@ public class ModelSelectionViewModelTests
         vm.IsLocalMode = false;
         vm.Endpoint = "https://api.openai.com/v1";
         vm.ApiKey = "TEST_MOCK_API_KEY";
-        vm.SelectedRemoteItem = vm.AvailableRemoteModels.FirstOrDefault();
+        // Bug 2 removed the catalog's fake remote profile, so AvailableRemoteModels is
+        // empty. Drive the remote-branch logic directly with a test profile.
+        vm.SelectedRemoteItem = new RemoteModelDisplayItem(
+            new ModelProfile { Id = "test-remote-model", Name = "Test Remote", Provider = "openai-compatible", IsLocal = false },
+            isCompatible: true,
+            compatibilityReason: "Compatible");
 
         await vm.SaveSelectionAsync();
 
@@ -215,6 +223,25 @@ public class ModelSelectionViewModelTests
         item.IsInstalled = false;
         item.CanActivate.Should().BeFalse();
         item.CanUnload.Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task LoadModelsAsync_WhenNoModelActive_DoesNotAutoSelectAModel()
+    {
+        _hardwareDetector.DetectAsync().Returns(new HardwareInfo
+        {
+            TotalRamMb = 16384,
+            AvailableRamMb = 12000,
+            CpuCores = 8
+        });
+
+        // Simulate "no model active".
+        _activeContext.ActiveModel = new ActiveModelContext("None", "No model", "None", "Not ready", false);
+
+        var vm = new ModelSelectionViewModel(_catalog, _modelManager, _hardwareDetector, _configService, _activeContext, _localProvider);
+        await vm.LoadModelsAsync();
+
+        vm.SelectedLocalModel.Should().BeNull();
     }
 }
 
