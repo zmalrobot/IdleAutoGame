@@ -29,11 +29,6 @@ public interface IModelCatalog
     IReadOnlyList<LocalModel> GetAllLocalModels();
 
     /// <summary>
-    /// Returns exactly the 4 recommended local models for the designated RAM tier.
-    /// </summary>
-    IReadOnlyList<LocalModel> GetRecommendedModelsForTier(RamTier tier);
-
-    /// <summary>
     /// Classifies detected hardware into a standard RAM tier.
     /// </summary>
     RamTier DetermineRamTier(HardwareInfo hardware);

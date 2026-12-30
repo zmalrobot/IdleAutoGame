@@ -15,10 +15,20 @@ public class ModelCatalogTests
         var models = catalog.GetAllModels();
 
         models.Should().NotBeEmpty();
-        models.Should().Contain(m => m.Id == "qwen2.5-vl-3b-instruct");
-        models.Should().Contain(m => m.Id == "qwen2.5-vl-7b-instruct");
-        models.Should().Contain(m => m.Id == "internvl2.5-8b-instruct");
-        models.Should().Contain(m => m.Id == "openai-gpt-4o-mini");
+        models.Should().Contain(m => m.Id == "qwen3-vl-4b-instruct");
+        models.Should().Contain(m => m.Id == "qwen3-vl-8b-instruct");
+        models.Should().Contain(m => m.Id == "internvl3.5-8b");
+    }
+
+    [Fact]
+    public void Catalog_DoesNotContainFakeRemotePlaceholder()
+    {
+        var catalog = new JsonModelCatalog("non-existent-models.json");
+        var models = catalog.GetAllModels();
+
+        // Bug 2: the fake "openai-gpt-4o-mini" remote placeholder was never a real,
+        // configured provider, so it must not ship in the catalog.
+        models.Should().NotContain(m => m.Id == "openai-gpt-4o-mini");
     }
 
     [Fact]
@@ -35,22 +45,20 @@ public class ModelCatalogTests
 
         var compatible = catalog.GetCompatibleModels(hardware);
 
-        // qwen2.5-vl-3b-instruct requires 4096 <= 4608 -> compatible
-        // internvl2.5-8b-instruct requires 9216 > 4608 -> incompatible
-        // gpt-4o-mini requires 0 -> compatible
-        compatible.Should().Contain(m => m.Id == "qwen2.5-vl-3b-instruct");
-        compatible.Should().NotContain(m => m.Id == "internvl2.5-8b-instruct");
-        compatible.Should().Contain(m => m.Id == "openai-gpt-4o-mini");
+        // qwen3-vl-4b-instruct requires 4096 <= 4608 -> compatible
+        // internvl3.5-8b requires 9216 > 4608 -> incompatible
+        compatible.Should().Contain(m => m.Id == "qwen3-vl-4b-instruct");
+        compatible.Should().NotContain(m => m.Id == "internvl3.5-8b");
     }
 
     [Fact]
     public void GetModel_FindsByIdCaseInsensitive()
     {
         var catalog = new JsonModelCatalog("non-existent-models.json");
-        var model = catalog.GetModel("QWEN2.5-VL-3B-INSTRUCT");
+        var model = catalog.GetModel("QWEN3-VL-4B-INSTRUCT");
 
         model.Should().NotBeNull();
-        model!.Name.Should().Contain("Qwen2.5-VL 3B");
+        model!.Name.Should().Contain("Qwen3-VL 4B");
     }
 
     [Fact]
@@ -62,7 +70,10 @@ public class ModelCatalogTests
         localModels.Should().HaveCount(6);
         localModels.Should().OnlyContain(m => m.Provider == "LLamaSharp");
         localModels.Should().OnlyContain(m => !string.IsNullOrWhiteSpace(m.DownloadUrl));
-        localModels.Should().OnlyContain(m => !string.IsNullOrWhiteSpace(m.Checksum));
+        // Checksums are optional: the 2026 catalog ships without them (upstream
+        // does not publish stable checksums) and ModelManager skips verification
+        // when they are absent. Downloads are instead pinned to exact URLs/sizes.
+        localModels.Should().OnlyContain(m => !string.IsNullOrWhiteSpace(m.DownloadUrl) && m.DownloadUrl.Contains("huggingface.co"));
         localModels.Should().OnlyContain(m => !string.IsNullOrWhiteSpace(m.LicenseName));
         localModels.Should().OnlyContain(m => m.RequiresMmproj && !string.IsNullOrWhiteSpace(m.MmprojDownloadUrl));
         localModels.Should().OnlyContain(m => m.SupportsVision);
@@ -70,67 +81,24 @@ public class ModelCatalogTests
     }
 
     [Theory]
-    [InlineData(RamTier.Tier8Gb, 2)]
-    [InlineData(RamTier.Tier16Gb, 2)]
-    [InlineData(RamTier.Tier32GbPlus, 2)]
-    public void GetRecommendedModelsForTier_ReturnsExactlyTwoModels(RamTier tier, int expectedCount)
-    {
-        var catalog = new JsonModelCatalog("non-existent-models.json");
-        var recommended = catalog.GetRecommendedModelsForTier(tier);
-
-        recommended.Should().HaveCount(expectedCount);
-    }
-
-    [Fact]
-    public void GetRecommendedModelsForTier_ReturnsExactRequestedOrderForTier8Gb()
-    {
-        var catalog = new JsonModelCatalog("non-existent-models.json");
-        var recommended = catalog.GetRecommendedModelsForTier(RamTier.Tier8Gb);
-
-        recommended.Select(m => m.Id).Should().Equal(
-            "qwen2.5-vl-3b-instruct",
-            "smolvlm2-2.2b-instruct"
-        );
-    }
-
-    [Fact]
-    public void GetRecommendedModelsForTier_ReturnsExactRequestedOrderForTier16Gb()
-    {
-        var catalog = new JsonModelCatalog("non-existent-models.json");
-        var recommended = catalog.GetRecommendedModelsForTier(RamTier.Tier16Gb);
-
-        recommended.Select(m => m.Id).Should().Equal(
-            "qwen2.5-vl-7b-instruct",
-            "internvl2.5-8b-instruct"
-        );
-    }
-
-    [Fact]
-    public void GetRecommendedModelsForTier_ReturnsExactRequestedOrderForTier32GbPlus()
-    {
-        var catalog = new JsonModelCatalog("non-existent-models.json");
-        var recommended = catalog.GetRecommendedModelsForTier(RamTier.Tier32GbPlus);
-
-        recommended.Select(m => m.Id).Should().Equal(
-            "qwen2.5-vl-72b-instruct",
-            "internvl2.5-26b-instruct"
-        );
-    }
-
-    [Theory]
-    [InlineData("moondream2-2b-q4", "qwen2.5-vl-3b-instruct")]
-    [InlineData("qwen2.5-vl-3b-q4", "qwen2.5-vl-3b-instruct")]
-    [InlineData("qwen2-vl-2b-q4", "smolvlm2-2.2b-instruct")]
-    [InlineData("minicpm-v-2.6-8b-q4", "qwen2.5-vl-7b-instruct")]
-    [InlineData("qwen2.5-vl-7b-q4", "qwen2.5-vl-7b-instruct")]
-    [InlineData("qwen2-vl-7b-q4", "qwen2.5-vl-7b-instruct")]
-    [InlineData("qwen2.5-vl-7b-q6", "qwen2.5-vl-7b-instruct")]
-    [InlineData("qwen2.5-vl-32b-q4", "internvl2.5-26b-instruct")]
-    [InlineData("qwen2.5-vl-72b-q4", "qwen2.5-vl-72b-instruct")]
-    [InlineData("llava-v1.6-7b-q4", "internvl2.5-8b-instruct")]
-    [InlineData("llama-3.2-11b-vision-q4", "qwen2.5-vl-7b-instruct")]
-    [InlineData("gemma-2-2b-it-q4", "qwen2.5-vl-3b-instruct")]
-    [InlineData("qwen3-vl-8b-instruct", "qwen2.5-vl-7b-instruct")]
+    [InlineData("moondream2-2b-q4", "qwen3-vl-4b-instruct")]
+    [InlineData("qwen2.5-vl-3b-q4", "qwen3-vl-4b-instruct")]
+    [InlineData("qwen2.5-vl-3b-instruct", "qwen3-vl-4b-instruct")]
+    [InlineData("qwen2-vl-2b-q4", "minicpm-v-4.6")]
+    [InlineData("smolvlm2-2.2b-instruct", "minicpm-v-4.6")]
+    [InlineData("minicpm-v-2.6-8b-q4", "qwen3-vl-8b-instruct")]
+    [InlineData("qwen2.5-vl-7b-q4", "qwen3-vl-8b-instruct")]
+    [InlineData("qwen2-vl-7b-q4", "qwen3-vl-8b-instruct")]
+    [InlineData("qwen2.5-vl-7b-q6", "qwen3-vl-8b-instruct")]
+    [InlineData("qwen2.5-vl-7b-instruct", "qwen3-vl-8b-instruct")]
+    [InlineData("qwen2.5-vl-32b-q4", "internvl3.5-14b")]
+    [InlineData("qwen2.5-vl-72b-q4", "qwen3-vl-30b-a3b-instruct")]
+    [InlineData("qwen2.5-vl-72b-instruct", "qwen3-vl-30b-a3b-instruct")]
+    [InlineData("llava-v1.6-7b-q4", "internvl3.5-8b")]
+    [InlineData("llama-3.2-11b-vision-q4", "qwen3-vl-8b-instruct")]
+    [InlineData("gemma-2-2b-it-q4", "qwen3-vl-4b-instruct")]
+    [InlineData("internvl2.5-8b-instruct", "internvl3.5-8b")]
+    [InlineData("internvl2.5-26b-instruct", "internvl3.5-14b")]
     public void MigrateModelId_TranslatesLegacyIdsAccurately(string legacyId, string expectedNewId)
     {
         var catalog = new JsonModelCatalog("non-existent-models.json");
@@ -139,6 +107,28 @@ public class ModelCatalogTests
         // Also verifies transparent lookup in GetLocalModel and GetModel
         catalog.GetLocalModel(legacyId).Should().NotBeNull();
         catalog.GetLocalModel(legacyId)!.Id.Should().Be(expectedNewId);
+    }
+
+    [Fact]
+    public void MigrateModelId_CurrentCatalogIds_AreNotRemapped()
+    {
+        var catalog = new JsonModelCatalog("non-existent-models.json");
+
+        // Regression guard: alias keys must never collide with current catalog IDs,
+        // otherwise valid selections would be rewritten into retired models.
+        foreach (var id in new[]
+        {
+            "qwen3-vl-4b-instruct",
+            "minicpm-v-4.6",
+            "qwen3-vl-8b-instruct",
+            "internvl3.5-8b",
+            "qwen3-vl-30b-a3b-instruct",
+            "internvl3.5-14b"
+        })
+        {
+            catalog.MigrateModelId(id).Should().Be(id);
+            catalog.GetLocalModel(id).Should().NotBeNull();
+        }
     }
 
     [Fact]
@@ -175,10 +165,10 @@ public class ModelCatalogTests
     public void LocalModel_IsCompatibleWith_EnforcesRamLimitsWithHeadroom()
     {
         var catalog = new JsonModelCatalog("non-existent-models.json");
-        var heavyModel = catalog.GetLocalModel("qwen2.5-vl-72b-instruct");
+        var heavyModel = catalog.GetLocalModel("qwen3-vl-30b-a3b-instruct");
         heavyModel.Should().NotBeNull();
 
-        // 8 GB RAM cannot run 24 GB model
+        // 8 GB RAM cannot run a model requiring 24 GB
         var lowRamHardware = new HardwareInfo { TotalRamMb = 8192 };
         heavyModel!.IsCompatibleWith(lowRamHardware, out var reason).Should().BeFalse();
         reason.Should().Contain("Requires 24.0 GB RAM");

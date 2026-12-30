@@ -20,32 +20,37 @@ public sealed class JsonModelCatalog : IModelCatalog
     /// </summary>
     public static readonly IReadOnlyDictionary<string, string> LegacyModelAliases = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
     {
-        // 8 GB Tier Legacy Aliases
-        ["moondream2-2b-q4"] = "qwen2.5-vl-3b-instruct",
-        ["qwen2-vl-2b-q4"] = "smolvlm2-2.2b-instruct",
-        ["qwen2.5-vl-3b-q4"] = "qwen2.5-vl-3b-instruct",
-        ["qwen3-vl-2b-instruct"] = "qwen2.5-vl-3b-instruct",
-        ["qwen3-vl-4b-instruct"] = "qwen2.5-vl-3b-instruct",
-        ["gemma-2-2b-it-q4"] = "qwen2.5-vl-3b-instruct",
-        ["gemma-4-e2b-it"] = "qwen2.5-vl-3b-instruct",
+        // 8 GB tier — retired IDs resolve to the lightweight 2026 models.
+        // NOTE: no key may be a current catalog ID, or MigrateModelId would
+        // rewrite valid selections into retired ones.
+        ["moondream2-2b-q4"] = "qwen3-vl-4b-instruct",
+        ["qwen2-vl-2b-q4"] = "minicpm-v-4.6",
+        ["qwen2.5-vl-3b-q4"] = "qwen3-vl-4b-instruct",
+        ["qwen2.5-vl-3b-instruct"] = "qwen3-vl-4b-instruct",
+        ["qwen3-vl-2b-instruct"] = "qwen3-vl-4b-instruct",
+        ["gemma-2-2b-it-q4"] = "qwen3-vl-4b-instruct",
+        ["gemma-4-e2b-it"] = "qwen3-vl-4b-instruct",
+        ["smolvlm2-2.2b-instruct"] = "minicpm-v-4.6",
 
-        // 16 GB Tier Legacy Aliases
-        ["qwen2-vl-7b-q4"] = "qwen2.5-vl-7b-instruct",
-        ["qwen2.5-vl-7b-q4"] = "qwen2.5-vl-7b-instruct",
-        ["qwen2.5-vl-7b-q6"] = "qwen2.5-vl-7b-instruct",
-        ["qwen3-vl-8b-instruct"] = "qwen2.5-vl-7b-instruct",
-        ["internvl3-8b-instruct"] = "internvl2.5-8b-instruct",
-        ["minicpm-v-2.6-8b-q4"] = "qwen2.5-vl-7b-instruct",
-        ["llava-v1.6-7b-q4"] = "internvl2.5-8b-instruct",
-        ["llama-3.2-11b-vision-q4"] = "qwen2.5-vl-7b-instruct",
-        ["gemma-4-e4b-it"] = "qwen2.5-vl-7b-instruct",
+        // 16 GB tier — retired IDs resolve to the mid-range 2026 models.
+        ["qwen2-vl-7b-q4"] = "qwen3-vl-8b-instruct",
+        ["qwen2.5-vl-7b-q4"] = "qwen3-vl-8b-instruct",
+        ["qwen2.5-vl-7b-q6"] = "qwen3-vl-8b-instruct",
+        ["qwen2.5-vl-7b-instruct"] = "qwen3-vl-8b-instruct",
+        ["internvl3-8b-instruct"] = "internvl3.5-8b",
+        ["internvl2.5-8b-instruct"] = "internvl3.5-8b",
+        ["minicpm-v-2.6-8b-q4"] = "qwen3-vl-8b-instruct",
+        ["llava-v1.6-7b-q4"] = "internvl3.5-8b",
+        ["llama-3.2-11b-vision-q4"] = "qwen3-vl-8b-instruct",
+        ["gemma-4-e4b-it"] = "qwen3-vl-8b-instruct",
 
-        // 32 GB+ Tier Legacy Aliases
-        ["qwen2.5-vl-32b-q4"] = "internvl2.5-26b-instruct",
-        ["qwen2.5-vl-72b-q4"] = "qwen2.5-vl-72b-instruct",
-        ["qwen3-vl-30b-a3b-instruct"] = "qwen2.5-vl-72b-instruct",
-        ["qwen3-vl-32b-instruct"] = "internvl2.5-26b-instruct",
-        ["gemma-4-26b-a4b-it"] = "internvl2.5-26b-instruct"
+        // 32 GB+ tier — retired IDs resolve to the frontier 2026 models.
+        ["qwen2.5-vl-32b-q4"] = "internvl3.5-14b",
+        ["qwen2.5-vl-72b-q4"] = "qwen3-vl-30b-a3b-instruct",
+        ["qwen2.5-vl-72b-instruct"] = "qwen3-vl-30b-a3b-instruct",
+        ["internvl2.5-26b-instruct"] = "internvl3.5-14b",
+        ["qwen3-vl-32b-instruct"] = "internvl3.5-14b",
+        ["gemma-4-26b-a4b-it"] = "internvl3.5-14b"
     };
 
     private static readonly LocalModel[] DefaultLocalModels =
@@ -55,65 +60,64 @@ public sealed class JsonModelCatalog : IModelCatalog
         // =====================================================================
         new LocalModel
         {
-            Id = "qwen2.5-vl-3b-instruct",
-            Name = "Qwen2.5-VL 3B Instruct",
-            DisplayName = "Qwen2.5-VL 3B (Top Mobile UI / Fast)",
+            Id = "qwen3-vl-4b-instruct",
+            Name = "Qwen3-VL 4B Instruct",
+            DisplayName = "Qwen3-VL 4B (Top Mobile UI / Fast)",
             Provider = "LLamaSharp",
-            Architecture = "qwen2vl",
+            Architecture = "qwen3vl",
             Quantization = "Q4_K_M",
-            ParameterCount = "3B",
+            ParameterCount = "4B",
             ContextLength = 8192,
-            FileSize = 1_929_901_056L,
+            FileSize = 2_497_281_664L,
             RamRequirementMb = 4096,
             RecommendedRamRange = "4 - 8 GB",
             RamTier = RamTier.Tier8Gb,
-            DownloadUrl = "https://huggingface.co/ggml-org/Qwen2.5-VL-3B-Instruct-GGUF/resolve/main/Qwen2.5-VL-3B-Instruct-Q4_K_M.gguf",
-            Checksum = "d02fe9b69ad8cadbbd228e387667af66612c44bed29ffc8eb1e7caf9ac486c12",
+            DownloadUrl = "https://huggingface.co/Qwen/Qwen3-VL-4B-Instruct-GGUF/resolve/main/Qwen3VL-4B-Instruct-Q4_K_M.gguf",
             RequiresMmproj = true,
-            MmprojFileName = "mmproj-Qwen2.5-VL-3B-Instruct-f16.gguf",
-            MmprojDownloadUrl = "https://huggingface.co/ggml-org/Qwen2.5-VL-3B-Instruct-GGUF/resolve/main/mmproj-Qwen2.5-VL-3B-Instruct-f16.gguf",
-            MmprojChecksum = "b9160fe9d814d1fadf68395677468534778b39ac33c2e7561b7b218626e60d5e",
-            MmprojFileSize = 1_338_428_128L,
-            MmprojVersion = "2.5",
+            MmprojFileName = "mmproj-Qwen3VL-4B-Instruct-F16.gguf",
+            MmprojDownloadUrl = "https://huggingface.co/Qwen/Qwen3-VL-4B-Instruct-GGUF/resolve/main/mmproj-Qwen3VL-4B-Instruct-F16.gguf",
+            MmprojFileSize = 836_180_256L,
+            MmprojVersion = "3.0",
             SupportsVision = true,
             SupportsJsonSchema = true,
-            Version = "2.5",
+            Version = "3.0",
             LicenseName = "Apache-2.0",
             LicenseUrl = "https://www.apache.org/licenses/LICENSE-2.0",
             SpeedTier = SpeedTier.Fast,
             QualityTier = QualityTier.High,
-            Description = "World leader under 4B for GUI agents. Supports dynamic aspect ratios for 20:9 smartphones with crisp OCR and strict JSON adherence."
+            Description = "Latest-generation Qwen vision-language model for GUI agents. Precise element grounding, sharp OCR and strict JSON output in a lightweight package."
         },
         new LocalModel
         {
-            Id = "smolvlm2-2.2b-instruct",
-            Name = "SmolVLM2-2.2B-Instruct",
-            DisplayName = "SmolVLM2 2.2B (Ultra-Lightweight / Budget)",
+            Id = "minicpm-v-4.6",
+            Name = "MiniCPM-V 4.6",
+            DisplayName = "MiniCPM-V 4.6 1.3B (Ultra-Lightweight / Budget)",
             Provider = "LLamaSharp",
-            Architecture = "idefics3",
+            Architecture = "minicpmv",
             Quantization = "Q4_K_M",
-            ParameterCount = "2.2B",
-            ContextLength = 4096,
-            FileSize = 1_112_242_368L,
-            RamRequirementMb = 3584,
+            ParameterCount = "1.3B",
+            ContextLength = 8192,
+            FileSize = 529_101_504L,
+            RamRequirementMb = 3072,
             RecommendedRamRange = "4 - 8 GB",
             RamTier = RamTier.Tier8Gb,
-            DownloadUrl = "https://huggingface.co/ggml-org/SmolVLM-Instruct-GGUF/resolve/main/SmolVLM-Instruct-Q4_K_M.gguf",
-            Checksum = "dc80966bd84789de64115f07888939c03abb1714d431c477dfb405517a554af5",
+            DownloadUrl = "https://huggingface.co/openbmb/MiniCPM-V-4.6-gguf/resolve/main/MiniCPM-V-4_6-Q4_K_M.gguf",
             RequiresMmproj = true,
-            MmprojFileName = "mmproj-SmolVLM-Instruct-f16.gguf",
-            MmprojDownloadUrl = "https://huggingface.co/ggml-org/SmolVLM-Instruct-GGUF/resolve/main/mmproj-SmolVLM-Instruct-f16.gguf",
-            MmprojChecksum = "670c0a23196cce1be845e704775c68a4f757e6aea6898314201b46529070bdb7",
-            MmprojFileSize = 872_301_824L,
-            MmprojVersion = "2.0",
+            // Local name is prefixed with the model id: upstream ships a generic
+            // "mmproj-model-f16.gguf" shared with other repos, and the storage
+            // directory is flat, so a collision would overwrite other projectors.
+            MmprojFileName = "minicpm-v-4.6-mmproj-model-f16.gguf",
+            MmprojDownloadUrl = "https://huggingface.co/openbmb/MiniCPM-V-4.6-gguf/resolve/main/mmproj-model-f16.gguf",
+            MmprojFileSize = 1_108_746_944L,
+            MmprojVersion = "4.6",
             SupportsVision = true,
             SupportsJsonSchema = true,
-            Version = "2.2",
+            Version = "4.6",
             LicenseName = "Apache-2.0",
             LicenseUrl = "https://www.apache.org/licenses/LICENSE-2.0",
             SpeedTier = SpeedTier.Fast,
             QualityTier = QualityTier.Medium,
-            Description = "Ultra-light compact HuggingFaceTB model with SigLIP encoder. Minimal memory use for old laptops and PCs with CPU fallback."
+            Description = "Ultra-light 1.3B vision model with a 256K context window and standard GGUF conversion. Fast on-screen understanding for low-memory machines."
         },
 
         // =====================================================================
@@ -121,65 +125,64 @@ public sealed class JsonModelCatalog : IModelCatalog
         // =====================================================================
         new LocalModel
         {
-            Id = "qwen2.5-vl-7b-instruct",
-            Name = "Qwen2.5-VL 7B Instruct",
-            DisplayName = "Qwen2.5-VL 7B (Gold Standard GUI Agent)",
+            Id = "qwen3-vl-8b-instruct",
+            Name = "Qwen3-VL 8B Instruct",
+            DisplayName = "Qwen3-VL 8B (Gold Standard GUI Agent)",
             Provider = "LLamaSharp",
-            Architecture = "qwen2vl",
+            Architecture = "qwen3vl",
             Quantization = "Q4_K_M",
-            ParameterCount = "7B",
+            ParameterCount = "8B",
             ContextLength = 8192,
-            FileSize = 4_683_072_032L,
+            FileSize = 5_027_784_800L,
             RamRequirementMb = 8192,
             RecommendedRamRange = "8 - 16 GB",
             RamTier = RamTier.Tier16Gb,
-            DownloadUrl = "https://huggingface.co/ggml-org/Qwen2.5-VL-7B-Instruct-GGUF/resolve/main/Qwen2.5-VL-7B-Instruct-Q4_K_M.gguf",
-            Checksum = "9258bf05b12686d097ff3b6b18d968ab393649780aa2b3cd67fec43d50554392",
+            DownloadUrl = "https://huggingface.co/Qwen/Qwen3-VL-8B-Instruct-GGUF/resolve/main/Qwen3VL-8B-Instruct-Q4_K_M.gguf",
             RequiresMmproj = true,
-            MmprojFileName = "mmproj-Qwen2.5-VL-7B-Instruct-f16.gguf",
-            MmprojDownloadUrl = "https://huggingface.co/ggml-org/Qwen2.5-VL-7B-Instruct-GGUF/resolve/main/mmproj-Qwen2.5-VL-7B-Instruct-f16.gguf",
-            MmprojChecksum = "c24a7f5fcfc68286f0a217023b6738e73bea4f11787a43e8238d4bb1b8604cde",
-            MmprojFileSize = 1_354_162_912L,
-            MmprojVersion = "2.5",
+            MmprojFileName = "mmproj-Qwen3VL-8B-Instruct-F16.gguf",
+            MmprojDownloadUrl = "https://huggingface.co/Qwen/Qwen3-VL-8B-Instruct-GGUF/resolve/main/mmproj-Qwen3VL-8B-Instruct-F16.gguf",
+            MmprojFileSize = 1_159_029_824L,
+            MmprojVersion = "3.0",
             SupportsVision = true,
             SupportsJsonSchema = true,
-            Version = "2.5",
+            Version = "3.0",
             LicenseName = "Apache-2.0",
             LicenseUrl = "https://www.apache.org/licenses/LICENSE-2.0",
             SpeedTier = SpeedTier.Medium,
             QualityTier = QualityTier.High,
-            Description = "Gold standard per agenti GUI open-weight. Precisione millimetrica su pulsanti, lettura impeccabile di font minuscoli e schemi JSON privi di errori."
+            Description = "Strong open-source GUI agent model with native long-context support. Excellent spatial reasoning, on-screen text reading and reliable structured JSON control flow."
         },
         new LocalModel
         {
-            Id = "internvl2.5-8b-instruct",
-            Name = "InternVL2.5-8B-Instruct",
-            DisplayName = "InternVL 2.5 8B (Dynamic High-Res Tiling)",
+            Id = "internvl3.5-8b",
+            Name = "InternVL3.5-8B",
+            DisplayName = "InternVL 3.5 8B (Dynamic High-Res Tiling)",
             Provider = "LLamaSharp",
             Architecture = "internvl",
             Quantization = "Q4_K_M",
             ParameterCount = "8B",
             ContextLength = 8192,
-            FileSize = 4_681_132_224L,
+            FileSize = 5_027_780_512L,
             RamRequirementMb = 9216,
             RecommendedRamRange = "10 - 16 GB",
             RamTier = RamTier.Tier16Gb,
-            DownloadUrl = "https://huggingface.co/ggml-org/InternVL3-8B-Instruct-GGUF/resolve/main/InternVL3-8B-Instruct-Q4_K_M.gguf",
-            Checksum = "645b5db5754711f90adcc85dd99217a66d1306c97c2a2d3ae69071e3dea7a42e",
+            DownloadUrl = "https://huggingface.co/lmstudio-community/InternVL3_5-8B-GGUF/resolve/main/InternVL3_5-8B-Q4_K_M.gguf",
             RequiresMmproj = true,
-            MmprojFileName = "mmproj-InternVL3-8B-Instruct-f16.gguf",
-            MmprojDownloadUrl = "https://huggingface.co/ggml-org/InternVL3-8B-Instruct-GGUF/resolve/main/mmproj-InternVL3-8B-Instruct-f16.gguf",
-            MmprojChecksum = "7ad5f0c3e49de0f63a50ebf22c0bb16961175154ca32604d3fb083602d9d5d51",
-            MmprojFileSize = 666_002_720L,
-            MmprojVersion = "2.5",
+            // Local name is prefixed with the model id: upstream ships a generic
+            // "mmproj-model-f16.gguf" shared with other repos, and the storage
+            // directory is flat, so a collision would overwrite other projectors.
+            MmprojFileName = "internvl3.5-8b-mmproj-model-f16.gguf",
+            MmprojDownloadUrl = "https://huggingface.co/lmstudio-community/InternVL3_5-8B-GGUF/resolve/main/mmproj-model-f16.gguf",
+            MmprojFileSize = 678_065_568L,
+            MmprojVersion = "3.5",
             SupportsVision = true,
             SupportsJsonSchema = true,
-            Version = "2.5",
+            Version = "3.5",
             LicenseName = "Apache-2.0",
             LicenseUrl = "https://www.apache.org/licenses/LICENSE-2.0",
             SpeedTier = SpeedTier.Medium,
             QualityTier = QualityTier.High,
-            Description = "OpenGVLab frontier vision model based on dynamic high-res tiling. Superior at detecting micro-icons, badges and semi-transparent HUD details."
+            Description = "Frontier open-source multimodal model with dynamic high-resolution tiling and GUI interaction skills. Superior at detecting micro-icons, badges and fine UI details."
         },
 
         // =====================================================================
@@ -187,85 +190,71 @@ public sealed class JsonModelCatalog : IModelCatalog
         // =====================================================================
         new LocalModel
         {
-            Id = "qwen2.5-vl-72b-instruct",
-            Name = "Qwen2.5-VL 72B Instruct",
-            DisplayName = "Qwen2.5-VL 72B (Frontier Multimodal Reasoning)",
+            Id = "qwen3-vl-30b-a3b-instruct",
+            Name = "Qwen3-VL 30B-A3B Instruct",
+            DisplayName = "Qwen3-VL 30B-A3B (Frontier Multimodal Reasoning)",
             Provider = "LLamaSharp",
-            Architecture = "qwen2vl",
+            Architecture = "qwen3vl",
             Quantization = "Q4_K_M",
-            ParameterCount = "72B",
+            ParameterCount = "30B-A3B",
             ContextLength = 8192,
-            FileSize = 47_415_713_248L,
+            FileSize = 18_556_687_168L,
             RamRequirementMb = 24576,
             RecommendedRamRange = "24 - 48 GB",
             RamTier = RamTier.Tier32GbPlus,
-            DownloadUrl = "https://huggingface.co/ggml-org/Qwen2.5-VL-72B-Instruct-GGUF/resolve/main/Qwen2.5-VL-72B-Instruct-Q4_K_M.gguf",
-            Checksum = "9f0dcad3b2c3b3b884323d46b7c21e9bce379175e66863e36c77586db6979986",
+            DownloadUrl = "https://huggingface.co/Qwen/Qwen3-VL-30B-A3B-Instruct-GGUF/resolve/main/Qwen3VL-30B-A3B-Instruct-Q4_K_M.gguf",
             RequiresMmproj = true,
-            MmprojFileName = "mmproj-Qwen2.5-VL-72B-Instruct-f16.gguf",
-            MmprojDownloadUrl = "https://huggingface.co/ggml-org/Qwen2.5-VL-72B-Instruct-GGUF/resolve/main/mmproj-Qwen2.5-VL-72B-Instruct-f16.gguf",
-            MmprojChecksum = "6099885b9c4056e24806b616401ff2730a7354335e6f2f0eaf2a45e89c8a457c",
-            MmprojFileSize = 1_410_222_816L,
-            MmprojVersion = "2.5",
+            MmprojFileName = "mmproj-Qwen3VL-30B-A3B-Instruct-F16.gguf",
+            MmprojDownloadUrl = "https://huggingface.co/Qwen/Qwen3-VL-30B-A3B-Instruct-GGUF/resolve/main/mmproj-Qwen3VL-30B-A3B-Instruct-F16.gguf",
+            MmprojFileSize = 1_083_499_584L,
+            MmprojVersion = "3.0",
             SupportsVision = true,
             SupportsJsonSchema = true,
-            Version = "2.5",
+            Version = "3.0",
             LicenseName = "Apache-2.0",
             LicenseUrl = "https://www.apache.org/licenses/LICENSE-2.0",
-            SpeedTier = SpeedTier.Fast,
+            SpeedTier = SpeedTier.Medium,
             QualityTier = QualityTier.High,
-            Description = "Frontier visual and reasoning capability comparable to cloud models. Zero hallucinations, complex multi-step strategies and no loops at all."
+            Description = "Frontier MoE vision model with only 3B active parameters: deep visual reasoning and planning for complex multi-step automation."
         },
         new LocalModel
         {
-            Id = "internvl2.5-26b-instruct",
-            Name = "InternVL2.5 26B-MPO Instruct",
-            DisplayName = "InternVL 2.5 26B (Dense High-Precision Vision)",
+            Id = "internvl3.5-14b",
+            Name = "InternVL3.5-14B",
+            DisplayName = "InternVL 3.5 14B (Dense High-Precision Vision)",
             Provider = "LLamaSharp",
             Architecture = "internvl",
             Quantization = "Q4_K_M",
             ParameterCount = "14B",
             ContextLength = 8192,
-            FileSize = 8_985_340_608L,
+            FileSize = 9_001_749_952L,
             RamRequirementMb = 16384,
             RecommendedRamRange = "16 - 32 GB",
             RamTier = RamTier.Tier32GbPlus,
-            DownloadUrl = "https://huggingface.co/ggml-org/InternVL3-14B-Instruct-GGUF/resolve/main/InternVL3-14B-Instruct-Q4_K_M.gguf",
-            Checksum = "4e68e1a798088391fb26051c4165a25cf1a20f76e3f5b891c024375d2bb8a30e",
+            DownloadUrl = "https://huggingface.co/lmstudio-community/InternVL3_5-14B-GGUF/resolve/main/InternVL3_5-14B-Q4_K_M.gguf",
             RequiresMmproj = true,
-            MmprojFileName = "mmproj-InternVL3-14B-Instruct-f16.gguf",
-            MmprojDownloadUrl = "https://huggingface.co/ggml-org/InternVL3-14B-Instruct-GGUF/resolve/main/mmproj-InternVL3-14B-Instruct-f16.gguf",
-            MmprojChecksum = "cf5f50c22d33836cd985f29821c5ae1a5acde948f542c4a8c6cfaed8738a997b",
-            MmprojFileSize = 705_336_640L,
-            MmprojVersion = "2.5",
+            // Local name is prefixed with the model id: upstream ships a generic
+            // "mmproj-model-f16.gguf" shared with other repos, and the storage
+            // directory is flat, so a collision would overwrite other projectors.
+            MmprojFileName = "internvl3.5-14b-mmproj-model-f16.gguf",
+            MmprojDownloadUrl = "https://huggingface.co/lmstudio-community/InternVL3_5-14B-GGUF/resolve/main/mmproj-model-f16.gguf",
+            MmprojFileSize = 705_336_736L,
+            MmprojVersion = "3.5",
             SupportsVision = true,
             SupportsJsonSchema = true,
-            Version = "2.5",
+            Version = "3.5",
             LicenseName = "Apache-2.0",
             LicenseUrl = "https://www.apache.org/licenses/LICENSE-2.0",
             SpeedTier = SpeedTier.Medium,
             QualityTier = QualityTier.High,
-            Description = "Dense 14B/26B vision model with sub-pixel spatial precision. Excellent speed-memory balance for high-performance systems."
+            Description = "High-precision dense vision model for demanding GUI automation. Sub-pixel spatial understanding, strong OCR and reliable JSON schemas."
         }
     ];
 
-    private static readonly ModelProfile[] RemoteProfiles =
-    [
-        new ModelProfile
-        {
-            Id = "openai-gpt-4o-mini",
-            Name = "OpenAI GPT-4o Mini (Cloud)",
-            Provider = "openai-compatible",
-            RequiredRamMb = 0,
-            RequiredVramMb = null,
-            QualityTier = QualityTier.High,
-            SpeedTier = SpeedTier.Fast,
-            SupportsVision = true,
-            SupportsJsonSchema = true,
-            IsLocal = false,
-            Description = "Remote cloud inference via OpenAI-compatible endpoint. No local GPU required."
-        }
-    ];
+    // No pre-configured remote profiles ship with the app. The previous
+    // "openai-gpt-4o-mini" entry was a placeholder that was never configured;
+    // users supply their own OpenAI-compatible endpoint/key in the Remote panel.
+    private static readonly ModelProfile[] RemoteProfiles = [];
 
     /// <summary>
     /// DefaultProfiles is programmatically generated from DefaultLocalModels plus remote profiles.
@@ -355,42 +344,6 @@ public sealed class JsonModelCatalog : IModelCatalog
 
     /// <inheritdoc />
     public IReadOnlyList<LocalModel> GetAllLocalModels() => _localModels.AsReadOnly();
-
-    /// <inheritdoc />
-    public IReadOnlyList<LocalModel> GetRecommendedModelsForTier(RamTier tier)
-    {
-        // Strictly returns the curated 2 recommended models in exact priority order per tier
-        var targetIds = tier switch
-        {
-            RamTier.Tier8Gb => new[]
-            {
-                "qwen2.5-vl-3b-instruct",
-                "smolvlm2-2.2b-instruct"
-            },
-            RamTier.Tier16Gb => new[]
-            {
-                "qwen2.5-vl-7b-instruct",
-                "internvl2.5-8b-instruct"
-            },
-            _ => new[]
-            {
-                "qwen2.5-vl-72b-instruct",
-                "internvl2.5-26b-instruct"
-            }
-        };
-
-        var result = new List<LocalModel>(2);
-        foreach (var id in targetIds)
-        {
-            var model = GetLocalModel(id);
-            if (model != null)
-            {
-                result.Add(model);
-            }
-        }
-
-        return result.AsReadOnly();
-    }
 
     /// <inheritdoc />
     public RamTier DetermineRamTier(HardwareInfo hardware)
